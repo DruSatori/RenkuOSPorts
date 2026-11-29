@@ -1,0 +1,26 @@
+From 72300041b056e4f1259578e6abc5e1914d632f59 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sun, 29 Nov 2026 15:26:11 -0500
+Subject: [PATCH] Pass SOURCE_DATE_EPOCH and PYTHONHASHSEED to the build shell
+
+---
+ HaikuPorter/Utils.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/HaikuPorter/Utils.py b/HaikuPorter/Utils.py
+index 830e79b..96bcd3d 100644
+--- a/HaikuPorter/Utils.py
++++ b/HaikuPorter/Utils.py
+@@ -313,7 +313,8 @@ def filteredEnvironment():
+ 		'TERM': 'xterm',
+ 	}
+ 
+-	for key in ['LIBRARY_PATH', 'PATH']:
++	# SOURCE_DATE_EPOCH and PYTHONHASHSEED let the caller make builds reproducible
++	for key in ['LIBRARY_PATH', 'PATH', 'PYTHONHASHSEED', 'SOURCE_DATE_EPOCH']:
+ 		if key in os.environ:
+ 			env[key] = os.environ[key]
+ 
+-- 
+2.54.0 (Apple Git-157)
+

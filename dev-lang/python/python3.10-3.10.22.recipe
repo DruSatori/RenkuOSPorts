@@ -21,7 +21,7 @@ And then you should be able to use \"pip\" or \"pip3\" normally."
 HOMEPAGE="https://www.python.org"
 LICENSE="Python"
 COPYRIGHT="1990-2026 Python Software Foundation"
-REVISION="1"
+REVISION="2"
 SOURCE_URI="https://www.python.org/ftp/python/$portVersion/Python-$portVersion.tar.xz"
 CHECKSUM_SHA256="c61fe9b1a1a7ec2a0b0388e664187c378a5325a89e3606d220abf5bdfccb2543"
 SOURCE_DIR="Python-$portVersion"
@@ -330,6 +330,15 @@ INSTALL()
 		rm -rf ctypes/test distutils/tests idlelib/idle_test lib2to3/tests sqlite3/test test \
 			tkinter/test unittest/test
 	fi
+
+	# Recompile the stdlib reproducibly: "make altinstall" runs "python -E", which ignores
+	# PYTHONHASHSEED (frozenset order), and writes mtime-based pycs. Same interpreter,
+	# opt levels and excludes as the Makefile's libinstall step, minus "-E".
+	PYTHONHASHSEED=0 LIBRARY_PATH=$sourceDir${LIBRARY_PATH:+:$LIBRARY_PATH} \
+		$sourceDir/python -Wi $prefix/lib/python$pyShortVer/compileall.py \
+		-f -q -j0 --invalidation-mode checked-hash -o 0 -o 1 -o 2 \
+		-x 'bad_coding|badsyntax|site-packages|lib2to3/tests/data' \
+		$prefix/lib/python$pyShortVer
 }
 
 # Some of the test will crash, invoking the crash dialog, and will hang waiting for
