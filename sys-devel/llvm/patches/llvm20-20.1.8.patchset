@@ -1,4 +1,4 @@
-From c1f4904175a80ef2ca2ca473773a66580c88b962 Mon Sep 17 00:00:00 2001
+From 2fd7534bc5356a8d57435adb818df675bd71a7dc Mon Sep 17 00:00:00 2001
 From: Calvin Hill <calvin@hakobaito.co.uk>
 Date: Sun, 9 Sep 2018 16:11:42 +0100
 Subject: llvm: import header dir suffix patch from 3dEyes
@@ -21,10 +21,10 @@ index d5b76b1..df3fb59 100644
        SmallString<256> Path(LLVM_INSTALL_PACKAGE_DIR);
        sys::fs::make_absolute(ActivePrefix, Path);
 -- 
-2.48.1
+2.56.0
 
 
-From 23da6766ab9dc905e6e957c4410136a54aeb3671 Mon Sep 17 00:00:00 2001
+From a3b15c03ed6566909e12ed54f09c0ac368d6b8dc Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?J=C3=A9r=C3=B4me=20Duval?= <jerome.duval@gmail.com>
 Date: Mon, 18 Jul 2016 14:13:19 +0200
 Subject: clang: support for secondary arch.
@@ -116,10 +116,10 @@ index af74f43..fa3f8cb 100644
                     "/boot/system/develop/headers"));
  }
 -- 
-2.48.1
+2.56.0
 
 
-From fdfcd47c20d318a06d8eacb896ea37b2f5fd3ffc Mon Sep 17 00:00:00 2001
+From 66335886d1c01c8d17ebfd6eae6ec6c05517dd19 Mon Sep 17 00:00:00 2001
 From: David Karoly <karolyd577@gmail.com>
 Date: Thu, 21 Sep 2023 17:44:12 +0000
 Subject: fix build on x86 secondary arch
@@ -139,10 +139,10 @@ index 4312411..04db3fb 100644
  set(generated_files)
  
 -- 
-2.48.1
+2.56.0
 
 
-From 8203563ffdc61a864ccbf4543373d3f961ef45b2 Mon Sep 17 00:00:00 2001
+From 55d590d7b9670b0a129008aebcd891e81b0ff23f Mon Sep 17 00:00:00 2001
 From: David Karoly <david.karoly@outlook.com>
 Date: Mon, 6 Nov 2023 14:24:21 +0100
 Subject: clang: Haiku: patch for analyzer scripts
@@ -201,10 +201,10 @@ index d01aebb..43ba8c3 100755
          # Otherwise look relative to the source
          share = os.path.dirname(__file__) + "/../../scan-view/share"
 -- 
-2.48.1
+2.56.0
 
 
-From a3f3bbaf56fff71e88b020ced252db1955ea2306 Mon Sep 17 00:00:00 2001
+From 4238ec32980214c70e3231130c6bc615fff3e482 Mon Sep 17 00:00:00 2001
 From: Brad Smith <brad@comstyle.com>
 Date: Mon, 10 Jun 2024 11:13:29 +0200
 Subject: A slightly better llvm-config diff that doesn't use #ifdef.
@@ -247,10 +247,10 @@ index df3fb59..30cb748 100644
      SharedExt = "dll";
      SharedVersionedExt = LLVM_DYLIB_VERSION ".dll";
 -- 
-2.48.1
+2.56.0
 
 
-From 18b56a26800f81c4b97431cdfd531c08fa45c4ea Mon Sep 17 00:00:00 2001
+From ca3b7f93dff4ed9940f28178b41b99253edb7295 Mon Sep 17 00:00:00 2001
 From: Gerasim Troeglazov <3dEyes@gmail.com>
 Date: Sun, 19 May 2024 10:31:55 +0200
 Subject: Allow linking gcc compiled code with lld
@@ -273,10 +273,10 @@ index a1e9eca..cc563d7 100644
            .Case("elf64_sparc", {ELF64BEKind, EM_SPARCV9})
            .Case("msp430elf", {ELF32LEKind, EM_MSP430})
 -- 
-2.48.1
+2.56.0
 
 
-From f67dc17c569687d8d7089ad13b168ec0e02a7296 Mon Sep 17 00:00:00 2001
+From 87ea9ef4c023d96128087800bb5ef6b66be2e2cd Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?J=C3=A9r=C3=B4me=20Duval?= <jerome.duval@gmail.com>
 Date: Thu, 6 Feb 2025 21:08:43 +0100
 Subject: Haiku: Address sanitizer on x86_64
@@ -1933,10 +1933,10 @@ index bbe7040..9289b99 100644
        Mapping.Offset = kDefaultShadowOffset64;
    }
 -- 
-2.48.1
+2.56.0
 
 
-From d68eb441aff83477a840e911d2f18cdcceaaf411 Mon Sep 17 00:00:00 2001
+From f78c916d658cfd5ed643b9dafad668699699ca65 Mon Sep 17 00:00:00 2001
 From: Brad Smith <brad@comstyle.com>
 Date: Sun, 15 Dec 2024 10:26:32 +0000
 Subject: Add support for Haiku
@@ -2198,10 +2198,10 @@ index a73f2b3..4c17802 100644
  #include <omp-tools.h>
  #include <omp.h>
 -- 
-2.48.1
+2.56.0
 
 
-From 80d8a9583dec1e39c87ee407bf615e88bd275bca Mon Sep 17 00:00:00 2001
+From 6050fb6e8492fdc8a070103ee859e96921ff008b Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?J=C3=A9r=C3=B4me=20Duval?= <jerome.duval@gmail.com>
 Date: Mon, 24 Mar 2025 21:41:12 +0100
 Subject: install headers in clang/../include/ where clang searches them
@@ -2221,39 +2221,10 @@ index d92bc0e..4268fbb 100644
    "Path where compiler-rt headers should be installed.")
  extend_path(default_install_path "${COMPILER_RT_INSTALL_PATH}" "${CMAKE_INSTALL_DATADIR}")
 -- 
-2.48.1
+2.56.0
 
 
-From 6acc2f0a14f2887479934116eaf56d5d116944af Mon Sep 17 00:00:00 2001
-From: Luc Schrijvers <begasus@gmail.com>
-Date: Thu, 17 Apr 2025 16:38:48 +0200
-Subject: Fix missing PATH for stddef
-
-
-diff --git a/clang/lib/Driver/ToolChains/Haiku.cpp b/clang/lib/Driver/ToolChains/Haiku.cpp
-index 79054fe..c1c7341 100644
---- a/clang/lib/Driver/ToolChains/Haiku.cpp
-+++ b/clang/lib/Driver/ToolChains/Haiku.cpp
-@@ -286,6 +286,14 @@ void Haiku::AddClangSystemIncludeArgs(const llvm::opt::ArgList &DriverArgs,
-                    "/boot/system/develop/headers/gnu"));
-   addSystemInclude(DriverArgs, CC1Args, concat(D.SysRoot,
-                    "/boot/system/develop/headers/posix"));
-+#ifdef HAIKU_HYBRID_SECONDARY
-+  addSystemInclude(DriverArgs, CC1Args, concat(D.SysRoot,
-+                   "/boot/system/develop/headers/"
-+                   HAIKU_HYBRID_SECONDARY "/gcc/include"));
-+#else
-+  addSystemInclude(DriverArgs, CC1Args, concat(D.SysRoot,
-+                   "/boot/system/develop/headers/gcc/include"));
-+#endif
- #ifdef HAIKU_HYBRID_SECONDARY
-   addSystemInclude(DriverArgs, CC1Args, concat(D.SysRoot,
-                    "/boot/system/develop/headers/"
--- 
-2.48.1
-
-
-From ddd6a569c3a9e626e298d4236bc0e88e1e490135 Mon Sep 17 00:00:00 2001
+From 68ffe4ead9b2e66bc4360c803666bd79c662d11b Mon Sep 17 00:00:00 2001
 From: Trung Nguyen <trungnt282910@gmail.com>
 Date: Fri, 11 Apr 2025 23:53:14 +1000
 Subject: Fix signal frame unwinding
@@ -2500,10 +2471,10 @@ index 3831d8e..4e659cd 100644
    (void)stage2;
    // Bottom of stack is defined is when unwind info cannot be found.
 -- 
-2.48.1
+2.56.0
 
 
-From bfda5cf297cf4eb747e7aed5da88073cd1afa1a0 Mon Sep 17 00:00:00 2001
+From df96765644528de901b46ab27838406448b7f689 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?J=C3=A9r=C3=B4me=20Duval?= <jerome.duval@gmail.com>
 Date: Sat, 24 May 2025 22:24:52 +0200
 Subject: fix x86 build
@@ -2575,21 +2546,19 @@ index 4e659cd..1f48b0e 100644
  #include <signal.h>
  #define _LIBUNWIND_CHECK_HAIKU_SIGRETURN 1
 -- 
-2.48.1
+2.56.0
 
-From 88a34619dc25418091b90bdb6bfef7d6a91a6cd0 Mon Sep 17 00:00:00 2001
+
+From 872e9eac263af0c0c538d34bf47ab05dc423fce0 Mon Sep 17 00:00:00 2001
 From: =?UTF-8?q?Przemys=C5=82aw=20Buczkowski?= <prem@prem.moe>
 Date: Tue, 8 Sep 2026 23:59:14 +0900
 Subject: config.guess: recognize non-Intel Haiku
 
 Port the wildcard Haiku entry from upstream GNU config, so the host
 triple is guessed on any Haiku architecture (arm64, riscv64, powerpc).
----
- llvm/cmake/config.guess | 3 +++
- 1 file changed, 3 insertions(+)
 
 diff --git a/llvm/cmake/config.guess b/llvm/cmake/config.guess
-index 96cc554..9ed8ac5 100644
+index 96cc554..fd369c1 100644
 --- a/llvm/cmake/config.guess
 +++ b/llvm/cmake/config.guess
 @@ -1256,6 +1256,9 @@ EOF
@@ -2603,5 +2572,37 @@ index 96cc554..9ed8ac5 100644
  	echo sx4-nec-superux${UNAME_RELEASE}
  	exit ;;
 -- 
-2.55.0
+2.56.0
+
+
+From 7c81de7d9af4ddfe2790aba2e58484cef0762fc0 Mon Sep 17 00:00:00 2001
+From: =?UTF-8?q?J=C3=A9r=C3=B4me=20Duval?= <jerome.duval@gmail.com>
+Date: Thu, 26 Nov 2026 18:43:16 +0100
+Subject: use dladdr() in getMainExecutable()
+
+
+diff --git a/llvm/lib/Support/Unix/Path.inc b/llvm/lib/Support/Unix/Path.inc
+index 6004e00..222740c 100644
+--- a/llvm/lib/Support/Unix/Path.inc
++++ b/llvm/lib/Support/Unix/Path.inc
+@@ -124,7 +124,7 @@ const file_t kInvalidFile = -1;
+ #if defined(__FreeBSD__) || defined(__NetBSD__) || defined(__OpenBSD__) ||      \
+     defined(__FreeBSD_kernel__) || defined(__linux__) || defined(__CYGWIN__) || \
+     defined(__DragonFly__) || defined(_AIX) || defined(__GNU__) ||              \
+-    (defined(__sun__) && defined(__svr4__) || defined(__HAIKU__))
++    (defined(__sun__) && defined(__svr4__))
+ static int test_dir(char ret[PATH_MAX], const char *dir, const char *bin) {
+   struct stat sb;
+   char fullpath[PATH_MAX];
+@@ -278,7 +278,7 @@ std::string getMainExecutable(const char *argv0, void *MainAddr) {
+   // Fall back to the classical detection.
+   if (getprogpath(exe_path, argv0))
+     return exe_path;
+-#elif defined(__OpenBSD__) || defined(__HAIKU__)
++#elif defined(__OpenBSD__)
+   char exe_path[PATH_MAX];
+   // argv[0] only
+   if (getprogpath(exe_path, argv0) != NULL)
+-- 
+2.56.0
 

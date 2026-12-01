@@ -1,0 +1,348 @@
+SUMMARY="A modern high performance safe general-purpose programming language"
+DESCRIPTION="Swift is a general-purpose programming language built using a \
+modern approach to safety, performance, and software design patterns. \
+The goal of the Swift project is to create the best available \
+language for uses ranging from systems programming to mobile \
+and desktop apps, scaling up to cloud services. Most importantly, \
+Swift  is designed to make writing and maintaining correct programs \
+easier for the developer."
+HOMEPAGE="https://swift.org"
+COPYRIGHT="2017 Apple Inc"
+LICENSE="Apache v2"
+REVISION="1"
+
+# Source URLs
+srcGitRev="2b42c5ce063a374fb22676e27505a22fe411ea8c"
+SOURCE_URI="https://github.com/apple/llvm-project/archive/$srcGitRev.tar.gz"
+CHECKSUM_SHA256="9197f0a60129cc00fe85e85c53bd70ac5ca114b74a9253f9d1f5385032c3a85e"
+SOURCE_DIR="llvm-project-$srcGitRev"
+srcGitRev_2="9142833603ab2e876bd766c08194d76741e09a27"
+SOURCE_URI_2="https://github.com/apple/swift/archive/$srcGitRev_2.tar.gz"
+CHECKSUM_SHA256_2="bd7902c8f31868ad58c3dae01d38252c0467071506a5c73f0538cdce974581b1"
+SOURCE_DIR_2="swift-$srcGitRev_2"
+srcGitRev_3="f218e5d7691f78b55bfa39b367763f4612486c35"
+SOURCE_URI_3="https://github.com/apple/swift-cmark/archive/$srcGitRev_3.tar.gz"
+CHECKSUM_SHA256_3="220849e92440ba3c106736d19e2ea6e2bd92f26a961493c081f7621b03d5a5e1"
+SOURCE_DIR_3="swift-cmark-$srcGitRev_3"
+srcGitRev_4="d73a305d6e5a82e4bf3bf1727da3d1376e87efab"
+SOURCE_URI_4="https://github.com/apple/swift-llbuild/archive/$srcGitRev_4.tar.gz"
+CHECKSUM_SHA256_4="3487305dc724c957c68dfa833e91dec9cf72f6231ea53478b0c78826d0c01835"
+SOURCE_DIR_4="swift-llbuild-$srcGitRev_4"
+srcGitRev_5="5665fc7641ce1a971ad06faaa476862b222ef44b"
+SOURCE_URI_5="https://github.com/apple/swift-tools-support-core/archive/$srcGitRev_5.tar.gz"
+CHECKSUM_SHA256_5="cbfa7d6e2ff080ff9238ed6d3e01368d222137d2e4e5e91b9d7d2e73f86218f0"
+SOURCE_DIR_5="swift-tools-support-core-$srcGitRev_5"
+srcGitRev_6="2b7ebe65a258faf26e7bf57c3b7a36d727017518"
+SOURCE_URI_6="https://github.com/apple/swift-package-manager/archive/$srcGitRev_6.tar.gz"
+CHECKSUM_SHA256_6="ec77d6240e370d7a2b309a64953562bf8db7bb5647088a69ad7b5e81d0117707"
+SOURCE_DIR_6="swift-package-manager-$srcGitRev_6"
+srcGitRev_7="fee6933f37fde9a5e12a1e4aeaa93fe60116ff2a"
+SOURCE_URI_7="https://github.com/apple/swift-argument-parser/archive/$srcGitRev_7.tar.gz"
+CHECKSUM_SHA256_7="8efd2e7b887d430a6991200ee7b5b1838fb6b594fad1a626915b4dcd3e798816"
+SOURCE_DIR_7="swift-argument-parser-$srcGitRev_7"
+srcGitRev_8="2d33a0ea89c961dcb2b3da2157963d9c0370347e"
+SOURCE_URI_8="https://github.com/apple/swift-collections/archive/$srcGitRev_8.tar.gz"
+CHECKSUM_SHA256_8="39c7fd6c336579de57b0f9aaf9c6600205f4c1456017293c1fe63ad0f04ca888"
+SOURCE_DIR_8="swift-collections-$srcGitRev_8"
+srcGitRev_9="33a20e650c33f6d72d822d558333f2085effa3dc"
+SOURCE_URI_9="https://github.com/apple/swift-crypto/archive/$srcGitRev_9.tar.gz"
+CHECKSUM_SHA256_9="1074ee5c25f99e704e14139cb132cfcbcb5834ef598b978070be60057f2dc7c0"
+SOURCE_DIR_9="swift-crypto-$srcGitRev_9"
+srcGitRev_10="35a7df2d9d71c401a47de9be2e3de629a01370c2"
+SOURCE_URI_10="https://github.com/apple/swift-certificates/archive/$srcGitRev_10.tar.gz"
+CHECKSUM_SHA256_10="e2c72c81f405e850c6d85c7c8399a16f97b92db9963bbaa37e7e012c5fd1aed3"
+SOURCE_DIR_10="swift-certificates-$srcGitRev_10"
+srcGitRev_11="805deae27a7506dcad043604c00a9dc52d465dcb"
+SOURCE_URI_11="https://github.com/apple/swift-asn1/archive/$srcGitRev_11.tar.gz"
+CHECKSUM_SHA256_11="379869dcc7fe0f2a7bb27f1c7ea4fa253edf9ca52ededa8739f1e114a4a0f49b"
+SOURCE_DIR_11="swift-asn1-$srcGitRev_11"
+srcGitRev_12="1b2b851ae4718caffa5f18fd1861bc0ddd1791a3"
+SOURCE_URI_12="https://github.com/apple/swift-driver/archive/$srcGitRev_12.tar.gz"
+CHECKSUM_SHA256_12="d11564193d30a8c77f2d74fcb3fa5d24c837bd062e559809fa3d3b2c0354e309"
+SOURCE_DIR_12="swift-driver-$srcGitRev_12"
+srcGitRev_13="9a101b70eee2a9dec04f92d2d47b22ebe57a1aae"
+SOURCE_URI_13="https://github.com/apple/swift-syntax/archive/$srcGitRev_13.tar.gz"
+CHECKSUM_SHA256_13="b76f08e97efd62e62650ebd2422b4fca502082740041c4572b292cc1f4ede135"
+SOURCE_DIR_13="swift-syntax-$srcGitRev_13"
+srcGitRev_14="836bc4557b74fe6d2660218d56e3ce96aff76574"
+SOURCE_URI_14="https://github.com/apple/swift-system/archive/$srcGitRev_14.tar.gz"
+CHECKSUM_SHA256_14="8594cd0d701240b140941034a8fd7ca438ddc7ed01c59bc2bd26db5de8e58da4"
+SOURCE_DIR_14="swift-system-$srcGitRev_14"
+srcGitRev_15="b74ce5772e40178c464dd2357bccd4c710aacbf0"
+SOURCE_URI_15="https://github.com/apple/swift-stress-tester/archive/$srcGitRev_15.tar.gz"
+CHECKSUM_SHA256_15="ce29e8b9b60199a9e17abf90ab04de629d69dc5fc49fa3ba97f9599aede8da99"
+SOURCE_DIR_15="swift-stress-tester-$srcGitRev_15"
+srcGitRev_16="17df9675d90246edd0b5e747d7923c577717b6e1"
+SOURCE_URI_16="https://github.com/apple/swift-corelibs-xctest/archive/$srcGitRev_16.tar.gz"
+CHECKSUM_SHA256_16="93ebdfd9b6f485256fad4669970313ae352bf93cc86d7e1fd969ca0162dcb8b5"
+SOURCE_DIR_16="swift-corelibs-xctest-$srcGitRev_16"
+srcGitRev_17="5aff3b2861224459fe1f4ba1979d9ca5c4cbb4d3"
+SOURCE_URI_17="https://github.com/apple/swift-corelibs-foundation/archive/$srcGitRev_17.tar.gz"
+CHECKSUM_SHA256_17="6effbb7d5d73a5abb712268e1d29358491a45b73ee101d2f7ea3794f1ec4909f"
+SOURCE_DIR_17="swift-corelibs-foundation-$srcGitRev_17"
+srcGitRev_18="2053307c15ce83a68fa50e1c97012c4b6961d6d2"
+SOURCE_URI_18="https://github.com/apple/swift-corelibs-libdispatch/archive/$srcGitRev_18.tar.gz"
+CHECKSUM_SHA256_18="4bbcca5964e6c035aa0afda42f86be496f8bdcc683cd0686f3535e584b06bfdb"
+SOURCE_DIR_18="swift-corelibs-libdispatch-$srcGitRev_18"
+srcGitRev_19="5ac79670f555eecfc221beeb56d3819d33bbaeae"
+SOURCE_URI_19="https://github.com/jpsim/Yams/archive/$srcGitRev_19.tar.gz"
+CHECKSUM_SHA256_19="8b85c226bf7db141a853abae576a4966d2b82d0180f63d3da5d91988beac9bf1"
+SOURCE_DIR_19="Yams-$srcGitRev_19"
+srcGitRev_20="89ec16c2ac1bb271614e734a2ee792224809eb20"
+SOURCE_URI_20="https://github.com/apple/indexstore-db/archive/$srcGitRev_20.tar.gz"
+CHECKSUM_SHA256_20="358399fb0f9ecfb75ef83c41cc95756e529d65c867ed445882d5e9f4727aa4df"
+SOURCE_DIR_20="indexstore-db-$srcGitRev_20"
+srcGitRev_21="cb4fb91f772bc40923e30eea38a31206b1a6f912"
+SOURCE_URI_21="https://github.com/apple/sourcekit-lsp/archive/$srcGitRev_21.tar.gz"
+CHECKSUM_SHA256_21="80508b04e2ad168d6ecfbb520e6f8d6bae220329d33faceac775d8b93bf8cdd7"
+SOURCE_DIR_21="sourcekit-lsp-$srcGitRev_21"
+srcGitRev_22="1323e87eced56bdcfed1bb78af1f16f39274d032"
+SOURCE_URI_22="https://github.com/apple/swift-format/archive/$srcGitRev_22.tar.gz"
+CHECKSUM_SHA256_22="1502a99e595c19d0047f7b1eb6bf21807b30842d6232f6e27f4dd54e5d382293"
+SOURCE_DIR_22="swift-format-$srcGitRev_22"
+srcGitRev_23="a0644adfbe854573d2a2a180be396d9a835460c8"
+SOURCE_URI_23="https://github.com/apple/swift-docc/archive/$srcGitRev_23.tar.gz"
+CHECKSUM_SHA256_23="e5cd5d087eedf98c30a0e3cc3f67da63afcff32ef4e9a9f4db36be8294a6461e"
+SOURCE_DIR_23="swift-docc-$srcGitRev_23"
+srcGitRev_24="584941b1236b15bad74d8163785d389c028b1ad8"
+SOURCE_URI_24="https://github.com/apple/swift-lmdb/archive/$srcGitRev_24.tar.gz"
+CHECKSUM_SHA256_24="48043a374d9b6b901c56b80e01be9be065f24aa784e8ff7441c54003955052f2"
+SOURCE_DIR_24="swift-lmdb-$srcGitRev_24"
+srcGitRev_25="d42e3db1c0f97f4a3be9a4552f7003c2959268d5"
+SOURCE_URI_25="https://github.com/apple/swift-docc-symbolkit/archive/$srcGitRev_25.tar.gz"
+CHECKSUM_SHA256_25="74d5f3427ea95632fb820ff81e24332f5832ebfd48d2985406affcaf3691871f"
+SOURCE_DIR_25="swift-docc-symbolkit-$srcGitRev_25"
+srcGitRev_26="15bbd521f3efd161995ed55179e9984a7d734c61"
+SOURCE_URI_26="https://github.com/apple/swift-markdown/archive/$srcGitRev_26.tar.gz"
+CHECKSUM_SHA256_26="81fe9eb712a0880e706c83166b220399d9a76a0f75a808191c8dda5f5b2ddc70"
+SOURCE_DIR_26="swift-markdown-$srcGitRev_26"
+srcGitRev_27="1d425b0851ffa2695d488cce1d68df2539f42500"
+SOURCE_URI_27="https://github.com/apple/swift-nio/archive/$srcGitRev_27.tar.gz"
+CHECKSUM_SHA256_27="ad7dfe035f6b1a019ff3f5a0beb896f3284d2cc0dbe60905bb8ef7a62d4a9535"
+SOURCE_DIR_27="swift-nio-$srcGitRev_27"
+srcGitRev_28="e659e86188d88dd4639acb7607e5f4d7f6eab1fd"
+SOURCE_URI_28="https://github.com/apple/swift-experimental-string-processing/archive/$srcGitRev_28.tar.gz"
+CHECKSUM_SHA256_28="f91f4de1e36acb54ce833a0a7f63a8fe3c33ce6e9fbe04a4e0ca807ef024ae35"
+SOURCE_DIR_28="swift-experimental-string-processing-$srcGitRev_28"
+
+PATCHES="swift_llvm-$portVersion.patchset"
+PATCHES_2="swift_lang-$portVersion.patchset"
+
+ARCHITECTURES="all !x86_gcc2 !x86"
+SECONDARY_ARCHITECTURES="!x86"
+
+PROVIDES="
+	swift_lang$secondaryArchSuffix = $portVersion
+	cmd:swift$secondaryArchSuffix = $portVersion
+	cmd:swift_api_digester$secondaryArchSuffix = $portVersion
+	cmd:swift_api_dump.py$secondaryArchSuffix = $portVersion
+	cmd:swift_api_extract$secondaryArchSuffix = $portVersion
+	cmd:swift_ast_script$secondaryArchSuffix = $portVersion
+	cmd:swift_autolink_extract$secondaryArchSuffix = $portVersion
+	cmd:swift_compatibility_symbols$secondaryArchSuffix = $portVersion
+	cmd:swift_def_to_strings_converter$secondaryArchSuffix = $portVersion
+	cmd:swift_demangle$secondaryArchSuffix = $portVersion
+	cmd:swift_demangle_yamldump$secondaryArchSuffix = $portVersion
+	cmd:swift_dependency_tool$secondaryArchSuffix = $portVersion
+	cmd:swift_frontend$secondaryArchSuffix = $portVersion
+	cmd:swift_indent$secondaryArchSuffix = $portVersion
+	cmd:swift_llvm_opt$secondaryArchSuffix = $portVersion
+	cmd:swift_refactor$secondaryArchSuffix = $portVersion
+	cmd:swift_reflection_dump$secondaryArchSuffix = $portVersion
+	cmd:swift_serialize_diagnostics$secondaryArchSuffix = $portVersion
+	cmd:swift_symbolgraph_extract$secondaryArchSuffix = $portVersion
+	cmd:swiftc$secondaryArchSuffix = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	llvm17$secondaryArchSuffix
+	lib:libatomic$secondaryArchSuffix
+	lib:libexecinfo$secondaryArchSuffix
+	lib:libncurses$secondaryArchSuffix
+	lib:libuuid$secondaryArchSuffix
+	lib:libz$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	gcc${secondaryArchSuffix}_syslibs_devel
+	devel:libcharset$secondaryArchSuffix
+	devel:libedit$secondaryArchSuffix
+	devel:libexecinfo$secondaryArchSuffix
+	devel:libgcc$secondaryArchSuffix
+	devel:libiconv$secondaryArchSuffix
+	devel:libicudata$secondaryArchSuffix >= 74
+	devel:libicui18n$secondaryArchSuffix >= 74
+	devel:libicuuc$secondaryArchSuffix >= 74
+	devel:libncurses$secondaryArchSuffix
+	devel:libsqlite3$secondaryArchSuffix
+	devel:libuuid$secondaryArchSuffix >= 1.3
+	devel:libxml2$secondaryArchSuffix
+	"
+BUILD_PREREQUIRES="
+	llvm17_clang$secondaryArchSuffix
+	cmd:cmake
+	cmd:diff
+	cmd:find
+	cmd:gcc$secondaryArchSuffix
+	cmd:grep
+	cmd:groff
+	llvm17_lld$secondaryArchSuffix
+	cmd:libtool$secondaryArchSuffix
+	cmd:make
+	cmd:ninja
+	cmd:pkg_config$secondaryArchSuffix
+	cmd:python3.12
+	cmd:sed
+	cmd:swig
+	cmd:which
+	"
+
+BUILD()
+{
+	cd ..
+
+	# Prepare source directories
+	mkdir -p llvm-project swift cmark llbuild \
+	         swift-tools-support-core swiftpm swift-argument-parser swift-collections \
+	         swift-crypto swift-certificates swift-asn1 swift-driver \
+	         swift-syntax swift-system swift-stress-tester swift-corelibs-xctest \
+	         swift-corelibs-foundation swift-corelibs-libdispatch yams indexstore-db \
+	         sourcekit-lsp swift-format swift-docc swift-lmdb \
+	         swift-docc-symbolkit swift-markdown swift-nio swift-experimental-string-processing \
+
+	# Place source files to required layout
+	cp -rd $sourceDir/* llvm-project
+	cp -rd $sourceDir2/* swift
+	cp -rd $sourceDir3/* cmark
+	cp -rd $sourceDir4/* llbuild
+	cp -rd $sourceDir5/* swift-tools-support-core
+	cp -rd $sourceDir6/* swiftpm
+	cp -rd $sourceDir7/* swift-argument-parser
+	cp -rd $sourceDir8/* swift-collections
+	cp -rd $sourceDir9/* swift-crypto
+	cp -rd $sourceDir10/* swift-certificates
+	cp -rd $sourceDir11/* swift-asn1
+	cp -rd $sourceDir12/* swift-driver
+	cp -rd $sourceDir13/* swift-syntax
+	cp -rd $sourceDir14/* swift-system
+	cp -rd $sourceDir15/* swift-stress-tester
+	cp -rd $sourceDir16/* swift-corelibs-xctest
+	cp -rd $sourceDir17/* swift-corelibs-foundation
+	cp -rd $sourceDir18/* swift-corelibs-libdispatch
+	cp -rd $sourceDir19/* yams
+	cp -rd $sourceDir20/* indexstore-db
+	cp -rd $sourceDir21/* sourcekit-lsp
+	cp -rd $sourceDir22/* swift-format
+	cp -rd $sourceDir23/* swift-docc
+	cp -rd $sourceDir24/* swift-lmdb
+	cp -rd $sourceDir25/* swift-docc-symbolkit
+	cp -rd $sourceDir26/* swift-markdown
+	cp -rd $sourceDir27/* swift-nio
+	cp -rd $sourceDir28/* swift-experimental-string-processing
+
+	# Fix permisssions for build-script.
+	chmod +x ./swift/utils/build-script ./swift/utils/build-script-impl
+	chmod -R 755 ./swift/utils
+
+	export HOST_CC="/bin/clang"
+	export HOST_CXX="/bin/clang++"
+
+	# Notes:
+	# - `bootstrapping=off` means we use C++ for Swift build.
+	#   This is supported yet, but it'll change to use Swift to build Swift itself,
+	#   we'll build using Swift from HaikuDepot or will build bootstrap-Swift in the
+	#   build process in future.
+	#   see: https://forums.swift.org/t/unable-to-build-with-bootstrapping-enabled/68493/3
+	#
+	# - `-j2` is a workaround for linker crash probably caused by too many files opened.
+	#   `-j1`, `-j2` worked but `-j4` reliably failed to build on my env.
+	python3.12 ./swift/utils/build-script \
+	    -R \
+	    --bootstrapping=off \
+	    --llvm-targets-to-build=X86 \
+	    --skip-build-clang-tools-extra \
+	    --skip-build-compiler-rt \
+	    --llvm-cmake-options="\
+	        -DLLVM_ENABLE_ASSERTIONS=TRUE,\
+	        -DCMAKE_SKIP_RPATH=FALSE,\
+	        -DLLVM_ENABLE_RTTI=ON,\
+	        -DLLVM_ENABLE_THREADS=ON,\
+	        -DCMAKE_C_FLAGS=-fPIC,\
+	        -DCMAKE_CXX_FLAGS=-fPIC,\
+	        -DCMAKE_SHARED_LINKER_FLAGS='-lnetwork',\
+	        -DCMAKE_EXE_LINKER_FLAGS='-lnetwork',\
+	        -Wno-author" \
+	    --extra-cmake-options="\
+	        -DSWIFT_ENABLE_DISPATCH=OFF,\
+	        -DSWIFT_BUILD_SOURCEKIT=OFF,\
+	        -DSWIFT_ENABLE_EXPERIMENTAL_CONCURRENCY=OFF,\
+	        -DSWIFT_ENABLE_EXPERIMENTAL_CXX_INTEROP=ON,\
+	        -DSWIFT_IMPLICIT_CONCURRENCY_IMPORT=OFF,\
+	        -DSWIFT_ENABLE_EXPERIMENTAL_DISTRIBUTED=OFF,\
+	        -DSWIFT_ENABLE_EXPERIMENTAL_DIFFERENTIABLE_PROGRAMMING=OFF,\
+	        -DSWIFT_ENABLE_EXPERIMENTAL_OBSERVATION=OFF,\
+	        -DSWIFT_USE_LINKER=lld,\
+	        -DLLVM_USE_LINKER=lld,\
+	        -Wno-author" \
+	    --stdlib-deployment-targets=haiku-x86_64 $jobArgs -j2
+}
+
+INSTALL()
+{
+	mkdir -p $binDir $libDir/swift $libDir/swift/shims \
+		$libDir/swift/haiku/x86_64 $libDir/swift/clang/include
+
+	cd ../build/Ninja-ReleaseAssert/swift-haiku-x86_64
+
+	# Copy the executables into the binDir.
+	cp -P ./bin/swift* $binDir
+	rm $binDir/swift-ide-test \
+	   $binDir/swift-reflection-test-HAIKU \
+	   $binDir/swift-reflection-test-haiku-x86_64 \
+	   $binDir/swift-remoteast-test
+	cd ./lib/swift/
+
+	# Symlink and copy the clang headers.
+	ln -sfn ../../../llvm-haiku-x86_64/lib/clang/13.0.0/include/ clang
+	cp -R ./clang/* $libDir/swift/clang/include
+	cp -R ./shims/* $libDir/swift/shims
+
+	# Copy the specific library files.
+	cp ./haiku/libswiftCore.so $libDir/swift/haiku
+	cp ./haiku/libswiftGlibc.so $libDir/swift/haiku
+	cp ./haiku/libswiftRemoteMirror.so $libDir/swift/haiku
+	cp ./haiku/libswiftSwiftOnoneSupport.so $libDir/swift/haiku
+	cp ./haiku/libswift_RegexParser.so $libDir/swift/haiku
+	cp ./haiku/libswift_StringProcessing.so $libDir/swift/haiku
+
+	# Copy the essential swiftmodule files.
+	cp -R ./haiku/SwiftOnoneSupport.swiftmodule $libDir/swift/haiku
+	cp -R ./haiku/Glibc.swiftmodule             $libDir/swift/haiku
+	cp -R ./haiku/Swift.swiftmodule             $libDir/swift/haiku
+	cp -R ./haiku/_StringProcessing.swiftmodule $libDir/swift/haiku
+
+	# CxxInterop for swift 5.10 build
+	cp -R ./haiku/Cxx.swiftmodule       $libDir/swift/haiku
+	cp -R ./haiku/CxxStdlib.swiftmodule $libDir/swift/haiku
+	cp ./haiku/libswiftCxx.a            $libDir/swift/haiku
+	cp ./haiku/libswiftCxxStdlib.a      $libDir/swift/haiku
+	cp ./haiku/libcxxshim.h             $libDir/swift/haiku
+	cp ./haiku/libcxxshim.modulemap     $libDir/swift/haiku
+	cp ./haiku/libcxxstdlibshim.h       $libDir/swift/haiku
+
+	cp ./haiku/x86_64/libstdcxx.h         $libDir/swift/haiku/x86_64
+	cp ./haiku/x86_64/libstdcxx.modulemap $libDir/swift/haiku/x86_64
+
+	# Glibc for swift 5.10 build
+	cp ./haiku/x86_64/SwiftGlibc.h    $libDir/swift/haiku/x86_64
+	cp ./haiku/x86_64/glibc.modulemap $libDir/swift/haiku/x86_64
+
+	# Copy the essential swiftdoc files.
+	cp ./haiku/x86_64/swiftrt.o       $libDir/swift/haiku/x86_64
+}
+
+TEST()
+{
+	python3.12 utils/build-script -R -t
+}
