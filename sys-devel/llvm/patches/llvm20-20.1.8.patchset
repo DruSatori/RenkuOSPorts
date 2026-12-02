@@ -2606,3 +2606,32 @@ index 6004e00..222740c 100644
 -- 
 2.56.0
 
+From 9f631593f75a97353256f1da8f3256d5c0dbbaab Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Mon, 30 Nov 2026 12:00:00 -0500
+Subject: clang: Haiku: find gcc under aarch64-unknown-haiku on arm64
+
+Haiku installs gcc on arm64 under lib/gcc/aarch64-unknown-haiku, but clang
+targets arm64-unknown-haiku, so the GCC installation (crtbeginS.o, libgcc)
+was never found and every link failed.
+---
+ clang/lib/Driver/ToolChains/Gnu.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/clang/lib/Driver/ToolChains/Gnu.cpp b/clang/lib/Driver/ToolChains/Gnu.cpp
+index dd55d89..6b0b777 100644
+--- a/clang/lib/Driver/ToolChains/Gnu.cpp
++++ b/clang/lib/Driver/ToolChains/Gnu.cpp
+@@ -2421,7 +2421,8 @@ void Generic_GCC::GCCInstallationDetector::AddDefaultGCCPrefixes(
+   // lists should shrink over time. Please don't add more elements to *Triples.
+   static const char *const AArch64LibDirs[] = {"/lib64", "/lib"};
+   static const char *const AArch64Triples[] = {
+-      "aarch64-none-linux-gnu", "aarch64-redhat-linux", "aarch64-suse-linux"};
++      "aarch64-none-linux-gnu", "aarch64-redhat-linux", "aarch64-suse-linux",
++      "aarch64-unknown-haiku"};
+   static const char *const AArch64beLibDirs[] = {"/lib"};
+   static const char *const AArch64beTriples[] = {"aarch64_be-none-linux-gnu"};
+ 
+-- 
+2.54.0
+
