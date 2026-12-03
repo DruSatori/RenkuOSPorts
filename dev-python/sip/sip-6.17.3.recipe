@@ -1,0 +1,125 @@
+SUMMARY="A tool to create Python bindings for C and C++ libraries"
+DESCRIPTION="SIP comprises a code generator and a Python module. The code generator \
+processes a set of specification files and generates C or C++ code which is \
+then compiled to create the bindings extension module. The SIP Python \
+module provides support functions to the automatically generated code."
+HOMEPAGE="https://www.riverbankcomputing.com/software/sip/"
+COPYRIGHT="2019 Riverbank Computing Limited"
+LICENSE="GNU GPL v2
+	GNU GPL v3
+	SIP"
+REVISION="1"
+SOURCE_URI="https://files.pythonhosted.org/packages/source/s/sip/sip-$portVersion.tar.gz"
+CHECKSUM_SHA256="e3b5c2d1429a96f2e1fc25b69d4ceb232bc8b7f2395e864c904cec28905642b5"
+SOURCE_DIR="sip-$portVersion"
+PATCHES="sip-$portVersion.patchset"
+
+ARCHITECTURES="any"
+
+# No base/main package.
+
+PYTHON_VERSIONS=(3.10 3.14)
+defaultVersion=3.14
+
+for pythonVersion in ${PYTHON_VERSIONS[@]}; do
+	pythonPackage=python${pythonVersion//.}
+
+	# Not renaming 3.10 packages to avoid needing massive packages rebuilds.
+	# No need for REPLACES then. ToDo: remove the conditional after dropping 3.10.
+	if [ $pythonVersion != 3.10 ]; then
+		# Allows using dot in sub-package names (eg: "_python3.14" vs "_python314"):
+		eval "PACKAGE_NAME_$pythonPackage=${portName}_python$pythonVersion"
+
+		eval "PROVIDES_$pythonPackage=\"
+			${portName}_python$pythonVersion = $portVersion
+			\""
+	fi
+
+	eval "PROVIDES_${pythonPackage}+=\"
+		${portName}_$pythonPackage = $portVersion
+		cmd:sip_build_$pythonVersion = $portVersion
+		cmd:sip_distinfo_$pythonVersion = $portVersion
+		cmd:sip_install_$pythonVersion = $portVersion
+		cmd:sip_module_$pythonVersion = $portVersion
+		cmd:sip_sdist_$pythonVersion = $portVersion
+		cmd:sip_wheel_$pythonVersion = $portVersion
+		\""
+
+	if [ $pythonVersion = $defaultVersion ]; then
+		eval "PROVIDES_${pythonPackage}+=\"
+			cmd:sip_build = $portVersion
+			cmd:sip_distinfo = $portVersion
+			cmd:sip_install = $portVersion
+			cmd:sip_module = $portVersion
+			cmd:sip_sdist = $portVersion
+			cmd:sip_wheel = $portVersion
+			\""
+	fi
+
+	eval "REQUIRES_$pythonPackage=\"
+		haiku
+		packaging_$pythonPackage
+		setuptools_$pythonPackage
+		cmd:python$pythonVersion
+		\""
+
+	# only needed for Python < 3.11
+	if [ $pythonVersion = 3.10 ]; then
+		eval "REQUIRES_$pythonPackage+=\"
+			tomli_$pythonPackage
+			\""
+	fi
+
+	# This package was not "any" before:
+	if [[ $pythonVersion == 3.10 && $effectiveTargetArchitecture == x86_gcc2 ]]; then
+		eval "REPLACES_$pythonPackage=\"
+			${portName}_x86_$pythonPackage
+			\""
+	fi
+
+	BUILD_REQUIRES+="
+		build_$pythonPackage
+		installer_$pythonPackage
+		setuptools_$pythonPackage
+		setuptools_scm_$pythonPackage
+		"
+	BUILD_PREREQUIRES+="
+		cmd:python$pythonVersion
+		"
+done
+
+BUILD()
+{
+	# This is an "any" package, "building" it will create a
+	# "$portVersionedName-py3-none-any.whl" file that can be installed
+	# on multiple Python versions, so we only need to build once.
+	python=python${PYTHON_VERSIONS[0]}
+	$python -m build --wheel --skip-dependency-check --no-isolation
+}
+
+INSTALL()
+{
+	for pythonVersion in ${PYTHON_VERSIONS[@]}; do
+		pythonPackage=python${pythonVersion//.}
+
+		python=python$pythonVersion
+
+		$python -m installer --prefix=$prefix dist/$portVersionedName-py3-none-any.whl
+
+		# Version suffix all the scripts
+		for f in $binDir/*; do
+			mv $f $f-$pythonVersion
+		done
+
+		# And provide suffix-less symlinks for the default version
+		if [ $pythonVersion = $defaultVersion ]; then
+			for f in $binDir/*; do
+				ln -sr $f ${f%-$pythonVersion}
+			done
+		fi
+
+		packageEntries $pythonPackage \
+			$prefix/lib/python* \
+			$binDir
+	done
+}

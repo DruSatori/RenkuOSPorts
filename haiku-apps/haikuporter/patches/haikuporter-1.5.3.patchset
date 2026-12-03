@@ -1,0 +1,140 @@
+From 72300041b056e4f1259578e6abc5e1914d632f59 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sun, 29 Nov 2026 15:26:11 -0500
+Subject: [PATCH] Pass SOURCE_DATE_EPOCH and PYTHONHASHSEED to the build shell
+
+---
+ HaikuPorter/Utils.py | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/HaikuPorter/Utils.py b/HaikuPorter/Utils.py
+index 830e79b..96bcd3d 100644
+--- a/HaikuPorter/Utils.py
++++ b/HaikuPorter/Utils.py
+@@ -313,7 +313,8 @@ def filteredEnvironment():
+ 		'TERM': 'xterm',
+ 	}
+ 
+-	for key in ['LIBRARY_PATH', 'PATH']:
++	# SOURCE_DATE_EPOCH and PYTHONHASHSEED let the caller make builds reproducible
++	for key in ['LIBRARY_PATH', 'PATH', 'PYTHONHASHSEED', 'SOURCE_DATE_EPOCH']:
+ 		if key in os.environ:
+ 			env[key] = os.environ[key]
+ 
+-- 
+2.54.0 (Apple Git-157)
+
+From 6f0d28f20e80cfab6603bd57a314107e3c3eb8ed Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Mon, 30 Nov 2026 13:07:31 -0500
+Subject: [PATCH] Port: always run the port's own recipe in a shared work dir
+
+Recipes in one port dir with the same version share work-<version> and
+so its port.recipe. A cache hit skipped rewriting that file, so a build
+could run a sibling recipe's BUILD(). Rewrite it right before each use.
+---
+ HaikuPorter/Port.py | 22 ++++++++++++++++------
+ tests/test_port.py  | 28 ++++++++++++++++++++++++++++
+ 2 files changed, 44 insertions(+), 6 deletions(-)
+ create mode 100644 tests/test_port.py
+
+diff --git a/HaikuPorter/Port.py b/HaikuPorter/Port.py
+index f6bb5eb..9e3ecfe 100644
+--- a/HaikuPorter/Port.py
++++ b/HaikuPorter/Port.py
+@@ -227,14 +227,12 @@ class Port(object):
+ 
+ 		self._parseRecipeFile(showWarnings)
+ 
+-	def validateRecipeFile(self, showWarnings=False):
+-		"""Validate the syntax and contents of the recipe file"""
++	def _writePreparedRecipeFile(self):
++		"""Copy the recipe file to the work dir and prepare it for use.
+ 
+-		## REFACTOR this into a separate method
+-		if not os.path.exists(self.recipeFilePath):
+-			sysExit(self.name + ' version ' + self.version + ' not found.')
++		   All recipes of a port with the same version share the work dir,
++		   so this must run again right before the prepared file is used."""
+ 
+-		# copy the recipe file and prepare it for use
+ 		if not os.path.exists(os.path.dirname(self.preparedRecipeFile)):
+ 			os.makedirs(os.path.dirname(self.preparedRecipeFile))
+ 
+@@ -245,6 +243,15 @@ class Port(object):
+ 					newline = p.sub(r'\1; updateRevisionVariables ', line)
+ 					fo.write(newline)
+ 
++	def validateRecipeFile(self, showWarnings=False):
++		"""Validate the syntax and contents of the recipe file"""
++
++		## REFACTOR this into a separate method
++		if not os.path.exists(self.recipeFilePath):
++			sysExit(self.name + ' version ' + self.version + ' not found.')
++
++		self._writePreparedRecipeFile()
++
+ 		# adjust recipe attributes for meta ports
+ 		recipeAttributes = getRecipeAttributes()
+ 		if self.isMetaPort:
+@@ -709,6 +716,7 @@ class Port(object):
+ 
+ 			try:
+ 				info('Running patch function ...')
++				self._writePreparedRecipeFile()
+ 				self._doRecipeAction(Phase.PATCH, self.sourceDir)
+ 				if not getOption('noGitRepo'):
+ 					for source in self.sources:
+@@ -813,6 +821,7 @@ class Port(object):
+ 		self.policy.setPort(self, requiredPackages)
+ 
+ 		allPackages = set(requiredPackages + prerequiredPackages)
++		self._writePreparedRecipeFile()
+ 		if buildPlatform.usesChroot():
+ 			# setup chroot and keep it while executing the actions
+ 			chrootEnvVars = {
+@@ -924,6 +933,7 @@ class Port(object):
+ 		self.policy.setPort(self, requiredPackages)
+ 
+ 		allPackages = set(requiredPackages + prerequiredPackages)
++		self._writePreparedRecipeFile()
+ 		# setup chroot and keep it while executing the actions
+ 		chrootEnvVars = {
+ 			'packages': '\n'.join(allPackages),
+diff --git a/tests/test_port.py b/tests/test_port.py
+new file mode 100644
+index 0000000..8f0e718
+--- /dev/null
++++ b/tests/test_port.py
+@@ -0,0 +1,28 @@
++# Distributed under the terms of the MIT License.
++"""Unit tests for Port.py module"""
++from HaikuPorter.Port import Port
++
++
++def _makePort(recipeFilePath, workDir):
++    # Port.__init__ needs a full repository; only the paths matter here
++    port = Port.__new__(Port)
++    port.recipeFilePath = str(recipeFilePath)
++    port.preparedRecipeFile = str(workDir / 'port.recipe')
++    return port
++
++
++def test_prepared_recipe_file_follows_the_port_in_a_shared_work_dir(tmp_path):
++    """Recipes of one port dir with the same version share the work dir, so
++    each port must rewrite port.recipe with its own recipe before use."""
++    workDir = tmp_path / 'work-1.0'
++    (tmp_path / 'foo-1.0.recipe').write_text('REVISION="1"\nBUILD()\n{\n\tfoo\n}\n')
++    (tmp_path / 'foo_gui-1.0.recipe').write_text('REVISION="2"\nBUILD()\n{\n\tgui\n}\n')
++    foo = _makePort(tmp_path / 'foo-1.0.recipe', workDir)
++    fooGui = _makePort(tmp_path / 'foo_gui-1.0.recipe', workDir)
++
++    foo._writePreparedRecipeFile()
++    fooGui._writePreparedRecipeFile()
++    foo._writePreparedRecipeFile()
++
++    assert (workDir / 'port.recipe').read_text() \
++        == 'REVISION="1"; updateRevisionVariables \nBUILD()\n{\n\tfoo\n}\n'
+-- 
+2.54.0 (Apple Git-157)
+

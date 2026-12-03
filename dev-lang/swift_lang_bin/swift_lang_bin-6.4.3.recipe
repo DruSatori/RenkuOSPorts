@@ -1,0 +1,102 @@
+SUMMARY="A general-purpose programming language (binary toolchain)"
+DESCRIPTION="Swift is a general-purpose programming language built using a \
+modern approach to safety, performance, and software design patterns.
+
+This is the Swift $portVersion toolchain for RenkuOS, prebuilt: the compiler \
+(swift-frontend), the driver (swiftc, swift), the package manager (swift \
+build, swift run, swift test, swift package) with XCTest, swift-syntax and the \
+macro plugins, the standard library, Dispatch and Foundation, and the clang \
+and ld.lld that swiftc uses to link. The toolchain lives in \
+develop/tools/swift; only the Swift commands are linked into bin."
+HOMEPAGE="https://www.swift.org/"
+COPYRIGHT="2014-2026 Apple Inc. and the Swift project authors
+	2003-2026 LLVM Project contributors"
+# Swift and LLVM are Apache v2 with the Runtime Library and LLVM exceptions.
+# shortcut: only "Apache v2", since RenkuOS's haiku package does not ship the
+# "Apache v2 with LLVM Exception" license (llvm12_libs does), so package
+# create rejects it; add it once haiku ships it.
+LICENSE="Apache v2"
+REVISION="1"
+
+# The tarball is made by RenkuOS-Swift's scripts/package-toolchain-haiku.sh
+# (one top-level directory, laid out as the toolchain is installed) from the
+# Swift sources with RenkuOS-Swift's patches/, cross-built on macOS.
+SOURCE_URI="https://github.com/Druware/RenkuOS-Swift/releases/download/swift-$portVersion-RELEASE/swift-$portVersion-aarch64-unknown-haiku.tar.xz"
+CHECKSUM_SHA256="fe446f25708f4c04a929ce3277b032d5d21721b1b93114e582a1bfe14f08f3c3"
+SOURCE_DIR="swift-$portVersion-aarch64-unknown-haiku"
+
+ARCHITECTURES="!x86_gcc2 !x86 !x86_64 arm64"
+DISABLE_SOURCE_PACKAGE=yes
+
+# The Swift commands linked into $binDir; clang, clang++ and ld.lld stay in
+# $installDir/bin (the llvm packages provide cmd:clang), where swiftc finds
+# them.
+swiftCommands="swift swiftc swift-frontend swift-demangle swift-help
+	swift-api-digester swift-symbolgraph-extract swift-synthesize-interface
+	swift-package swift-build swift-test swift-run swift-sdk"
+
+PROVIDES="
+	swift_lang_bin = $portVersion
+	cmd:swift = $portVersion
+	cmd:swiftc = $portVersion
+	cmd:swift_frontend = $portVersion
+	cmd:swift_demangle = $portVersion
+	cmd:swift_help = $portVersion
+	cmd:swift_api_digester = $portVersion
+	cmd:swift_symbolgraph_extract = $portVersion
+	cmd:swift_synthesize_interface = $portVersion
+	cmd:swift_package = $portVersion
+	cmd:swift_build = $portVersion
+	cmd:swift_test = $portVersion
+	cmd:swift_run = $portVersion
+	cmd:swift_sdk = $portVersion
+	"
+# From the NEEDED entries of every ELF file in the tarball that the tarball
+# does not contain (package-toolchain-haiku.sh checks that list): libroot,
+# libbsd and libnetwork (haiku), libstdc++ and libgcc_s (gcc_syslibs),
+# libexecinfo, libz, libzstd (the LLVM tools and swift-frontend),
+# libncursesw (swift-driver), libxml2 (FoundationXML) and libcurl
+# (FoundationNetworking, which brings its own requirements). swiftc also
+# links every program with crti.o, start_dyn.o and init_term_dyn.o
+# (haiku_devel) and crtbeginS.o (gcc).
+REQUIRES="
+	haiku
+	haiku_devel
+	gcc
+	lib:libcurl >= 4
+	lib:libexecinfo
+	lib:libgcc_s
+	lib:libncursesw >= 6
+	lib:libstdc++
+	lib:libxml2 >= 16
+	lib:libz
+	lib:libzstd
+	"
+CONFLICTS="
+	swift_lang
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	"
+
+relativeInstallDir="develop/tools/swift"
+installDir="$prefix/$relativeInstallDir"
+
+INSTALL()
+{
+	mkdir -p $installDir
+	cp -a bin include lib share $installDir
+
+	# link the Swift commands in $binDir
+	mkdir -p $binDir
+	for f in $swiftCommands; do
+		symlinkRelative -sfn $installDir/bin/$f $binDir
+	done
+
+	# link include/swift in $includeDir, so that C++ headers can include
+	# <swift/bridging> for swiftc (which does not search $installDir/include),
+	# clang++ and g++ without -I
+	mkdir -p $includeDir
+	symlinkRelative -sfn $installDir/include/swift $includeDir
+}

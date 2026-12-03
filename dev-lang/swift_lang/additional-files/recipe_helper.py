@@ -10,11 +10,11 @@ script_dir = Path(__file__).resolve().parent
 # 1. Point the target version's Swift source checkout root
 #    This script uses the update-checkout-config.json file in the Swift source tree
 #    as a Single-Source-Of-Truth of github module dependency.
-SWIFT_SOURCE_ROOT = script_dir / '../work-5.9/sources/swift'
+SWIFT_SOURCE_ROOT = Path('/boot/home/src/swift-build/swift-haiku-build/swift').resolve() #script_dir / '../work-5.9/sources/swift'
 # 2. Change the following release/tag name related update-checkout-config.json
 #    to the version of Swift to build.
-RELEASE_NAME_IN_CONFIG = 'release/5.9'
-SWIFT_RELEASE_TAG_NAME = 'swift-5.9-RELEASE'
+RELEASE_NAME_IN_CONFIG = 'release/5.10'
+SWIFT_RELEASE_TAG_NAME = 'swift-5.10.1-RELEASE'
 # 3. Run `python3 path/to/recipe_helper.py`
 # 4. Block unused or unsupported dependency if it breaks the build.
 BLOCKLIST = [
@@ -27,33 +27,36 @@ BLOCKLIST = [
 # 5. Update SHA256 checksums if you changed the versions to build.
 SHA256 = {
 	'apple/indexstore-db': '358399fb0f9ecfb75ef83c41cc95756e529d65c867ed445882d5e9f4727aa4df',
-	'apple/llvm-project': '9e154e57b790b09f7b4e2673f547795a253c3f58016b64b3d193a651d385d836',
-	'apple/sourcekit-lsp': 'af9aa50667db44aa4267d6cfd9b93ce5667d4e7f6400a2f5f3a638084d760f69',
-	'apple/swift': 'b94c27a1b1a486b9a1a5c391d466de196a905724a854431b18090c4d5e634ff3',
-	'apple/swift-cmark': '220849e92440ba3c106736d19e2ea6e2bd92f26a961493c081f7621b03d5a5e1',
-	'apple/swift-corelibs-foundation': 'e8ee140549083ec55abdc97ebc5daa5ffece0e513cb544e1c0bbfcc299941b2d',
-	'apple/swift-corelibs-libdispatch': 'c978b1b160a47334311734012c6e68f0b1031428dcb9f0d1457a6dd08bbb644a',
-	'apple/swift-corelibs-xctest': '6c628aa295a5b9fd3f03e2f85f5ae19848f68bbe208496b10b7359a0ef6fa243',
-	'apple/swift-docc': 'e5cd5d087eedf98c30a0e3cc3f67da63afcff32ef4e9a9f4db36be8294a6461e',
-	'apple/swift-docc-symbolkit': '74d5f3427ea95632fb820ff81e24332f5832ebfd48d2985406affcaf3691871f',
-	'apple/swift-driver': 'f6814a05fb2464768a7a3d8d7b9d109de076cb83e1920a95bbb67b25e270e5e1',
-	'apple/swift-experimental-string-processing': 'e6ab99f405a07acae91fa13f5671f9858671d271faac4a7995757e883bdc0cee',
-	'apple/swift-format': '5ab552ec8cc594bfaa379c67f2df1996888ae5a3af6448e102ea240e75687a24',
-	'apple/swift-llbuild': '3487305dc724c957c68dfa833e91dec9cf72f6231ea53478b0c78826d0c01835',
+	'apple/llvm-project': 'de3ac94e93fb4cea9b95212b773e3fd09bf6e702d7a2dab884b089a7a617f658',
+	'apple/sourcekit-lsp': 'ae4cc80ad4a3f83334a1e7894a2d3216ee8d6ea18f53fd9939f1162a8466d12f',
+	'apple/swift': '004d639f0f0d16cdc866f8599efc986bdec01a91b1cf31a06aacb941bf67633d',
+	'apple/swift-cmark': 'c899b76929800af4f3eb4e9ddbcd7bca032e736149e2b22c0f94a4a9466f0696',
+	'apple/swift-corelibs-foundation': '4b144a35a401d042f711a8e1dd888512ab2363d626869973c2a0a5f14d2e059f',
+	'apple/swift-corelibs-libdispatch': '21343f1034b25cefc7a7e9af08189a0863ae466cf77c3c274736be1c8dfde657',
+	'apple/swift-corelibs-xctest': '07f9ca8214f51a81e2a78463bde179d990c6ad47b8ea34907d317638f34a4860',
+	'apple/swift-docc': '8d71a7cbec7785347751d08dd85a3b8be2485dd4717c0e4ffdb6c96facf906eb',
+	'apple/swift-docc-symbolkit': '600c13f09328d20bc4623f1ab2bdea53fd0d1a68b1b5ea6bf0521bf19d071b7e',
+	'apple/swift-driver': '505c8146a01b2d0f07bd4be6c3f7fc4139e013a9dc90c63d4d52509d480cdc85',
+	'apple/swift-experimental-string-processing': '2093c54878d6532740e684c82c64277bcae9da759b640458ec6b1eaf6196edaa',
+	'apple/swift-format': 'fbd36184a549edb94b932ac88f707e89c23956c65e2960db58665cdaa188ddcc',
+	'apple/swift-llbuild': '3dd5c5637d345b48f6050bc1850b15dcbe892c142ee00dca6909876ef40f20cb',
 	'apple/swift-lmdb': '48043a374d9b6b901c56b80e01be9be065f24aa784e8ff7441c54003955052f2',
-	'apple/swift-markdown': '81fe9eb712a0880e706c83166b220399d9a76a0f75a808191c8dda5f5b2ddc70',
-	'apple/swift-package-manager': '34bbc9bf16ffc7b6daa18f42c8cb7fd5a7ed8f6639717361fbcc8abe461a3b64',
-	'apple/swift-stress-tester': 'ce29e8b9b60199a9e17abf90ab04de629d69dc5fc49fa3ba97f9599aede8da99',
-	'apple/swift-syntax': '86a892b980566a22d36a8214adb1cd1936525ebd87c726d02b0f10b30dad4810',
-	'apple/swift-tools-support-core': '6873f47ab1d05f732526b76fd46ba9230eedf9f92743919f017a031b81edd14c',
-	'apple/swift-argument-parser': '8efd2e7b887d430a6991200ee7b5b1838fb6b594fad1a626915b4dcd3e798816',
-	'apple/swift-asn1': '379869dcc7fe0f2a7bb27f1c7ea4fa253edf9ca52ededa8739f1e114a4a0f49b',
-	'apple/swift-certificates': 'e2c72c81f405e850c6d85c7c8399a16f97b92db9963bbaa37e7e012c5fd1aed3',
-	'apple/swift-collections': '39c7fd6c336579de57b0f9aaf9c6600205f4c1456017293c1fe63ad0f04ca888',
-	'apple/swift-crypto': '1074ee5c25f99e704e14139cb132cfcbcb5834ef598b978070be60057f2dc7c0',
+	'apple/swift-markdown': 'a6af867d6dc5dce116da4982639292b8bbbf873bbb4203f08195d11d0329b5e9',
+	'apple/swift-package-manager': '2a0b97f861e6e2a459f60ae2a948e79722a8737e3f5eb90c478187d6ebab1da4',
+	'apple/swift-stress-tester': '59952334c2299a56ab39c54b0d6ad3bdac5a5c17293344f26619623068c83a64',
+	'apple/swift-syntax': '9be23f477eaf490f50300c6b73498ed4ea2d71bc981735b79e3823eea6e500aa',
+	'apple/swift-tools-support-core': '78f8a0d2a0973511ff4b2afe5ccde63a80bac1fc951752d0c29ba12ba7584f0b',
+	'apple/swift-argument-parser': '0d743740f5c3334d341e7ab21d84743fb6eb29f0c8d1714cc2660e37c6dafa29',
+	'apple/swift-asn1': 'ef64dfd704ffb2647daa5593c01e255353580227254a2573aa3343164253a648',
+	'apple/swift-certificates': '99b9851e8fea9ddba059ce038c42c586f7b5420a835c56d923aa863e5305cadc',
+	'apple/swift-collections': 'e585af81e01cbe76e34ede84c3bd8c59324e88bf082656aaba6b3941c1d90722',
+	'apple/swift-crypto': '2d87a855b0b6f40cef11613da692aa36697646803dd9b25366cce9eddd879d71',
 	'apple/swift-nio': 'ad7dfe035f6b1a019ff3f5a0beb896f3284d2cc0dbe60905bb8ef7a62d4a9535',
 	'apple/swift-system': '8594cd0d701240b140941034a8fd7ca438ddc7ed01c59bc2bd26db5de8e58da4',
 	'jpsim/Yams': '8b85c226bf7db141a853abae576a4966d2b82d0180f63d3da5d91988beac9bf1',
+	'curl/curl': 'b973b0a860c85c7832570c0fb938eb63d31c6c7450925b80ac25b44efa521526',
+	'gnome/libxml2': 'cf2753336207666ed850ba606da4a3eb5f0aad955fa8d225dbb9506316b25319',
+	'madler/zlib': '261f21433160bf1a78770d628c7548afd0e04c0cfaa7c1b2fb30d28aa8c408a3',
 }
 
 def main():
