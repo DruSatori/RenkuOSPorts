@@ -255,8 +255,10 @@ BUILD()
 	#   build process in future.
 	#   see: https://forums.swift.org/t/unable-to-build-with-bootstrapping-enabled/68493/3
 	#
-	# - `-j2` is a workaround for linker crash probably caused by too many files opened.
-	#   `-j1`, `-j2` worked but `-j4` reliably failed to build on my env.
+	# - Builds with the jobs HaikuPorter passes ($jobArgs). An older `-j2`
+	#   worked around a linker crash at `-j4`; on Renku x86_64 (hrev60072+1745)
+	#   7 jobs with lld built fine with 12 GB of RAM. Fewer jobs on a machine
+	#   short of memory, which is what `-j` in $jobArgs is for.
 	python3.12 ./swift/utils/build-script \
 	    -R \
 	    --bootstrapping=off \
@@ -285,7 +287,7 @@ BUILD()
 	        -DSWIFT_USE_LINKER=lld,\
 	        -DLLVM_USE_LINKER=lld,\
 	        -Wno-author" \
-	    --stdlib-deployment-targets=haiku-x86_64 $jobArgs -j2
+	    --stdlib-deployment-targets=haiku-x86_64 $jobArgs
 }
 
 INSTALL()
