@@ -72,3 +72,175 @@ index fd988cc..9457829 100644
 -- 
 2.56.0
 
+From a8914be9a5271ad8c0ff845ba4423e59d748d963 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 17:06:25 -0500
+Subject: WebCore: smooth scaled images on Haiku unless DoNotInterpolate
+
+drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
+quality was above Low. The enum order is Default, DoNotInterpolate, Low,
+Medium, High, so Default, which most images use, was drawn with nearest
+neighbour and upscaled images looked blocky. Filter for every quality
+except DoNotInterpolate (image-rendering: pixelated / crisp-edges), as the
+Cairo port does (Low maps to CAIRO_FILTER_BILINEAR there too).
+---
+ .../WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp  | 4 +++-
+ 1 file changed, 3 insertions(+), 1 deletion(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+index fe2585e..7034f5c 100644
+--- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+@@ -145,7 +145,9 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
+     uint32 flags = 0;
+ 
+     // TODO handle more things from options (blend mode, etc)
+-    if (options.interpolationQuality() > InterpolationQuality::Low)
++    // Default (most images) and Low also smooth, as the Cairo and Skia ports do;
++    // only image-rendering: pixelated / crisp-edges asks for nearest neighbour.
++    if (options.interpolationQuality() != InterpolationQuality::DoNotInterpolate)
+         flags |= B_FILTER_BITMAP_BILINEAR;
+ 
+     // FIXME: Async doesn't draw shadows (rarely they do appear,
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 7c305db3b6c041c675cd2442d864f26e6304012e Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 17:06:29 -0500
+Subject: WebKit: size the Haiku WebView from inclusive BRect bounds
+
+BRect is inclusive, so a view N pixels wide has right - left == N - 1,
+and FrameResized() receives Bounds().Width()/Height(). The web view
+passed those values to the drawing area as the page size, so the page
+was laid out one pixel narrower and shorter than the view, leaving an
+unpainted column next to the scroll bar and an unpainted bottom row.
+Add one in the WebViewBase constructor, FrameResized() and
+PageClientImpl::viewSize().
+---
+ Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp | 3 ++-
+ Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp         | 6 ++++--
+ 2 files changed, 6 insertions(+), 3 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
+index 26ac931..8a1446d 100644
+--- a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
+@@ -151,7 +151,8 @@ WebCore::IntSize PageClientImpl::viewSize()
+         return IntSize();
+     BRect rect = fWebView.Frame();
+     fWebView.UnlockLooper();
+-    return IntSize(rect.right - rect.left, rect.bottom - rect.top);
++    // BRect is inclusive: a view of N pixels has right - left == N - 1.
++    return IntSize(rect.IntegerWidth() + 1, rect.IntegerHeight() + 1);
+ }
+ 
+ bool PageClientImpl::isViewWindowActive()
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
+index 11cf222..9ab35a4 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
+@@ -68,7 +68,8 @@ WebViewBase::WebViewBase(const char* name, BRect rect, BWindow* parentWindow,
+     fPage = processPool.createWebPage(*fPageClient, std::move(config));
+     fPage->initializeWebPage(Site(aboutBlankURL()), {}, {});
+ 
+-    IntSize initialSize(rect.right - rect.left, rect.bottom - rect.top);
++    // BRect is inclusive: a view of N pixels has right - left == N - 1.
++    IntSize initialSize(rect.IntegerWidth() + 1, rect.IntegerHeight() + 1);
+     if (fPage->drawingArea())
+         fPage->drawingArea()->setSize(initialSize);
+ 
+@@ -115,7 +116,8 @@ void WebViewBase::FrameResized(float newWidth, float newHeight)
+     auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(page()->drawingArea());
+     if (!drawingArea)
+         return;
+-    drawingArea->setSize(IntSize(newWidth, newHeight));
++    // FrameResized gets Bounds().Width()/Height(), one less than the pixel size.
++    drawingArea->setSize(IntSize(newWidth + 1, newHeight + 1));
+ #endif
+ }
+ 
+-- 
+2.54.0 (Apple Git-157)
+
+
+From f42b55b3f2657397fda1dac6d63a29145df1b8f6 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 17:09:57 -0500
+Subject: MiniBrowser: no spacing between the window's layout rows
+
+The top-level vertical BGroupLayoutBuilder used the default item
+spacing, which added a gap between every row (menu bar, nav bar,
+separator, web view, find bar, status bar) and made the status bar look
+too tall. The nav bar and the status bar set their own insets, so use 0.
+---
+ Tools/MiniBrowser/haiku/BrowserWindow.cpp | 3 ++-
+ 1 file changed, 2 insertions(+), 1 deletion(-)
+
+diff --git a/Tools/MiniBrowser/haiku/BrowserWindow.cpp b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+index 44c7e8c..5fe51b5 100644
+--- a/Tools/MiniBrowser/haiku/BrowserWindow.cpp
++++ b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+@@ -332,7 +332,8 @@ void BrowserWindow::Construct(BWebView* webView)
+ 		.SetInsets(kInsetSpacing, 0, kInsetSpacing, 0);
+ 	fStatusBar = statusBar;
+ 
+-	AddChild(BGroupLayoutBuilder(B_VERTICAL)
++	// No spacing between rows: the nav bar and status bar bring their own insets.
++	AddChild(BGroupLayoutBuilder(B_VERTICAL, 0)
+ 		.Add(m_menuBar)
+ 		.Add(fNavBar)
+ 		.Add(fSeparator)
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 8dd30cc4bf553cadec79a9df82dacdcc598b3931 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 17:10:00 -0500
+Subject: WebKit: apply WebProcess.rdef so WebProcess stays out of the Deskbar
+
+WebProcess is a BApplication, and without resources it is a normal
+application that shows up in the Deskbar next to its browser.
+CMakeLists.txt already applies WebProcess.rdef after linking when
+WebProcess_RESOURCES is set, but nothing set it. Set it in
+PlatformHaiku.cmake, make the rdef signature match the one
+WebProcessMainHaiku.cpp passes to BApplication, and add app_flags
+B_MULTIPLE_LAUNCH | B_BACKGROUND_APP (one WebProcess per page, none
+listed in the Deskbar).
+---
+ Source/WebKit/PlatformHaiku.cmake              | 4 ++++
+ Source/WebKit/WebProcess/haiku/WebProcess.rdef | 4 +++-
+ 2 files changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index a81b3ac..8dff400 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -152,6 +152,10 @@ list(APPEND WebProcess_SOURCES
+     WebProcess/EntryPoint/unix/WebProcessMain.cpp
+ )
+ 
++# Applied by CMakeLists.txt after linking: signature and B_BACKGROUND_APP,
++# so WebProcess does not show up in the Deskbar.
++set(WebProcess_RESOURCES ${WEBKIT_DIR}/WebProcess/haiku/WebProcess.rdef)
++
+ list(APPEND NetworkProcess_SOURCES
+     NetworkProcess/EntryPoint/unix/NetworkProcessMain.cpp
+ )
+diff --git a/Source/WebKit/WebProcess/haiku/WebProcess.rdef b/Source/WebKit/WebProcess/haiku/WebProcess.rdef
+index 025a751..64e28e7 100644
+--- a/Source/WebKit/WebProcess/haiku/WebProcess.rdef
++++ b/Source/WebKit/WebProcess/haiku/WebProcess.rdef
+@@ -1,4 +1,6 @@
+-resource app_signature "application/x-vnd.haiku-webkit.webprocess";
++resource app_signature "application/x-vnd-HaikuWebKit-WebProcess";
++
++resource app_flags B_MULTIPLE_LAUNCH | B_BACKGROUND_APP;
+ resource app_version {
+ 	major = 1,
+ 	middle = 7,
+-- 
+2.54.0 (Apple Git-157)
+
