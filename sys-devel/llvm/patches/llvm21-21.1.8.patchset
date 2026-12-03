@@ -483,3 +483,33 @@ index ed6976a..9146143 100644
 -- 
 2.54.0
 
+
+From db256c42dc964f10788a361a8c4aca7321b6cbd9 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Wed, 2 Dec 2026 18:30:00 -0500
+Subject: openmp: Haiku: use the pointer form of kmp_va_list
+
+On AArch64 (and x86_64) va_list is not a plain pointer, so kmp_va_list
+must be a pointer to va_list as on the other ELF systems; otherwise
+kmp_runtime.cpp fails to compile on arm64 Haiku (comparing and converting
+kmp_va_list to/from NULL).
+---
+ openmp/runtime/src/kmp_os.h | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/openmp/runtime/src/kmp_os.h b/openmp/runtime/src/kmp_os.h
+index e8ad2a6..ecf36f0 100644
+--- a/openmp/runtime/src/kmp_os.h
++++ b/openmp/runtime/src/kmp_os.h
+@@ -220,7 +220,7 @@ typedef kmp_uint32 kmp_uint;
+ // stdarg handling
+ #if (KMP_ARCH_ARM || KMP_ARCH_X86_64 || KMP_ARCH_AARCH64 || KMP_ARCH_WASM) &&  \
+     (KMP_OS_FREEBSD || KMP_OS_NETBSD || KMP_OS_OPENBSD || KMP_OS_DRAGONFLY ||  \
+-     KMP_OS_LINUX || KMP_OS_WASI)
++     KMP_OS_LINUX || KMP_OS_WASI || KMP_OS_HAIKU)
+ typedef va_list *kmp_va_list;
+ #define kmp_va_deref(ap) (*(ap))
+ #define kmp_va_addr_of(ap) (&(ap))
+-- 
+2.54.0
+
