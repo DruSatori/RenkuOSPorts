@@ -1,7 +1,7 @@
 From b00657e6b96e74e34e0cf0a844c44e1db0cd33bc Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Mon, 16 Nov 2026 19:10:30 -0500
-Subject: [PATCH 01/16] JavaScriptCore: add Haiku ARM64 to MachineContext.h
+Subject: [PATCH 01/17] JavaScriptCore: add Haiku ARM64 to MachineContext.h
 
 The OS(HAIKU) branches only handled x86_64 and hit
 "#error Unknown Architecture" on arm64. Map Haiku's arm64 struct vregs
@@ -76,7 +76,7 @@ index fd988cc36e..9457829563 100644
 From 4ce76e6cd622b5b4ad582aea11c906e5af2f7899 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:25 -0500
-Subject: [PATCH 02/16] WebCore: smooth scaled images on Haiku unless
+Subject: [PATCH 02/17] WebCore: smooth scaled images on Haiku unless
  DoNotInterpolate
 
 drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
@@ -111,7 +111,7 @@ index fe2585e4de..7034f5c571 100644
 From 27a7038aee34b6da798227da23d0640b4947cfb7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:29 -0500
-Subject: [PATCH 03/16] WebKit: size the Haiku WebView from inclusive BRect
+Subject: [PATCH 03/17] WebKit: size the Haiku WebView from inclusive BRect
  bounds
 
 BRect is inclusive, so a view N pixels wide has right - left == N - 1,
@@ -171,7 +171,7 @@ index 11cf222e13..9ab35a4d31 100644
 From d34410ffd3959016a50c3ce59d6e93d2a09cef55 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:09:57 -0500
-Subject: [PATCH 04/16] MiniBrowser: no spacing between the window's layout
+Subject: [PATCH 04/17] MiniBrowser: no spacing between the window's layout
  rows
 
 The top-level vertical BGroupLayoutBuilder used the default item
@@ -203,7 +203,7 @@ index 44c7e8ccfe..5fe51b527a 100644
 From 1e262d8888be2790fa5e936a272b5323ea4b7ffe Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:10:00 -0500
-Subject: [PATCH 05/16] WebKit: apply WebProcess.rdef so WebProcess stays out
+Subject: [PATCH 05/17] WebKit: apply WebProcess.rdef so WebProcess stays out
  of the Deskbar
 
 WebProcess is a BApplication, and without resources it is a normal
@@ -253,7 +253,7 @@ index 025a751929..64e28e7c2c 100644
 From 1a4105d0f707e894e878f927b29303b23834bb9f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:38:31 -0500
-Subject: [PATCH 06/16] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
+Subject: [PATCH 06/17] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
  BWebPage, ...) over WebKit2, step 1
 
 Merge WebViewBase into a public BWebView : BView with the legacy
@@ -4001,7 +4001,7 @@ index 5fe51b527a..5a2234ce8f 100644
 From 4e25f76e00506c9690742e445fc521839d055975 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:53:53 -0500
-Subject: [PATCH 07/16] [Haiku] WK2: report Stop as a finished load, as
+Subject: [PATCH 07/17] [Haiku] WK2: report Stop as a finished load, as
  WebKitLegacy did
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -4042,7 +4042,7 @@ index 147cfcd285..b1e6a4d840 100644
 From ba957d9af45a8935cdbf4dc117ede88ddd23fd2b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 20:09:31 -0500
-Subject: [PATCH 08/16] [Haiku] WK2 API: review fixes for step 1
+Subject: [PATCH 08/17] [Haiku] WK2 API: review fixes for step 1
 
 - Report load failures of the main frame only; subframe errors were shown
   as page errors.
@@ -4589,7 +4589,7 @@ index fbeab1f586..b246ccdb7d 100644
 From 69c50795300536afb0ed525c392315df1ce3604b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 01:47:53 -0500
-Subject: [PATCH 09/16] [Haiku] WebKit2 API: new windows and tabs (UIClient)
+Subject: [PATCH 09/17] [Haiku] WebKit2 API: new windows and tabs (UIClient)
 
 - UIClientHaiku: createNewPage builds a BWebView from the page
   configuration and hands it to the opener's window as NEW_PAGE_CREATED
@@ -5373,7 +5373,7 @@ index b246ccdb7d..dc4187f08e 100644
 From d93df641e806a65a465dd85b462e9cbac51534e7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:23:03 -0500
-Subject: [PATCH 10/16] [Haiku] WebKit2 API: BWebDownload with legacy semantics
+Subject: [PATCH 10/17] [Haiku] WebKit2 API: BWebDownload with legacy semantics
 
 - BWebDownload is a be_app handler over a DownloadClientHaiku (one per
   DownloadProxy); Start(dir), Cancel(), HasMovedTo(), Path(), sizes and
@@ -6113,7 +6113,7 @@ index dc4187f08e..ea1647c526 100644
 From 3f53b8e7081a75f677f519b28bebe9e089f0dc19 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:42:38 -0500
-Subject: [PATCH 11/16] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
+Subject: [PATCH 11/17] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
  storage path
 
 - One WebPreferences shared by every BWebView; BWebSettings::Apply()
@@ -6510,7 +6510,7 @@ index ea1647c526..785c315c84 100644
 From 2381a4f45faabbe21c5d6782fb327ed852ae5d8f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:17:06 -0500
-Subject: [PATCH 12/16] [Haiku] WebKit2 API: editing capabilities, page source,
+Subject: [PATCH 12/17] [Haiku] WebKit2 API: editing capabilities, page source,
  MHTML, pointer hiding
 
 - BWebPage::GetContentsAsMHTML() keeps the legacy synchronous signature:
@@ -6817,7 +6817,7 @@ index 785c315c84..51de21a6c2 100644
 From 9a38d13d7ee46f84108e5d5495798385e4c1543d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:13:28 -0500
-Subject: [PATCH 13/16] [Haiku] Fix software filters, canvas alpha and native
+Subject: [PATCH 13/17] [Haiku] Fix software filters, canvas alpha and native
  blend modes
 
 - ImageBufferHaiku: B_RGBA32 bitmaps hold straight alpha; read and
@@ -7037,7 +7037,7 @@ index 439e1b7572..70ade980d1 100644
 From 56a358ea8b8cceecf3981c356a4c4720a45ef75f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:31:13 -0500
-Subject: [PATCH 14/16] [Haiku] Software transparency layers and blend modes
+Subject: [PATCH 14/17] [Haiku] Software transparency layers and blend modes
 
 - Transparency layers are offscreen B_RGBA32 bitmaps composited by
   WebKit instead of BView::BeginLayer. app_server records a layer as a
@@ -7817,7 +7817,7 @@ index 0000000000..c68c702df5
 From 8dcaf9feb20f5956c90ec8427a943e7532bbe64c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:47:03 -0500
-Subject: [PATCH 15/16] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
+Subject: [PATCH 15/17] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
  on arm64
 
 - ARM64Assembler: use the Linux cacheFlush path (__builtin___clear_cache)
@@ -7897,7 +7897,7 @@ index d7c44d0041..f29283feb8 100644
 From 000d19d13290902c8849b86e93db044f2b2bfde6 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:48:19 -0500
-Subject: [PATCH 16/16] [Haiku] WebKit2 API: HTTP authentication and TLS
+Subject: [PATCH 16/17] [Haiku] WebKit2 API: HTTP authentication and TLS
  certificate errors
 
 NavigationClient handles authentication challenges with the legacy
@@ -8258,6 +8258,87 @@ index 40395ae682..8cd6e25b16 100644
   *
   * NewPageCreated() receives a view the engine made for window.open or a
   * target="_blank" link. It must add the view to a window (or call
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 86749647e5392e11a8b7b7dd002cca97853f27a7 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 09:23:31 -0500
+Subject: [PATCH 17/17] [Haiku] curl: proxy authentication for HTTPS and wrong
+ passwords
+
+- A 407 to CONNECT ends with CURLE_COULDNT_CONNECT in libcurl 8.23;
+  treat it as proxy auth required so the panel appears.
+- Pass the real failure count with proxy challenges; with a constant 0
+  clients re-sent a remembered wrong password forever.
+- Keep the scheme the 407 offered after the user answers; CURLAUTH_ANY
+  re-probes without credentials and fails on proxies that close after 407.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebCore/platform/network/curl/CurlContext.h     |  1 -
+ Source/WebCore/platform/network/curl/CurlRequest.cpp   |  5 ++++-
+ .../WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp | 10 ++++++++--
+ 3 files changed, 12 insertions(+), 4 deletions(-)
+
+diff --git a/Source/WebCore/platform/network/curl/CurlContext.h b/Source/WebCore/platform/network/curl/CurlContext.h
+index 7cc418aecd..580a473d39 100644
+--- a/Source/WebCore/platform/network/curl/CurlContext.h
++++ b/Source/WebCore/platform/network/curl/CurlContext.h
+@@ -115,7 +115,6 @@ public:
+     const CurlProxySettings& proxySettings() const LIFETIME_BOUND { return m_proxySettings; }
+     void setProxySettings(const CurlProxySettings& settings) { m_proxySettings = settings; }
+     void setProxyUserPass(const String& user, const String& password) { m_proxySettings.setUserPass(user, password); }
+-    void setDefaultProxyAuthMethod() { m_proxySettings.setDefaultAuthMethod(); }
+     void setProxyAuthMethod(long authMethod) { m_proxySettings.setAuthMethod(authMethod); }
+ 
+     // SSL
+diff --git a/Source/WebCore/platform/network/curl/CurlRequest.cpp b/Source/WebCore/platform/network/curl/CurlRequest.cpp
+index 6d322e1584..9b0e462248 100644
+--- a/Source/WebCore/platform/network/curl/CurlRequest.cpp
++++ b/Source/WebCore/platform/network/curl/CurlRequest.cpp
+@@ -502,7 +502,10 @@ void CurlRequest::didCompleteTransfer(CURLcode result)
+         && m_response.statusCode >= 200 && m_response.statusCode < 400
+         && !m_response.expectedContentLength;
+ 
+-    bool isProxyAuthenticationRequired = result == CURLE_RECV_ERROR && m_response.httpConnectCode == 407;
++    // A 407 to CONNECT ends the transfer with CURLE_RECV_ERROR in older
++    // libcurl and with CURLE_COULDNT_CONNECT in newer ones (8.23 here).
++    bool isProxyAuthenticationRequired = (result == CURLE_RECV_ERROR || result == CURLE_COULDNT_CONNECT)
++        && m_response.httpConnectCode == 407;
+     if (needToInvokeDidReceiveResponse() && (result == CURLE_OK || isProxyAuthenticationRequired || isConnectionCloseEndOfBody)) {
+         // Processing of didReceiveResponse() has not been completed. (For example, HEAD Method, Proxy authentication, etc.)
+         m_mustInvokeCancelTransfer = true;
+diff --git a/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp b/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
+index e460c398a1..0f7b9b4cfb 100644
+--- a/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
++++ b/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
+@@ -182,7 +182,11 @@ void NetworkDataTaskCurl::curlDidReceiveResponse(CurlRequest& request, CurlRespo
+     }
+ 
+     if (m_response.isProxyAuthenticationRequired() && receivedResponse.availableProxyAuth) {
+-        tryProxyAuthentication(AuthenticationChallenge(receivedResponse, 0, m_response));
++        // Count failures as for 401: clients reuse remembered credentials
++        // while previousFailureCount() is 0, so a constant 0 retried a wrong
++        // password forever.
++        tryProxyAuthentication(AuthenticationChallenge(receivedResponse, m_authFailureCount, m_response));
++        m_authFailureCount++;
+         return;
+     }
+ 
+@@ -476,8 +480,10 @@ void NetworkDataTaskCurl::tryProxyAuthentication(WebCore::AuthenticationChalleng
+         }
+ 
+         if (disposition == AuthenticationChallengeDisposition::UseCredential && !credential.isEmpty()) {
++            // Keep the scheme the 407 offered (CurlRequest set it): with
++            // CURLAUTH_ANY curl probes again without credentials, and gives up
++            // on CONNECT when the proxy closes the connection after its 407.
+             CurlContext::singleton().setProxyUserPass(credential.user(), credential.password());
+-            CurlContext::singleton().setDefaultProxyAuthMethod();
+ 
+             auto requestCredential = m_curlRequest ? Credential(m_curlRequest->user(), m_curlRequest->password(), CredentialPersistence::None) : Credential();
+             restartWithCredential(challenge.protectionSpace(), requestCredential);
 -- 
 2.54.0 (Apple Git-157)
 
