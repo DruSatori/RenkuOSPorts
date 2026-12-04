@@ -12,7 +12,7 @@ COPYRIGHT="1998-2026 Apple Inc., Google Inc., Sony, Samsung, Igalia, et al"
 LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
-REVISION="3"
+REVISION="4"
 # Branch haiku-webkit2 at 90e4d4e60b5dd8b3161e8f16e6c827a05b261ead (2026-10-12),
 # upstream WebKit 626.1.6. The tarball is a local `git archive` of only
 # CMakeLists.txt, Configurations, README.markdown, Source and Tools (the layout
@@ -103,7 +103,8 @@ BUILD()
 	export PKG_CONFIG_LIBDIR="`finddir B_SYSTEM_DIRECTORY`/$relativeDevelopLibDir/pkgconfig"
 	# cmake and ninja directly instead of build-webkit: build-webkit forces
 	# DEVELOPER_MODE (warnings as errors) and adds a quoting layer for the rpath.
-	# arm64: C loop interpreter, no JIT, as in haikuwebkit-1.10.0.recipe.
+	# arm64: asm LLInt plus baseline and DFG JIT (patchset makes JSC build them
+	# on Haiku arm64); FTL, sampling profiler and WebAssembly stay off.
 	cmake -S . -B WebKitBuild/Release -G Ninja \
 		-DPORT=Haiku \
 		-DCMAKE_BUILD_TYPE=Release \
@@ -111,8 +112,8 @@ BUILD()
 		-DCMAKE_INSTALL_RPATH='$ORIGIN/../lib' \
 		-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
 		-DCMAKE_CXX_FLAGS='-ftrack-macro-expansion=0 --param ggc-min-expand=10' \
-		-DENABLE_JIT=OFF -DENABLE_C_LOOP=ON -DENABLE_FTL_JIT=OFF \
-		-DENABLE_DFG_JIT=OFF -DENABLE_SAMPLING_PROFILER=OFF \
+		-DENABLE_C_LOOP=OFF -DENABLE_JIT=ON -DENABLE_DFG_JIT=ON \
+		-DENABLE_FTL_JIT=OFF -DENABLE_SAMPLING_PROFILER=OFF \
 		-DENABLE_WEBASSEMBLY=OFF
 	# Memory: haiku devs report ~32 GB needed at full parallelism; the build VM has 24 GB.
 	ninja -C WebKitBuild/Release -j6

@@ -1,7 +1,7 @@
-From 7d7308d33f3c99416581db18c94550d51bd46479 Mon Sep 17 00:00:00 2001
+From b00657e6b96e74e34e0cf0a844c44e1db0cd33bc Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Mon, 16 Nov 2026 19:10:30 -0500
-Subject: JavaScriptCore: add Haiku ARM64 to MachineContext.h
+Subject: [PATCH 01/16] JavaScriptCore: add Haiku ARM64 to MachineContext.h
 
 The OS(HAIKU) branches only handled x86_64 and hit
 "#error Unknown Architecture" on arm64. Map Haiku's arm64 struct vregs
@@ -12,7 +12,7 @@ the Linux and FreeBSD ARM64 branches do.
  1 file changed, 12 insertions(+)
 
 diff --git a/Source/JavaScriptCore/runtime/MachineContext.h b/Source/JavaScriptCore/runtime/MachineContext.h
-index fd988cc..9457829 100644
+index fd988cc36e..9457829563 100644
 --- a/Source/JavaScriptCore/runtime/MachineContext.h
 +++ b/Source/JavaScriptCore/runtime/MachineContext.h
 @@ -152,6 +152,8 @@ static inline void*& stackPointerImpl(mcontext_t& machineContext)
@@ -70,12 +70,14 @@ index fd988cc..9457829 100644
  #error Unknown Architecture
  #endif
 -- 
-2.56.0
+2.54.0 (Apple Git-157)
 
-From a8914be9a5271ad8c0ff845ba4423e59d748d963 Mon Sep 17 00:00:00 2001
+
+From 4ce76e6cd622b5b4ad582aea11c906e5af2f7899 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:25 -0500
-Subject: WebCore: smooth scaled images on Haiku unless DoNotInterpolate
+Subject: [PATCH 02/16] WebCore: smooth scaled images on Haiku unless
+ DoNotInterpolate
 
 drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
 quality was above Low. The enum order is Default, DoNotInterpolate, Low,
@@ -88,7 +90,7 @@ Cairo port does (Low maps to CAIRO_FILTER_BILINEAR there too).
  1 file changed, 3 insertions(+), 1 deletion(-)
 
 diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
-index fe2585e..7034f5c 100644
+index fe2585e4de..7034f5c571 100644
 --- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
 +++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
 @@ -145,7 +145,9 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
@@ -106,10 +108,11 @@ index fe2585e..7034f5c 100644
 2.54.0 (Apple Git-157)
 
 
-From 7c305db3b6c041c675cd2442d864f26e6304012e Mon Sep 17 00:00:00 2001
+From 27a7038aee34b6da798227da23d0640b4947cfb7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:29 -0500
-Subject: WebKit: size the Haiku WebView from inclusive BRect bounds
+Subject: [PATCH 03/16] WebKit: size the Haiku WebView from inclusive BRect
+ bounds
 
 BRect is inclusive, so a view N pixels wide has right - left == N - 1,
 and FrameResized() receives Bounds().Width()/Height(). The web view
@@ -124,7 +127,7 @@ PageClientImpl::viewSize().
  2 files changed, 6 insertions(+), 3 deletions(-)
 
 diff --git a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
-index 26ac931..8a1446d 100644
+index 26ac931479..8a1446d4bb 100644
 --- a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
 @@ -151,7 +151,8 @@ WebCore::IntSize PageClientImpl::viewSize()
@@ -138,7 +141,7 @@ index 26ac931..8a1446d 100644
  
  bool PageClientImpl::isViewWindowActive()
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
-index 11cf222..9ab35a4 100644
+index 11cf222e13..9ab35a4d31 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
 @@ -68,7 +68,8 @@ WebViewBase::WebViewBase(const char* name, BRect rect, BWindow* parentWindow,
@@ -165,10 +168,11 @@ index 11cf222..9ab35a4 100644
 2.54.0 (Apple Git-157)
 
 
-From f42b55b3f2657397fda1dac6d63a29145df1b8f6 Mon Sep 17 00:00:00 2001
+From d34410ffd3959016a50c3ce59d6e93d2a09cef55 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:09:57 -0500
-Subject: MiniBrowser: no spacing between the window's layout rows
+Subject: [PATCH 04/16] MiniBrowser: no spacing between the window's layout
+ rows
 
 The top-level vertical BGroupLayoutBuilder used the default item
 spacing, which added a gap between every row (menu bar, nav bar,
@@ -179,7 +183,7 @@ too tall. The nav bar and the status bar set their own insets, so use 0.
  1 file changed, 2 insertions(+), 1 deletion(-)
 
 diff --git a/Tools/MiniBrowser/haiku/BrowserWindow.cpp b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
-index 44c7e8c..5fe51b5 100644
+index 44c7e8ccfe..5fe51b527a 100644
 --- a/Tools/MiniBrowser/haiku/BrowserWindow.cpp
 +++ b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
 @@ -332,7 +332,8 @@ void BrowserWindow::Construct(BWebView* webView)
@@ -196,10 +200,11 @@ index 44c7e8c..5fe51b5 100644
 2.54.0 (Apple Git-157)
 
 
-From 8dd30cc4bf553cadec79a9df82dacdcc598b3931 Mon Sep 17 00:00:00 2001
+From 1e262d8888be2790fa5e936a272b5323ea4b7ffe Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:10:00 -0500
-Subject: WebKit: apply WebProcess.rdef so WebProcess stays out of the Deskbar
+Subject: [PATCH 05/16] WebKit: apply WebProcess.rdef so WebProcess stays out
+ of the Deskbar
 
 WebProcess is a BApplication, and without resources it is a normal
 application that shows up in the Deskbar next to its browser.
@@ -215,7 +220,7 @@ listed in the Deskbar).
  2 files changed, 7 insertions(+), 1 deletion(-)
 
 diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
-index a81b3ac..8dff400 100644
+index a81b3acc26..8dff400d2f 100644
 --- a/Source/WebKit/PlatformHaiku.cmake
 +++ b/Source/WebKit/PlatformHaiku.cmake
 @@ -152,6 +152,10 @@ list(APPEND WebProcess_SOURCES
@@ -230,7 +235,7 @@ index a81b3ac..8dff400 100644
      NetworkProcess/EntryPoint/unix/NetworkProcessMain.cpp
  )
 diff --git a/Source/WebKit/WebProcess/haiku/WebProcess.rdef b/Source/WebKit/WebProcess/haiku/WebProcess.rdef
-index 025a751..64e28e7 100644
+index 025a751929..64e28e7c2c 100644
 --- a/Source/WebKit/WebProcess/haiku/WebProcess.rdef
 +++ b/Source/WebKit/WebProcess/haiku/WebProcess.rdef
 @@ -1,4 +1,6 @@
@@ -244,11 +249,12 @@ index 025a751..64e28e7 100644
 -- 
 2.54.0 (Apple Git-157)
 
-From f10928af1aba746337c61142a18d0db4195f2470 Mon Sep 17 00:00:00 2001
+
+From 1a4105d0f707e894e878f927b29303b23834bb9f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:38:31 -0500
-Subject: [Haiku] WK2: legacy Haiku WebKit API (BWebView, BWebPage, ...) over
- WebKit2, step 1
+Subject: [PATCH 06/16] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
+ BWebPage, ...) over WebKit2, step 1
 
 Merge WebViewBase into a public BWebView : BView with the legacy
 WebKitLegacy API and message protocol; add BWebPage, BWebWindow,
@@ -295,7 +301,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  create mode 100644 Source/WebKit/UIProcess/API/haiku/public/WebPage.h
 
 diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
-index 8dff400..24384f7 100644
+index 8dff400d2f..24384f7030 100644
 --- a/Source/WebKit/PlatformHaiku.cmake
 +++ b/Source/WebKit/PlatformHaiku.cmake
 @@ -5,6 +5,27 @@ file(MAKE_DIRECTORY ${DERIVED_SOURCES_HAIKU_API_DIR})
@@ -341,7 +347,7 @@ index 8dff400..24384f7 100644
      UIProcess/haiku/TextCheckerHaiku.cpp
      UIProcess/haiku/WebContextMenuProxyHaiku.cpp
 diff --git a/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
-index 09462f1..4a6b769 100644
+index 09462f13f1..4a6b769efe 100644
 --- a/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
 @@ -27,7 +27,6 @@
@@ -365,7 +371,7 @@ index 09462f1..4a6b769 100644
          return;
  
 diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
-index 444e816..147cfcd 100644
+index 444e81647e..147cfcd285 100644
 --- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 @@ -26,6 +26,7 @@
@@ -501,7 +507,7 @@ index 444e816..147cfcd 100644
  
  void NavigationClient::decidePolicyForNavigationResponse(WebPageProxy&, Ref<API::NavigationResponse>&& navigationResponse, Ref<WebFramePolicyListenerProxy>&& listener)
 diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
-index 22a3dcb..bef5995 100644
+index 22a3dcbb2a..bef5995461 100644
 --- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
 +++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
 @@ -56,6 +56,8 @@ public:
@@ -522,7 +528,7 @@ index 22a3dcb..bef5995 100644
      BWebView* m_webView;
  };
 diff --git a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
-index 8f90efe..6db0dad 100644
+index 8f90efea92..6db0dad0f1 100644
 --- a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
 +++ b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
 @@ -29,6 +29,7 @@
@@ -542,7 +548,7 @@ index 8f90efe..6db0dad 100644
  class PageClientImpl: public PageClient
  #if ENABLE(FULLSCREEN_API)
 diff --git a/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h b/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
-index f521d73..4c2a3c5 100644
+index f521d73ddc..4c2a3c5a0d 100644
 --- a/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
 +++ b/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
 @@ -25,70 +25,77 @@
@@ -658,7 +664,7 @@ index f521d73..4c2a3c5 100644
 -
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
 new file mode 100644
-index 0000000..9185ee0
+index 0000000000..9185ee007d
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
 @@ -0,0 +1,81 @@
@@ -745,7 +751,7 @@ index 0000000..9185ee0
 +}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.h b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
 new file mode 100644
-index 0000000..61964c1
+index 0000000000..61964c1424
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
 @@ -0,0 +1,79 @@
@@ -830,7 +836,7 @@ index 0000000..61964c1
 +#endif // _WEB_DOWNLOAD_H_
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp
 new file mode 100644
-index 0000000..ee6b724
+index 0000000000..ee6b7244c6
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp
 @@ -0,0 +1,57 @@
@@ -893,7 +899,7 @@ index 0000000..ee6b724
 +}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h
 new file mode 100644
-index 0000000..ca7713f
+index 0000000000..ca7713f906
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h
 @@ -0,0 +1,21 @@
@@ -920,7 +926,7 @@ index 0000000..ca7713f
 +#endif	// WEBKIT_INFO_H_
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
 new file mode 100644
-index 0000000..51fd930
+index 0000000000..51fd930d5e
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
 @@ -0,0 +1,141 @@
@@ -1067,7 +1073,7 @@ index 0000000..51fd930
 +}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
 new file mode 100644
-index 0000000..c7d45d7
+index 0000000000..c7d45d7d0b
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
 @@ -0,0 +1,118 @@
@@ -1191,7 +1197,7 @@ index 0000000..c7d45d7
 +}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.h b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
 new file mode 100644
-index 0000000..59421c5
+index 0000000000..59421c5f27
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
 @@ -0,0 +1,90 @@
@@ -1286,7 +1292,7 @@ index 0000000..59421c5
 +
 +#endif // _WEB_SETTINGS_H_
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
-index 396cb51..d5846fe 100644
+index 396cb512b7..d5846feb4f 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
 @@ -1,5 +1,5 @@
@@ -2106,7 +2112,7 @@ index 396cb51..d5846fe 100644
 +    _Notify(message);
 +}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
-index 430f0ea..cf945a0 100644
+index 430f0ea616..cf945a0cf2 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebView.h
 +++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
 @@ -1,5 +1,5 @@
@@ -2366,7 +2372,7 @@ index 430f0ea..cf945a0 100644
 +};
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
 deleted file mode 100644
-index 9ab35a4..0000000
+index 9ab35a4d31..0000000000
 --- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
 +++ /dev/null
 @@ -1,306 +0,0 @@
@@ -2677,7 +2683,7 @@ index 9ab35a4..0000000
 -    });
 -}
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
-index 2c33478..949cfdc 100644
+index 2c33478f85..949cfdc7d7 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
 +++ b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
 @@ -24,21 +24,12 @@
@@ -2758,7 +2764,7 @@ index 2c33478..949cfdc 100644
  
  }
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
-index 6e64779..fbb1ad1 100644
+index 6e64779673..fbb1ad1055 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
 +++ b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
 @@ -1,4 +1,5 @@
@@ -2851,7 +2857,7 @@ index 6e64779..fbb1ad1 100644
      ZOOM_REQUESTED = 'zmrq',
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
 new file mode 100644
-index 0000000..1d0c586
+index 0000000000..1d0c586a2d
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
 @@ -0,0 +1,469 @@
@@ -3326,7 +3332,7 @@ index 0000000..1d0c586
 +
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.h b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
 new file mode 100644
-index 0000000..1c8189c
+index 0000000000..1c8189cfec
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
 @@ -0,0 +1,115 @@
@@ -3447,7 +3453,7 @@ index 0000000..1c8189c
 +
 diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
 new file mode 100644
-index 0000000..fbeab1f
+index 0000000000..fbeab1f586
 --- /dev/null
 +++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
 @@ -0,0 +1,115 @@
@@ -3567,7 +3573,7 @@ index 0000000..fbeab1f
 +
 +#endif // _WEB_PAGE_H
 diff --git a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
-index 63f996c..75e8ed7 100644
+index 63f996cd3f..75e8ed76e7 100644
 --- a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
 +++ b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
 @@ -185,13 +185,7 @@ RefPtr<WebPageProxy> WebInspectorUIProxy::platformCreateFrontendPage()
@@ -3604,7 +3610,7 @@ index 63f996c..75e8ed7 100644
          if (window->Lock()) {
              window->AddChild(view.get());
 diff --git a/Tools/MiniBrowser/haiku/BrowserApp.cpp b/Tools/MiniBrowser/haiku/BrowserApp.cpp
-index 5cd2e57..fcc06fc 100644
+index 5cd2e57770..fcc06fc95a 100644
 --- a/Tools/MiniBrowser/haiku/BrowserApp.cpp
 +++ b/Tools/MiniBrowser/haiku/BrowserApp.cpp
 @@ -57,45 +57,15 @@ BrowserApp::BrowserApp(void)
@@ -3683,7 +3689,7 @@ index 5cd2e57..fcc06fc 100644
  	// Run WebKit's main loop on the BApplication thread
  	WTF::RunLoop::run();
 diff --git a/Tools/MiniBrowser/haiku/BrowserWindow.cpp b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
-index 5fe51b5..5a2234c 100644
+index 5fe51b527a..5a2234ce8f 100644
 --- a/Tools/MiniBrowser/haiku/BrowserWindow.cpp
 +++ b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
 @@ -39,6 +39,7 @@
@@ -3992,10 +3998,11 @@ index 5fe51b5..5a2234c 100644
 2.54.0 (Apple Git-157)
 
 
-From 4aa1b4bc75b55d32cbbf9ad08a4e5a3d77fed14c Mon Sep 17 00:00:00 2001
+From 4e25f76e00506c9690742e445fc521839d055975 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:53:53 -0500
-Subject: [Haiku] WK2: report Stop as a finished load, as WebKitLegacy did
+Subject: [PATCH 07/16] [Haiku] WK2: report Stop as a finished load, as
+ WebKitLegacy did
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
@@ -4003,7 +4010,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 11 insertions(+), 4 deletions(-)
 
 diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
-index 147cfcd..b1e6a4d 100644
+index 147cfcd285..b1e6a4d840 100644
 --- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 @@ -107,10 +107,17 @@ void NavigationClient::didFailNavigationWithError(WebPageProxy&, const WebKit::F
@@ -4032,10 +4039,10 @@ index 147cfcd..b1e6a4d 100644
 2.54.0 (Apple Git-157)
 
 
-From 560dd247decd83719bbcd23888d2a90349452c41 Mon Sep 17 00:00:00 2001
+From ba957d9af45a8935cdbf4dc117ede88ddd23fd2b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 20:09:31 -0500
-Subject: [Haiku] WK2 API: review fixes for step 1
+Subject: [PATCH 08/16] [Haiku] WK2 API: review fixes for step 1
 
 - Report load failures of the main frame only; subframe errors were shown
   as page errors.
@@ -4059,7 +4066,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  5 files changed, 200 insertions(+), 59 deletions(-)
 
 diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
-index b1e6a4d..4383491 100644
+index b1e6a4d840..438349100c 100644
 --- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
 @@ -42,6 +42,7 @@
@@ -4157,7 +4164,7 @@ index b1e6a4d..4383491 100644
      BMessage failed(LOAD_FAILED);
      failed.AddString("url", failingURL);
 diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
-index bef5995..993e11a 100644
+index bef5995461..993e11a851 100644
 --- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
 +++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
 @@ -69,7 +69,7 @@ private:
@@ -4170,7 +4177,7 @@ index bef5995..993e11a 100644
      BWebView* m_webView;
  };
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
-index d5846fe..2b6db16 100644
+index d5846feb4f..2b6db16474 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
 +++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
 @@ -57,6 +57,7 @@
@@ -4495,7 +4502,7 @@ index d5846fe..2b6db16 100644
  
  void BWebView::_UpdateCachedState()
 diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
-index cf945a0..95f8445 100644
+index cf945a0cf2..95f8445310 100644
 --- a/Source/WebKit/UIProcess/API/haiku/WebView.h
 +++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
 @@ -31,6 +31,7 @@
@@ -4556,7 +4563,7 @@ index cf945a0..95f8445 100644
  	// Target of notifications; BApplication thread only.
  			BMessenger			fListener;
 diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
-index fbeab1f..b246ccd 100644
+index fbeab1f586..b246ccdb7d 100644
 --- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
 +++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
 @@ -97,12 +97,12 @@ public:
@@ -4575,6 +4582,3682 @@ index fbeab1f..b246ccd 100644
  								BWebPage(BWebView* webView);
  								~BWebPage();
  
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 69c50795300536afb0ed525c392315df1ce3604b Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 01:47:53 -0500
+Subject: [PATCH 09/16] [Haiku] WebKit2 API: new windows and tabs (UIClient)
+
+- UIClientHaiku: createNewPage builds a BWebView from the page
+  configuration and hands it to the opener's window as NEW_PAGE_CREATED
+  (window features -> frame, modal, resizable); the engine is answered
+  at once and a helper thread waits for the window's reply. close,
+  setWindowFrame, windowFrame, bar visibility, setIsResizable and
+  mouseDidMoveOverElement map to the legacy messages.
+- BWebView: pages opened by script get the opener's site, sandbox flags
+  and referrer policy; notifications wait until the view has a window;
+  a view no window took is closed; the main-loop half of Shutdown() is
+  _Close().
+- NavigationClient: middle click and Command click on a link send
+  NEW_WINDOW_REQUESTED (Shift = select the tab) instead of navigating;
+  NAVIGATION_REQUESTED for main-frame navigations.
+- BWebPage: legacy status multiplexing (hovered link URL over status).
+- BWebWindow: build the frame from window.open features the way
+  WebKitLegacy's ChromeClient did.
+
+Tested with NetNegative (WebPositive) on RenkuOS arm64: window.open,
+target=_blank, middle/Command click, popup frame, resizeTo,
+window.close, hover status, plus step-1 regressions.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/PlatformHaiku.cmake             |   1 +
+ .../UIProcess/API/haiku/NavigationClient.cpp  |  31 ++++
+ .../UIProcess/API/haiku/NavigationClient.h    |   1 +
+ .../UIProcess/API/haiku/UIClientHaiku.cpp     | 171 ++++++++++++++++++
+ .../UIProcess/API/haiku/UIClientHaiku.h       |  77 ++++++++
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp |  29 ++-
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp |  90 ++++++---
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |  13 ++
+ .../WebKit/UIProcess/API/haiku/WebWindow.cpp  |  33 +++-
+ Source/WebKit/UIProcess/API/haiku/WebWindow.h |  12 +-
+ .../UIProcess/API/haiku/public/WebPage.h      |  11 +-
+ 11 files changed, 433 insertions(+), 36 deletions(-)
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index 24384f7030..4e434b95ef 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -57,6 +57,7 @@ list(APPEND WebKit_SOURCES
+     UIProcess/API/haiku/FindClientHaiku.cpp
+     UIProcess/API/haiku/NavigationClient.cpp
+     UIProcess/API/haiku/PageClientImplHaiku.cpp
++    UIProcess/API/haiku/UIClientHaiku.cpp
+     UIProcess/API/haiku/WebColorPickerHaiku.cpp
+     UIProcess/API/haiku/WebDateTimePickerHaiku.cpp
+     UIProcess/API/haiku/WebDownload.cpp
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index 438349100c..de3e6ed383 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -27,7 +27,9 @@
+ #include "NavigationClient.h"
+ 
+ #include "APIError.h"
++#include "APIFrameInfo.h"
+ #include "APINavigation.h"
++#include "APINavigationAction.h"
+ #include "APINavigationResponse.h"
+ #include "APIObject.h"
+ #include "DownloadClientHaiku.h"
+@@ -147,6 +149,35 @@ void NavigationClient::notifyLoadError(WebPageProxy& page, const WTF::URL& url,
+     m_webView->_Notify(documentError);
+ }
+ 
++void NavigationClient::decidePolicyForNavigationAction(WebPageProxy&, Ref<API::NavigationAction>&& action, Ref<WebFramePolicyListenerProxy>&& listener)
++{
++    BString url = toBString(action->request().url().string());
++
++    // As in WebKitLegacy, a middle click on a link asks for a new window or
++    // tab instead of navigating; so does a Command click (B_COMMAND_KEY
++    // arrives as AltKey, see WebEventFactory). Shift selects the new tab
++    // ("primary").
++    auto modifiers = action->modifiers();
++    if (action->navigationType() == WebCore::NavigationType::LinkClicked
++        && (action->mouseButton() == WebMouseEventButton::Middle
++            || (action->mouseButton() == WebMouseEventButton::Left
++                && modifiers.contains(WebEventModifier::AltKey)))) {
++        BMessage message(NEW_WINDOW_REQUESTED);
++        message.AddString("url", url);
++        message.AddBool("primary", modifiers.contains(WebEventModifier::ShiftKey));
++        m_webView->_Notify(message);
++        listener->ignore();
++        return;
++    }
++
++    if (action->targetFrame() && action->targetFrame()->isMainFrame()) {
++        BMessage message(NAVIGATION_REQUESTED);
++        message.AddString("url", url);
++        m_webView->_Notify(message);
++    }
++    listener->use();
++}
++
+ void NavigationClient::decidePolicyForNavigationResponse(WebPageProxy&, Ref<API::NavigationResponse>&& navigationResponse, Ref<WebFramePolicyListenerProxy>&& listener)
+ {
+     if (navigationResponse->response().isAttachment()) {
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+index 993e11a851..3b2270b47c 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+@@ -63,6 +63,7 @@ private:
+     void didFinishNavigation(WebKit::WebPageProxy& page, API::Navigation* navigation, API::Object* userData) override;
+     void didFailNavigationWithError(WebKit::WebPageProxy& page, const WebKit::FrameInfoData& frameInfo, API::Navigation* navigation, const WTF::URL& url, const WebCore::ResourceError& error, API::Object* userData) override;
+ 
++    void decidePolicyForNavigationAction(WebKit::WebPageProxy&, Ref<API::NavigationAction>&&, Ref<WebKit::WebFramePolicyListenerProxy>&&) override;
+     void decidePolicyForNavigationResponse(WebKit::WebPageProxy&, Ref<API::NavigationResponse>&&, Ref<WebKit::WebFramePolicyListenerProxy>&&) override;
+ 
+     void navigationActionDidBecomeDownload(WebKit::WebPageProxy&, API::NavigationAction&, WebKit::DownloadProxy&) override;
+diff --git a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
+new file mode 100644
+index 0000000000..ca63102714
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
+@@ -0,0 +1,171 @@
++/*
++ * Copyright (C) 2026 Haiku, Inc. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "UIClientHaiku.h"
++
++#include "APIPageConfiguration.h"
++#include "WebHitTestResultData.h"
++#include "WebPageProxy.h"
++#include "WebView.h"
++#include "WebViewConstants.h"
++#include "public/WebPage.h"
++#include <WebCore/FloatRect.h>
++#include <WebCore/WindowFeatures.h>
++
++#include <Message.h>
++#include <String.h>
++#include <Window.h>
++
++using namespace WebKit;
++
++void UIClientHaiku::createNewPage(WebPageProxy&, Ref<API::PageConfiguration>&& configuration, Ref<API::NavigationAction>&&, CompletionHandler<void(RefPtr<WebPageProxy>&&)>&& completionHandler)
++{
++    // The opener's WebProcess waits for the new page, so the view is made
++    // here, on the main run loop, as WebKitLegacy made it on the application
++    // thread. The window embeds it later, while handling NEW_PAGE_CREATED;
++    // the view keeps its notifications until then.
++    BWebView* view = new BWebView("web view", configuration.get());
++    view->_InstallClients();
++
++    BMessage message(NEW_PAGE_CREATED);
++    message.AddPointer("view", view);
++    bool modal = false;
++    bool resizable = true;
++    if (const auto& features = configuration->windowFeatures()) {
++        // BWebWindow turns these into the window frame, relative to its own
++        // frame, the way WebKitLegacy's ChromeClient did.
++        if (features->x)
++            message.AddFloat("x", *features->x);
++        if (features->y)
++            message.AddFloat("y", *features->y);
++        if (features->width)
++            message.AddFloat("width", *features->width);
++        if (features->height)
++            message.AddFloat("height", *features->height);
++        modal = features->dialog.value_or(false);
++        resizable = features->resizable.value_or(true);
++        static_cast<UIClientHaiku&>(view->page()->uiClient()).applyWindowFeatures(*features);
++    }
++    message.AddBool("modal", modal);
++    message.AddBool("resizable", resizable);
++    message.AddBool("activate", true);
++    m_webView->_SendNewPage(message, view);
++
++    completionHandler(RefPtr { view->page() });
++}
++
++void UIClientHaiku::applyWindowFeatures(const WebCore::WindowFeatures& features)
++{
++    // Unset features keep the default (visible). The location bar is part of
++    // the tool bars, as in WebKitLegacy.
++    if (features.toolBarVisible || features.locationBarVisible) {
++        m_toolbarsVisible = features.toolBarVisible.value_or(false) || features.locationBarVisible.value_or(false);
++        notifyFlag(TOOLBARS_VISIBILITY, m_toolbarsVisible);
++    }
++    if (features.menuBarVisible) {
++        m_menuBarVisible = *features.menuBarVisible;
++        notifyFlag(MENUBAR_VISIBILITY, m_menuBarVisible);
++    }
++    if (features.statusBarVisible) {
++        m_statusBarVisible = *features.statusBarVisible;
++        notifyFlag(STATUSBAR_VISIBILITY, m_statusBarVisible);
++    }
++}
++
++void UIClientHaiku::close(WebPageProxy*)
++{
++    BMessage message(CLOSE_WINDOW_REQUESTED);
++    m_webView->_Notify(message);
++}
++
++void UIClientHaiku::mouseDidMoveOverElement(WebPageProxy&, const WebHitTestResultData& data, OptionSet<WebEventModifier>)
++{
++    m_webView->WebPage()->_LinkHovered(BString(data.absoluteLinkURL.utf8().data()));
++}
++
++void UIClientHaiku::toolbarsAreVisible(WebPageProxy&, Function<void(bool)>&& completionHandler)
++{
++    completionHandler(m_toolbarsVisible);
++}
++
++void UIClientHaiku::setToolbarsAreVisible(WebPageProxy&, bool visible)
++{
++    m_toolbarsVisible = visible;
++    notifyFlag(TOOLBARS_VISIBILITY, visible);
++}
++
++void UIClientHaiku::menuBarIsVisible(WebPageProxy&, Function<void(bool)>&& completionHandler)
++{
++    completionHandler(m_menuBarVisible);
++}
++
++void UIClientHaiku::setMenuBarIsVisible(WebPageProxy&, bool visible)
++{
++    m_menuBarVisible = visible;
++    notifyFlag(MENUBAR_VISIBILITY, visible);
++}
++
++void UIClientHaiku::statusBarIsVisible(WebPageProxy&, Function<void(bool)>&& completionHandler)
++{
++    completionHandler(m_statusBarVisible);
++}
++
++void UIClientHaiku::setStatusBarIsVisible(WebPageProxy&, bool visible)
++{
++    m_statusBarVisible = visible;
++    notifyFlag(STATUSBAR_VISIBILITY, visible);
++}
++
++void UIClientHaiku::setIsResizable(WebPageProxy&, bool resizable)
++{
++    notifyFlag(SET_RESIZABLE, resizable);
++}
++
++void UIClientHaiku::setWindowFrame(WebPageProxy&, const WebCore::FloatRect& frame)
++{
++    BMessage message(RESIZING_REQUESTED);
++    message.AddRect("rect", BRect(frame));
++    m_webView->_Notify(message);
++}
++
++void UIClientHaiku::windowFrame(WebPageProxy&, Function<void(WebCore::FloatRect)>&& completionHandler)
++{
++    // Never wait for a busy window (the WebProcess is waiting for us);
++    // answer with the last frame read instead.
++    if (m_webView->LockLooperWithTimeout(0) == B_OK) {
++        if (BWindow* window = m_webView->Window())
++            m_windowFrame = window->Frame();
++        m_webView->UnlockLooper();
++    }
++    completionHandler(WebCore::FloatRect(m_windowFrame));
++}
++
++void UIClientHaiku::notifyFlag(uint32 what, bool flag)
++{
++    BMessage message(what);
++    message.AddBool("flag", flag);
++    m_webView->_Notify(message);
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
+new file mode 100644
+index 0000000000..ae67a5d490
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
+@@ -0,0 +1,77 @@
++/*
++ * Copyright (C) 2026 Haiku, Inc. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++#pragma once
++
++#include "APIUIClient.h"
++
++#include <Rect.h>
++
++class BWebView;
++
++namespace WebCore {
++struct WindowFeatures;
++}
++
++// Window requests of a page (window.open, window.close, resizeTo, bars,
++// link hover) as the WebKitLegacy notifications NEW_PAGE_CREATED,
++// CLOSE_WINDOW_REQUESTED, RESIZING_REQUESTED, *_VISIBILITY, SET_RESIZABLE
++// and SET_STATUS_TEXT. Runs on the main run loop.
++class UIClientHaiku final : public API::UIClient {
++    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(UIClientHaiku);
++public:
++    explicit UIClientHaiku(BWebView* webView)
++        : m_webView(webView)
++    {
++    }
++
++    // Reports the bars a script asked for in window.open's features.
++    void applyWindowFeatures(const WebCore::WindowFeatures&);
++
++private:
++    void createNewPage(WebKit::WebPageProxy&, Ref<API::PageConfiguration>&&, Ref<API::NavigationAction>&&, CompletionHandler<void(RefPtr<WebKit::WebPageProxy>&&)>&&) override;
++    void close(WebKit::WebPageProxy*) override;
++
++    void mouseDidMoveOverElement(WebKit::WebPageProxy&, const WebKit::WebHitTestResultData&, OptionSet<WebKit::WebEventModifier>) override;
++
++    void toolbarsAreVisible(WebKit::WebPageProxy&, Function<void(bool)>&&) override;
++    void setToolbarsAreVisible(WebKit::WebPageProxy&, bool) override;
++    void menuBarIsVisible(WebKit::WebPageProxy&, Function<void(bool)>&&) override;
++    void setMenuBarIsVisible(WebKit::WebPageProxy&, bool) override;
++    void statusBarIsVisible(WebKit::WebPageProxy&, Function<void(bool)>&&) override;
++    void setStatusBarIsVisible(WebKit::WebPageProxy&, bool) override;
++    void setIsResizable(WebKit::WebPageProxy&, bool) override;
++
++    void setWindowFrame(WebKit::WebPageProxy&, const WebCore::FloatRect&) override;
++    void windowFrame(WebKit::WebPageProxy&, Function<void(WebCore::FloatRect)>&&) override;
++
++    void notifyFlag(uint32 what, bool flag);
++
++    BWebView* m_webView;
++    bool m_toolbarsVisible { true };
++    bool m_menuBarVisible { true };
++    bool m_statusBarVisible { true };
++    // Last window frame read; used while the window is busy.
++    BRect m_windowFrame;
++};
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+index 51fd930d5e..3fd4169b4a 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -110,9 +110,7 @@ void BWebPage::SetStatusMessage(const BString& status)
+         if (page->fStatusMessage == status)
+             return;
+         page->fStatusMessage = status;
+-        BMessage message(SET_STATUS_TEXT);
+-        message.AddString("text", status);
+-        view->_Notify(message);
++        page->_SetDisplayedStatusMessage(status);
+     });
+ }
+ 
+@@ -126,9 +124,8 @@ void BWebPage::ResendNotifications()
+             ? view->page()->pageLoadState().estimatedProgress() * 100 : 100);
+         view->_Notify(progress);
+ 
+-        BMessage status(SET_STATUS_TEXT);
+-        status.AddString("text", view->WebPage()->fStatusMessage);
+-        view->_Notify(status);
++        BWebPage* page = view->WebPage();
++        page->_SetDisplayedStatusMessage(page->fStatusMessage, true);
+     });
+ }
+ 
+@@ -139,3 +136,23 @@ void BWebPage::SendEditingCapabilities()
+ void BWebPage::SendPageSource()
+ {
+ }
++
++// #pragma mark - private
++
++// Same status multiplexing as WebKitLegacy: a hovered link's URL replaces the
++// status text until the pointer leaves the link.
++void BWebPage::_LinkHovered(const BString& url)
++{
++    _SetDisplayedStatusMessage(url.Length() ? url : fStatusMessage);
++}
++
++void BWebPage::_SetDisplayedStatusMessage(const BString& status, bool force)
++{
++    if (fDisplayedStatusMessage == status && !force)
++        return;
++    fDisplayedStatusMessage = status;
++
++    BMessage message(SET_STATUS_TEXT);
++    message.AddString("text", status);
++    fWebView->_Notify(message);
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 2b6db16474..64bc72a044 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -39,6 +39,7 @@
+ #include "PageClientImplHaiku.h"
+ #include "PageLoadState.h"
+ #include "PageLoadStateObserver.h"
++#include "UIClientHaiku.h"
+ #include "WebFindOptions.h"
+ #include "WebInspectorUIProxy.h"
+ #include "WebPageProxy.h"
+@@ -97,6 +98,7 @@ BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
+     , fRefCount(1)
+     , fShutDown(false)
+     , fClosed(false)
++    , fHasListener(false)
+     , fFlushScheduled(false)
+     , fStateLock("BWebView state")
+ {
+@@ -138,6 +140,7 @@ BWebView::BWebView(const char* name, const API::PageConfiguration& configuration
+     , fRefCount(1)
+     , fShutDown(false)
+     , fClosed(false)
++    , fHasListener(false)
+     , fFlushScheduled(false)
+     , fStateLock("BWebView state")
+ {
+@@ -165,7 +168,10 @@ void BWebView::_Init(const API::PageConfiguration& pageConfig)
+     auto config = pageConfig.copy();
+     WebProcessPool& processPool = config->processPool();
+     fPage = &processPool.createWebPage(*fPageClient, WTF::move(config)).leakRef();
+-    fPage->initializeWebPage(Site(aboutBlankURL()), { }, { });
++    // Pages opened by a script get their opener's site, sandbox flags and
++    // referrer policy; other pages the defaults (about:blank).
++    fPage->initializeWebPage(pageConfig.openedSite(), pageConfig.initialSandboxFlags(),
++        pageConfig.initialReferrerPolicy());
+ 
+     // The view starts empty; FrameResized() sets the real size once laid out.
+     if (fPage->drawingArea())
+@@ -178,6 +184,7 @@ void BWebView::_InstallClients()
+ {
+     fPage->setNavigationClient(makeUniqueRef<NavigationClient>(this));
+     fPage->setFindClient(makeUnique<FindClientHaiku>(this));
++    fPage->setUIClient(makeUnique<UIClientHaiku>(this));
+ 
+     fObserver = &adoptRef(*new PageLoadStateObserver(this)).leakRef();
+     fPage->pageLoadState().addObserver(*fObserver);
+@@ -204,27 +211,35 @@ void BWebView::Shutdown()
+     if (Window())
+         RemoveSelf();
+ 
+-    // Close on the main run loop, then drop the application's reference once
+-    // the window has handled every notification that points at this view.
+-    // Queued engine work holds its own references.
+-    callOnMainRunLoop([this] {
+-        if (fObserver) {
+-            fPage->pageLoadState().removeObserver(*fObserver);
+-            fObserver->deref();
+-            fObserver = nullptr;
+-        }
+-        if (auto* inspector = fPage->inspector())
+-            inspector->close();
+-        if (!fPage->isClosed())
+-            fPage->close();
+-
+-        // Last use of this: the release may delete the view.
+-        fClosed = true;
+-        BMessage release(kMsgReleaseView);
+-        _Send(release);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->_Close();
+     });
+ }
+ 
++// Closes the page, then drops the application's reference once the window
++// has handled every notification that points at this view. Queued engine
++// work holds its own references.
++void BWebView::_Close()
++{
++    ASSERT(isMainRunLoop());
++    if (fClosed)
++        return;
++
++    if (fObserver) {
++        fPage->pageLoadState().removeObserver(*fObserver);
++        fObserver->deref();
++        fObserver = nullptr;
++    }
++    if (auto* inspector = fPage->inspector())
++        inspector->close();
++    if (!fPage->isClosed())
++        fPage->close();
++
++    fClosed = true;
++    BMessage release(kMsgReleaseView);
++    _Send(release);
++}
++
+ WebPageProxy* BWebView::page() const
+ {
+     return fPage;
+@@ -254,6 +269,10 @@ void BWebView::AttachedToWindow()
+ 
+     callOnMainRunLoop([protectedThis = RefPtr { this }, listener = BMessenger(window), active] {
+         protectedThis->fListener = listener;
++        // A view made by the engine (window.open) has notifications waiting.
++        protectedThis->fHasListener = true;
++        if (!protectedThis->fPendingNotifications.IsEmpty())
++            protectedThis->_ScheduleFlush();
+         protectedThis->fPageClient->setWindowActive(active);
+         protectedThis->fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
+     });
+@@ -743,16 +762,42 @@ void BWebView::_Notify(BMessage& message)
+     _Send(message);
+ }
+ 
++// Hands a view made by the engine to this view's window (NEW_PAGE_CREATED).
++// The window embeds it while handling the message, as in WebKitLegacy, but
++// the engine does not wait for that: a helper thread waits for the reply
++// instead. If by then the view has no window, the window is gone or did not
++// take it, and the view is closed (a no-op if it was shut down meanwhile).
++void BWebView::_SendNewPage(BMessage& message, BWebView* view)
++{
++    Thread::create("BWebView new page"_s, [window = fListener, message, view = RefPtr { view }]() mutable {
++        BMessage reply;
++        window.SendMessage(&message, &reply);
++        callOnMainRunLoop([view = WTF::move(view)] {
++            if (!view->fHasListener)
++                view->_Close();
++        });
++    })->detach();
++}
++
+ // Notifications are never dropped while the window exists and never block
+ // the engine: when the window's port is full they wait in
+-// fPendingNotifications, in order, and are retried shortly.
++// fPendingNotifications, in order, and are retried shortly. Before the view
++// has a window they wait as well; if it never gets one, they go with the
++// view.
+ void BWebView::_Send(BMessage& message)
+ {
++    if (!fHasListener && message.what == kMsgReleaseView) {
++        deref();
++        return;
++    }
++
+     if (fPendingNotifications.IsEmpty() && _TrySend(message))
+         return;
+ 
+     fPendingNotifications.AddMessage(new BMessage(message));
+-    _ScheduleFlush();
++    // Without a window yet, AttachedToWindow() flushes.
++    if (fHasListener)
++        _ScheduleFlush();
+ }
+ 
+ bool BWebView::_TrySend(BMessage& message)
+@@ -773,6 +818,9 @@ bool BWebView::_TrySend(BMessage& message)
+         return true;
+     }
+ 
++    if (!fHasListener)
++        return false;
++
+     status_t status = fListener.SendMessage(&message, (BHandler*)nullptr, 0);
+     // Any other error means the window is gone; nobody is left to tell.
+     return status != B_WOULD_BLOCK && status != B_TIMED_OUT;
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index 95f8445310..9a05cedd7e 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -55,6 +55,7 @@ class WebPageProxy;
+ }
+ 
+ class NavigationClient;
++class UIClientHaiku;
+ 
+ /*!
+  * \brief A BView showing one web page.
+@@ -69,6 +70,12 @@ class NavigationClient;
+  *
+  * Lifetime: a BWebView is not deleted with \c delete. Call Shutdown(); the
+  * view deletes itself once the engine and the window are done with it.
++ *
++ * Views for pages a script opens (window.open, target="_blank") are made by
++ * the engine and handed to the opener's window with
++ * BWebWindow::NewPageCreated(). The window must add the view to a window, or
++ * call Shutdown() on it, before that hook returns; otherwise the new page is
++ * closed. From then on the application owns the view as if it had made it.
+  */
+ class __attribute__ ((visibility ("default"))) BWebView : public BView {
+ public:
+@@ -200,6 +207,7 @@ public:
+ private:
+ 	friend class BWebPage;
+ 	friend class NavigationClient;
++	friend class UIClientHaiku;
+ 	friend class WebKit::PageLoadStateObserver;
+ 
+ 	virtual						~BWebView();
+@@ -208,6 +216,9 @@ private:
+ 			void				_InstallClients();
+ 
+ 	// Called on the BApplication thread only.
++			void				_Close();
++			void				_SendNewPage(BMessage& message,
++									BWebView* view);
+ 			void				_Notify(BMessage& message);
+ 			void				_UpdateCachedState();
+ 			void				_SendNavigationCapabilities();
+@@ -227,6 +238,8 @@ private:
+ 			bool				fShutDown;
+ 	// BApplication thread: page closed, notifications are dropped.
+ 			bool				fClosed;
++	// BApplication thread: fListener was set; until then notifications wait.
++			bool				fHasListener;
+ 			bool				fFlushScheduled;
+ 	// Notifications the window's full port could not take yet, in order.
+ 			BMessageQueue		fPendingNotifications;
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+index 1d0c586a2d..99d793337c 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+@@ -110,14 +110,14 @@ void BWebWindow::MessageReceived(BMessage* message)
+         break;
+     }
+     case NEW_PAGE_CREATED: {
+-        // The FrameLoaderClient blocks until we have processed the message
+-        // and sent a default reply. That's why the pointer is guaranteed
+-        // to be still valid.
++        // The new view is not deleted before this message has been handled
++        // (BWebView::_SendNewPage() waits for the reply).
+         BWebView* view;
+         if (message->FindPointer("view", reinterpret_cast<void**>(&view)) != B_OK)
+         	break;
+         BRect windowFrame;
+-        message->FindRect("frame", &windowFrame);
++        if (message->FindRect("frame", &windowFrame) != B_OK)
++            windowFrame = _FrameForFeatures(message);
+         bool modalDialog;
+         if (message->FindBool("modal", &modalDialog) != B_OK)
+         	modalDialog = false;
+@@ -459,6 +459,31 @@ bool BWebWindow::AuthenticationChallenge(BString /*message*/,
+ 
+ // #pragma mark - private
+ 
++// window.open's left/top/width/height features, applied to a copy of this
++// window's frame offset by 10, like WebKitLegacy's ChromeClient did. Invalid
++// if the script gave none.
++BRect BWebWindow::_FrameForFeatures(const BMessage* message) const
++{
++    float x, y, width, height;
++    bool hasX = message->FindFloat("x", &x) == B_OK;
++    bool hasY = message->FindFloat("y", &y) == B_OK;
++    bool hasWidth = message->FindFloat("width", &width) == B_OK;
++    bool hasHeight = message->FindFloat("height", &height) == B_OK;
++    if (!hasX && !hasY && !hasWidth && !hasHeight)
++        return BRect();
++
++    BRect frame = Frame().OffsetByCopy(10, 10);
++    if (hasX)
++        frame.OffsetTo(x, frame.top);
++    if (hasY)
++        frame.OffsetTo(frame.left, y);
++    if (hasWidth)
++        frame.right = frame.left + width - 1;
++    if (hasHeight)
++        frame.bottom = frame.top + height - 1;
++    return frame;
++}
++
+ BWebView* BWebWindow::_WebViewForMessage(const BMessage* message) const
+ {
+ 	// Default to the current BWebView, if there is none in the message.
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.h b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+index 1c8189cfec..40395ae682 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+@@ -40,10 +40,12 @@ class BWebView;
+  *        (WebViewConstants.h) and calls the hooks below.
+  *
+  * Same API as the WebKitLegacy class. Not all hooks are driven by WebKit2
+- * yet: NewWindowRequested, NewPageCreated, CloseWindowRequested,
+- * NavigationRequested, IconReceived, ResizeRequested, the Set*Visible and
+- * SetResizable hooks, StatusChanged for link hover text and
+- * AuthenticationChallenge are never called.
++ * yet: IconReceived and AuthenticationChallenge are never called.
++ *
++ * NewPageCreated() receives a view the engine made for window.open or a
++ * target="_blank" link. It must add the view to a window (or call
++ * BWebView::Shutdown() on it) before it returns; the default implementation
++ * opens a new BWebWindow for it.
+  */
+ class __attribute__ ((visibility ("default"))) BWebWindow : public BWindow {
+ public:
+@@ -106,6 +108,8 @@ public:
+ private:
+ 			BWebView*			_WebViewForMessage(
+ 									const BMessage* message) const;
++			BRect				_FrameForFeatures(
++									const BMessage* message) const;
+ 
+ private:
+ 			BWebView*			fWebView;
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index b246ccdb7d..dc4187f08e 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -36,6 +36,7 @@
+ #include <String.h>
+ 
+ class BWebView;
++class UIClientHaiku;
+ 
+ namespace WebKit {
+ class WebProcessPool;
+@@ -83,7 +84,8 @@ public:
+ 
+ 	/*!
+ 	 * \brief Sets the status text and reports it to the window
+-	 *        (SET_STATUS_TEXT).
++	 *        (SET_STATUS_TEXT). While the pointer is over a link the link
++	 *        URL is shown instead; the status text returns when it leaves.
+ 	 */
+ 			void				SetStatusMessage(const BString& status);
+ 	/*!
+@@ -99,6 +101,7 @@ public:
+ 
+ private:
+ 	friend class BWebView;
++	friend class UIClientHaiku;
+ 
+ 	// The process pool shared by all views.
+ 	static	WebKit::WebProcessPool& sharedProcessPool();
+@@ -106,10 +109,16 @@ private:
+ 								BWebPage(BWebView* webView);
+ 								~BWebPage();
+ 
++	// BApplication thread only.
++			void				_LinkHovered(const BString& url);
++			void				_SetDisplayedStatusMessage(
++									const BString& status, bool force = false);
++
+ private:
+ 			BWebView*			fWebView;
+ 	// BApplication thread only.
+ 			BString				fStatusMessage;
++			BString				fDisplayedStatusMessage;
+ };
+ 
+ #endif // _WEB_PAGE_H
+-- 
+2.54.0 (Apple Git-157)
+
+
+From d93df641e806a65a465dd85b462e9cbac51534e7 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 02:23:03 -0500
+Subject: [PATCH 10/16] [Haiku] WebKit2 API: BWebDownload with legacy semantics
+
+- BWebDownload is a be_app handler over a DownloadClientHaiku (one per
+  DownloadProxy); Start(dir), Cancel(), HasMovedTo(), Path(), sizes and
+  SetProgressListener() work as in WebKitLegacy.
+- The destination is decided by the application: B_DOWNLOAD_ADDED is
+  posted before it is known and the completion handler is held until
+  Start(); the name is reserved with findAvailableFilename in that
+  directory (Desktop when nobody listens).
+- B_DOWNLOAD_STARTED/PROGRESS/REMOVED carry the legacy keys; progress is
+  accumulated from the curl NetworkProcess's per-chunk counts; META:url
+  and the MIME type are written to the (possibly moved) file.
+- B_DOWNLOAD_REMOVED waits for the listener on a helper thread before
+  the BWebDownload is deleted, without blocking the main run loop.
+- BWebPage::SetDownloadListener() works; MiniBrowser's
+  B_WEBKIT_DOWNLOAD_* listener is kept.
+
+Tested with NetNegative (WebPositive) on RenkuOS arm64: progress,
+finish, cancel, restart, name collisions, closing the opener window,
+moving the file, Content-Disposition, <a download>, file:// links.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../API/haiku/DownloadClientHaiku.cpp         | 278 ++++++++++++++----
+ .../UIProcess/API/haiku/DownloadClientHaiku.h |  84 +++++-
+ .../UIProcess/API/haiku/WebDownload.cpp       |  69 ++++-
+ .../WebKit/UIProcess/API/haiku/WebDownload.h  |  27 +-
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp |   8 +-
+ .../UIProcess/API/haiku/public/WebPage.h      |   5 +-
+ 6 files changed, 386 insertions(+), 85 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.cpp
+index 34a9825cfb..fb7088921e 100644
+--- a/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.cpp
+@@ -26,26 +26,32 @@
+ #include "config.h"
+ #include "DownloadClientHaiku.h"
+ 
+-#include "DownloadID.h"
+ #include "DownloadListenerHaiku.h"
+ #include "DownloadProxy.h"
++#include "WebDownload.h"
++#include "public/WebPage.h"
+ #include <WebCore/ResourceError.h>
+ #include <WebCore/ResourceResponse.h>
++#include <wtf/Threading.h>
+ 
++#include <Autolock.h>
+ #include <Directory.h>
+ #include <Entry.h>
++#include <File.h>
+ #include <FindDirectory.h>
+ #include <Message.h>
++#include <MimeType.h>
+ #include <Node.h>
+-#include <Path.h>
++#include <NodeInfo.h>
+ 
+ namespace {
+ 
+-BMessenger s_downloadListener;
++// Main run loop only.
++BMessenger s_webDownloadListener; // BWebPage::SetDownloadListener()
++BMessenger s_downloadListener; // WebKit::setDownloadListener()
+ 
+ BPath downloadsDirectory()
+ {
+-    // TODO: make this configurable via a settings hook.
+     BPath path;
+     if (find_directory(B_DESKTOP_DIRECTORY, &path) != B_OK) {
+         if (find_directory(B_USER_DIRECTORY, &path) != B_OK)
+@@ -57,6 +63,9 @@ BPath downloadsDirectory()
+ 
+ BPath findAvailableFilename(const BPath& dir, const BString& suggested)
+ {
++    // As WebKitLegacy: make sure the directory exists.
++    create_directory(dir.Path(), 0755);
++
+     BPath filePath = dir;
+     BString fileName = suggested;
+     filePath.Append(fileName.String());
+@@ -81,18 +90,27 @@ BPath findAvailableFilename(const BPath& dir, const BString& suggested)
+     return filePath;
+ }
+ 
+-void sendToListener(BMessage& message, WebKit::DownloadProxy& download)
++// Same check as WebKitLegacy: no MIME type is better than an invalid one.
++BString validMIMEType(const WTF::String& mimeType)
+ {
+-    if (!s_downloadListener.IsValid())
+-        return;
+-    message.AddInt64("id", download.downloadID().toUInt64());
+-    s_downloadListener.SendMessage(&message);
++    BString type(mimeType.utf8().data());
++    BMimeType mime(type);
++    BMimeType superType;
++    if (type.Length() && mime.IsValid() && mime.GetSupertype(&superType) == B_OK
++        && superType.IsValid() && type.FindFirst('*') < 0)
++        return type;
++    return BString();
+ }
+ 
+ } // namespace
+ 
+ namespace WebKit {
+ 
++void setWebDownloadListener(const BMessenger& listener)
++{
++    s_webDownloadListener = listener;
++}
++
+ void setDownloadListener(const BMessenger& listener)
+ {
+     s_downloadListener = listener;
+@@ -100,82 +118,226 @@ void setDownloadListener(const BMessenger& listener)
+ 
+ } // namespace WebKit
+ 
+-void DownloadClientHaiku::decideDestinationWithSuggestedFilename(WebKit::DownloadProxy&, const WebCore::ResourceResponse& response, const WTF::String& suggestedFilename, CompletionHandler<void(WebKit::AllowOverwrite, WTF::String)>&& completionHandler)
++void DownloadClientHaiku::decideDestinationWithSuggestedFilename(WebKit::DownloadProxy& download, const WebCore::ResourceResponse& response, const WTF::String& suggestedFilename, CompletionHandler<void(WebKit::AllowOverwrite, WTF::String)>&& completionHandler)
++{
++    m_download = &download;
++    m_downloadID = download.downloadID().toUInt64();
++    m_decideDestination = WTF::move(completionHandler);
++    m_url = BString(response.url().string().utf8().data());
++    m_mimeType = validMIMEType(response.mimeType());
++    m_filename = suggestedFilename.isEmpty() ? BString("download") : BString(suggestedFilename.utf8().data());
++    m_expectedSize = response.expectedContentLength();
++
++    // As WebKitLegacy, the application gets the download before its
++    // destination is known and picks the directory with Start(); without a
++    // listener it goes to the Desktop.
++    m_webDownload = new BWebDownload(this);
++    BMessage added(B_DOWNLOAD_ADDED);
++    added.AddPointer("download", m_webDownload);
++    m_addedToApplication = s_webDownloadListener.IsValid() && s_webDownloadListener.SendMessage(&added) == B_OK;
++    if (!m_addedToApplication)
++        m_webDownload->Start(downloadsDirectory());
++}
++
++bool DownloadClientHaiku::setDestinationDirectory(const BPath& directory)
++{
++    BAutolock lock(m_pathLock);
++    if (m_path.InitCheck() == B_OK)
++        return false; // Start() was already called.
++
++    // Create the file right away: it reserves the name against concurrent
++    // downloads, and the listener can watch it from B_DOWNLOAD_STARTED on.
++    BPath parent = directory.InitCheck() == B_OK ? directory : downloadsDirectory();
++    do
++        m_path = findAvailableFilename(parent, m_filename);
++    while (BFile(m_path.Path(), B_CREATE_FILE | B_FAIL_IF_EXISTS | B_WRITE_ONLY).InitCheck() == B_FILE_EXISTS);
++    m_filename = m_path.Leaf();
++    return true;
++}
++
++void DownloadClientHaiku::hasMovedTo(const BPath& path)
++{
++    BAutolock lock(m_pathLock);
++    m_path = path;
++}
++
++BPath DownloadClientHaiku::path()
++{
++    BAutolock lock(m_pathLock);
++    return m_path;
++}
++
++void DownloadClientHaiku::start()
++{
++    BPath destination = path();
++    if (!m_decideDestination) {
++        // The download ended before Start(): drop the reserved file.
++        BEntry(destination.Path()).Remove();
++        return;
++    }
++    // Overwrite the empty file setDestinationDirectory() created.
++    m_decideDestination(WebKit::AllowOverwrite::Yes, WTF::String::fromUTF8(destination.Path()));
++    m_started = true;
++    if (m_progressListener.IsValid())
++        sendStarted();
++}
++
++void DownloadClientHaiku::cancel()
+ {
+-    BString filename;
+-    if (!suggestedFilename.isEmpty())
+-        filename = BString(suggestedFilename.utf8().data());
+-    else
+-        filename = "download";
++    if (m_finished)
++        return;
++    // Not started yet: an empty destination makes the NetworkProcess drop it.
++    if (m_decideDestination)
++        m_decideDestination(WebKit::AllowOverwrite::No, { });
++    // DownloadProxy::cancel() reports to no client callback, only here.
++    if (RefPtr download = m_download) {
++        download->cancel([protectedThis = Ref { *this }, download](API::Data*) {
++            protectedThis->legacyDidCancel(*download);
++        });
++    } else
++        finish();
++}
+ 
+-    BPath destination = findAvailableFilename(downloadsDirectory(), filename);
+-    m_displayFilename = destination.Leaf();
+-    m_sourceURL = BString(response.url().string().utf8().data());
++void DownloadClientHaiku::setProgressListener(const BMessenger& listener)
++{
++    m_progressListener = listener;
++    m_progressListenerSet = true;
++    if (m_started)
++        sendStarted();
++    releaseWebDownloadIfDone();
++}
+ 
+-    completionHandler(WebKit::AllowOverwrite::No, WTF::String::fromUTF8(destination.Path()));
++void DownloadClientHaiku::sendStarted()
++{
++    BMessage message(B_DOWNLOAD_STARTED);
++    message.AddString("path", path().Path());
++    m_progressListener.SendMessage(&message);
+ }
+ 
+-void DownloadClientHaiku::didCreateDestination(WebKit::DownloadProxy& download, const WTF::String& path)
++// B_WEBKIT_DOWNLOAD_* events for WebKit::setDownloadListener().
++void DownloadClientHaiku::notify(BMessage&& message)
+ {
+-    m_destinationPath = BString(path.utf8().data());
++    if (!s_downloadListener.IsValid())
++        return;
++    message.AddInt64("id", m_downloadID);
++    s_downloadListener.SendMessage(&message);
++}
+ 
+-    BMessage message(B_WEBKIT_DOWNLOAD_ADDED);
+-    message.AddString("url", m_sourceURL);
+-    message.AddString("path", m_destinationPath);
+-    message.AddString("filename", m_displayFilename);
+-    sendToListener(message, download);
++void DownloadClientHaiku::didCreateDestination(WebKit::DownloadProxy&, const WTF::String& path)
++{
++    BMessage added(B_WEBKIT_DOWNLOAD_ADDED);
++    added.AddString("url", m_url);
++    added.AddString("path", path.utf8().data());
++    added.AddString("filename", BPath(path.utf8().data()).Leaf());
++    notify(WTF::move(added));
+ 
+     // TODO: resume-on-restart.
+     // Reuse WK1's approach with BFS file attributes
+ }
+ 
+-void DownloadClientHaiku::didReceiveData(WebKit::DownloadProxy& download, uint64_t, uint64_t totalBytesWritten, uint64_t totalBytesExpectedToWrite)
++void DownloadClientHaiku::didReceiveData(WebKit::DownloadProxy&, uint64_t bytesWritten, uint64_t totalBytesWritten, uint64_t totalBytesExpectedToWrite)
+ {
+-    BMessage message(B_WEBKIT_DOWNLOAD_PROGRESS);
+-    message.AddInt64("bytes_written", totalBytesWritten);
+-    message.AddInt64("bytes_total", totalBytesExpectedToWrite);
+-    sendToListener(message, download);
++    // The curl NetworkProcess only reports bytesWritten (totals are 0).
++    m_currentSize = totalBytesWritten ? totalBytesWritten : m_currentSize + bytesWritten;
++    if (totalBytesExpectedToWrite)
++        m_expectedSize = totalBytesExpectedToWrite;
++
++    BMessage progress(B_WEBKIT_DOWNLOAD_PROGRESS);
++    progress.AddInt64("bytes_written", totalBytesWritten);
++    progress.AddInt64("bytes_total", totalBytesExpectedToWrite);
++    notify(WTF::move(progress));
++
++    if (!m_progressListener.IsValid())
++        return;
++
++    BMessage message(B_DOWNLOAD_PROGRESS);
++    message.AddFloat("progress", m_currentSize * 100.0 / m_expectedSize);
++    message.AddInt64("current size", m_currentSize);
++    message.AddInt64("expected size", m_expectedSize);
++    m_progressListener.SendMessage(&message);
+ }
+ 
+-void DownloadClientHaiku::didFinish(WebKit::DownloadProxy& download)
++void DownloadClientHaiku::didFinish(WebKit::DownloadProxy&)
+ {
+-    if (m_destinationPath.Length() > 0) {
+-        BNode node(m_destinationPath.String());
+-        if (node.InitCheck() == B_OK && m_sourceURL.Length() > 0)
+-            node.WriteAttrString("META:url", &m_sourceURL);
++    // The file may have been moved meanwhile (HasMovedTo()).
++    BNode node(path().Path());
++    if (node.InitCheck() == B_OK) {
++        node.WriteAttrString("META:url", &m_url);
++        if (m_mimeType.Length())
++            BNodeInfo(&node).SetType(m_mimeType.String());
+     }
+ 
+-    BMessage message(B_WEBKIT_DOWNLOAD_FINISHED);
+-    message.AddString("path", m_destinationPath);
+-    sendToListener(message, download);
++    BMessage finished(B_WEBKIT_DOWNLOAD_FINISHED);
++    finished.AddString("path", path().Path());
++    notify(WTF::move(finished));
++    finish();
+ }
+ 
+-void DownloadClientHaiku::didFail(WebKit::DownloadProxy& download, const WebCore::ResourceError& error, API::Data*)
++void DownloadClientHaiku::didFail(WebKit::DownloadProxy&, const WebCore::ResourceError& error, API::Data*)
+ {
+     // TODO: dialog on 401/403 or resume for unfinished downloads.
+-    BString reason;
+-    if (!error.localizedDescription().isEmpty())
+-        reason = error.localizedDescription().utf8().data();
++    BMessage failed(B_WEBKIT_DOWNLOAD_FAILED);
++    failed.AddString("path", path().Path());
++    failed.AddString("filename", m_filename);
++    failed.AddString("url", m_url);
++    failed.AddString("error", error.localizedDescription().utf8().data());
++    notify(WTF::move(failed));
++    finish();
++}
+ 
+-    BMessage message(B_WEBKIT_DOWNLOAD_FAILED);
+-    message.AddString("path", m_destinationPath);
+-    message.AddString("filename", m_displayFilename);
+-    message.AddString("url", m_sourceURL);
+-    message.AddString("error", reason);
+-    sendToListener(message, download);
++void DownloadClientHaiku::legacyDidCancel(WebKit::DownloadProxy&)
++{
++    BMessage cancelled(B_WEBKIT_DOWNLOAD_CANCELLED);
++    cancelled.AddString("filename", m_filename);
++    notify(WTF::move(cancelled));
++    finish();
+ }
+ 
+-void DownloadClientHaiku::legacyDidCancel(WebKit::DownloadProxy& download)
++void DownloadClientHaiku::processDidCrash(WebKit::DownloadProxy&)
+ {
+-    BMessage message(B_WEBKIT_DOWNLOAD_CANCELLED);
+-    message.AddString("filename", m_displayFilename);
+-    sendToListener(message, download);
++    BMessage cancelled(B_WEBKIT_DOWNLOAD_CANCELLED);
++    cancelled.AddString("filename", m_filename);
++    cancelled.AddBool("crashed", true);
++    notify(WTF::move(cancelled));
++    finish();
++}
++
++void DownloadClientHaiku::finish()
++{
++    if (m_finished)
++        return;
++    m_finished = true;
++    m_download = nullptr;
++    if (m_decideDestination)
++        m_decideDestination(WebKit::AllowOverwrite::No, { });
++    releaseWebDownloadIfDone();
+ }
+ 
+-void DownloadClientHaiku::processDidCrash(WebKit::DownloadProxy& download)
++// Sends B_DOWNLOAD_REMOVED and deletes the BWebDownload once the listener is
++// done with it, as WebKitLegacy, but waits for that on a thread of its own
++// instead of blocking the main run loop.
++void DownloadClientHaiku::releaseWebDownloadIfDone()
+ {
+-    BMessage message(B_WEBKIT_DOWNLOAD_CANCELLED);
+-    message.AddString("filename", m_displayFilename);
+-    message.AddBool("crashed", true);
+-    sendToListener(message, download);
++    if (!m_finished || !m_webDownload)
++        return;
++    // The application has the pointer but did not attach a listener yet.
++    if (m_addedToApplication && !m_progressListenerSet)
++        return;
++
++    // The BWebDownload may hold the last reference to this client.
++    Ref protectedThis { *this };
++    BWebDownload* webDownload = std::exchange(m_webDownload, nullptr);
++    if (!m_progressListener.IsValid()) {
++        delete webDownload;
++        return;
++    }
++
++    BMessage removed(B_DOWNLOAD_REMOVED);
++    removed.AddPointer("download", webDownload);
++    Thread::create("BWebDownload removal"_s, [listener = m_progressListener, removed, owner = BMessenger(webDownload)]() mutable {
++        // Returns once the listener has handled (and deleted) the message.
++        BMessage reply;
++        listener.SendMessage(&removed, &reply);
++        owner.SendMessage(kWebDownloadDelete);
++    })->detach();
+ }
+diff --git a/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.h b/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.h
+index 31963390eb..00f3e92d63 100644
+--- a/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.h
++++ b/Source/WebKit/UIProcess/API/haiku/DownloadClientHaiku.h
+@@ -27,10 +27,30 @@
+ 
+ #include "APIDownloadClient.h"
+ 
++#include <Locker.h>
++#include <Messenger.h>
++#include <Path.h>
+ #include <String.h>
++#include <wtf/CompletionHandler.h>
++#include <wtf/RefPtr.h>
++
++class BWebDownload;
++
++// Messages to the BWebDownload handler, which runs on the main run loop.
++enum {
++    kWebDownloadStart = 'hdls',
++    kWebDownloadCancel = 'hdlc',
++    kWebDownloadSetProgressListener = 'hdll',
++    kWebDownloadDelete = 'hdld'
++};
+ 
+ namespace WebKit {
+ class DownloadProxy;
++
++// BWebPage::SetDownloadListener(): where B_DOWNLOAD_ADDED goes. Not to be
++// confused with setDownloadListener() (DownloadListenerHaiku.h, used by
++// MiniBrowser), which gets B_WEBKIT_DOWNLOAD_* events for every download.
++void setWebDownloadListener(const BMessenger& listener);
+ }
+ 
+ namespace WebCore {
+@@ -38,14 +58,36 @@ class ResourceError;
+ class ResourceResponse;
+ }
+ 
+-// Pure relay: every callback forwards to the embedder-installed BMessenger
+-// If no listener is installed, downloads still complete on disk but no events are dispatched 
++/*!
++ * \brief One per DownloadProxy; backs the BWebDownload handed to the
++ *        application and translates WebKit's callbacks to the WebKitLegacy
++ *        download messages.
++ *
++ * Runs on the main run loop (the BApplication thread). BWebDownload calls
++ * from other threads arrive as messages to the BWebDownload handler, except
++ * setDestinationDirectory() and hasMovedTo(), which only touch m_path under
++ * m_pathLock.
++ *
++ * Lifetime: the DownloadProxy owns this client; the BWebDownload holds a
++ * reference to it and is deleted after B_DOWNLOAD_REMOVED was handled. Until
++ * the download ends, m_download keeps the DownloadProxy for Cancel().
++ */
+ class DownloadClientHaiku final : public API::DownloadClient {
+ public:
+     static Ref<DownloadClientHaiku> create() { return adoptRef(*new DownloadClientHaiku); }
+     ~DownloadClientHaiku() override = default;
+ 
+ private:
++    friend class BWebDownload;
++
++// Messages to the BWebDownload handler, which runs on the main run loop.
++enum {
++    kWebDownloadStart = 'hdls',
++    kWebDownloadCancel = 'hdlc',
++    kWebDownloadSetProgressListener = 'hdll',
++    kWebDownloadDelete = 'hdld'
++};
++
+     DownloadClientHaiku() = default;
+ 
+     void decideDestinationWithSuggestedFilename(WebKit::DownloadProxy&, const WebCore::ResourceResponse&, const WTF::String&, CompletionHandler<void(WebKit::AllowOverwrite, WTF::String)>&&) override;
+@@ -56,7 +98,39 @@ private:
+     void legacyDidCancel(WebKit::DownloadProxy&) override;
+     void processDidCrash(WebKit::DownloadProxy&) override;
+ 
+-    BString m_destinationPath;
+-    BString m_displayFilename;
+-    BString m_sourceURL;
++    // Any thread. False if the destination was already set.
++    bool setDestinationDirectory(const BPath&);
++    void hasMovedTo(const BPath&);
++    BPath path();
++
++    // Main run loop, from BWebDownload's handler.
++    void start();
++    void cancel();
++    void setProgressListener(const BMessenger&);
++
++    void sendStarted();
++    void notify(BMessage&&);
++    void finish();
++    void releaseWebDownloadIfDone();
++
++    BWebDownload* m_webDownload { nullptr };
++    RefPtr<WebKit::DownloadProxy> m_download;
++    CompletionHandler<void(WebKit::AllowOverwrite, WTF::String)> m_decideDestination;
++
++    // Written before B_DOWNLOAD_ADDED, then read-only.
++    BString m_url;
++    BString m_mimeType;
++    // Written by the application's threads, read here under m_pathLock.
++    BLocker m_pathLock { "download path" };
++    BPath m_path;
++    BString m_filename;
++    off_t m_currentSize { 0 };
++    off_t m_expectedSize { 0 };
++
++    BMessenger m_progressListener;
++    bool m_addedToApplication { false };
++    bool m_progressListenerSet { false };
++    bool m_started { false };
++    bool m_finished { false };
++    uint64_t m_downloadID { 0 };
+ };
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
+index 9185ee007d..1d28e65f79 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
+@@ -28,54 +28,103 @@
+ #include "config.h"
+ #include "WebDownload.h"
+ 
+-// shortcut: inert until step 3 (one BWebDownload per DownloadProxy).
++#include "DownloadClientHaiku.h"
+ 
+-BWebDownload::BWebDownload()
++#include <Application.h>
++#include <Messenger.h>
++
++// Created and deleted on the main run loop (the BApplication thread), as a
++// handler of be_app so calls from the application's threads reach
++// DownloadClientHaiku there. Messages to a deleted handler are dropped.
++
++BWebDownload::BWebDownload(DownloadClientHaiku* data)
++    : fData(data)
+ {
++    fData->ref();
++    if (be_app->Lock()) {
++        be_app->AddHandler(this);
++        be_app->Unlock();
++    }
+ }
+ 
+ BWebDownload::~BWebDownload()
+ {
++    if (be_app->Lock()) {
++        be_app->RemoveHandler(this);
++        be_app->Unlock();
++    }
++    fData->deref();
+ }
+ 
+-void BWebDownload::Start(const BPath&)
++void BWebDownload::Start(const BPath& path)
+ {
++    // The path is chosen here so Path() is valid when Start() returns.
++    if (fData->setDestinationDirectory(path))
++        be_app->PostMessage(kWebDownloadStart, this);
+ }
+ 
+ void BWebDownload::Cancel()
+ {
++    be_app->PostMessage(kWebDownloadCancel, this);
+ }
+ 
+ void BWebDownload::HasMovedTo(const BPath& path)
+ {
+-    fPath = path;
++    fData->hasMovedTo(path);
+ }
+ 
+-void BWebDownload::SetProgressListener(const BMessenger&)
++void BWebDownload::SetProgressListener(const BMessenger& listener)
+ {
++    BMessage message(kWebDownloadSetProgressListener);
++    message.AddMessenger("listener", listener);
++    be_app->PostMessage(&message, this);
+ }
+ 
+ const BString& BWebDownload::URL() const
+ {
+-    return fURL;
++    return fData->m_url;
+ }
+ 
+ const BPath& BWebDownload::Path() const
+ {
+-    return fPath;
++    // Only the application's threads change it (Start(), HasMovedTo()).
++    return fData->m_path;
+ }
+ 
+ const BString& BWebDownload::Filename() const
+ {
+-    return fFilename;
++    return fData->m_filename;
+ }
+ 
+ off_t BWebDownload::CurrentSize() const
+ {
+-    return 0;
++    return fData->m_currentSize;
+ }
+ 
+ off_t BWebDownload::ExpectedSize() const
+ {
+-    return 0;
++    return fData->m_expectedSize;
++}
++
++void BWebDownload::MessageReceived(BMessage* message)
++{
++    switch (message->what) {
++    case kWebDownloadStart:
++        fData->start();
++        break;
++    case kWebDownloadCancel:
++        fData->cancel();
++        break;
++    case kWebDownloadSetProgressListener: {
++        BMessenger listener;
++        message->FindMessenger("listener", &listener);
++        fData->setProgressListener(listener);
++        break;
++    }
++    case kWebDownloadDelete:
++        delete this;
++        break;
++    default:
++        BHandler::MessageReceived(message);
++    }
+ }
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.h b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
+index 61964c1424..c3ecb8f57f 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebDownload.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
+@@ -28,10 +28,12 @@
+ #ifndef _WEB_DOWNLOAD_H_
+ #define _WEB_DOWNLOAD_H_
+ 
++#include <Handler.h>
+ #include <Path.h>
+ #include <String.h>
+ 
+ class BMessenger;
++class DownloadClientHaiku;
+ 
+ enum {
+ 	B_DOWNLOAD_STARTED = 'dwns',
+@@ -46,15 +48,21 @@ enum {
+ };
+ 
+ /*!
+- * \brief A download, same API as WebKitLegacy.
++ * \brief A download, same API and messages as WebKitLegacy.
+  *
+- * Not implemented yet on WebKit2: no BWebDownload is ever created (see
+- * BWebPage::SetDownloadListener()); the methods exist so applications build.
++ * Delivered in B_DOWNLOAD_ADDED to the BWebPage::SetDownloadListener()
++ * target, which calls Start() with the destination directory; nothing is
++ * written until then. Progress goes to the SetProgressListener() target as
++ * B_DOWNLOAD_STARTED ("path"), B_DOWNLOAD_PROGRESS ("current size",
++ * "expected size") and finally B_DOWNLOAD_REMOVED ("download"), after which
++ * the object is deleted once the listener has handled that message.
++ * Methods may be called from any thread.
+  */
+-class __attribute__ ((visibility ("default"))) BWebDownload {
++class __attribute__ ((visibility ("default"))) BWebDownload : public BHandler {
+ public:
+ 			void				Start(const BPath& path);
+ 			void				Cancel();
++
+ 			void				HasMovedTo(const BPath& path);
+ 
+ 			void				SetProgressListener(const BMessenger& listener);
+@@ -67,13 +75,16 @@ public:
+ 			off_t				ExpectedSize() const;
+ 
+ private:
+-								BWebDownload();
++			friend class DownloadClientHaiku;
++
++								BWebDownload(DownloadClientHaiku* data);
+ 								~BWebDownload();
+ 
+ private:
+-			BString				fURL;
+-			BPath				fPath;
+-			BString				fFilename;
++	virtual	void				MessageReceived(BMessage* message);
++
++private:
++			DownloadClientHaiku* fData;
+ };
+ 
+ #endif // _WEB_DOWNLOAD_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+index 3fd4169b4a..e6d5dffc39 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -31,6 +31,7 @@
+ 
+ #include "APIProcessPoolConfiguration.h"
+ #include "CacheModel.h"
++#include "DownloadClientHaiku.h"
+ #include "PageLoadState.h"
+ #include "ProcessTerminationReason.h"
+ #include "WebPageProxy.h"
+@@ -92,10 +93,11 @@ void BWebPage::SetCacheModel(BWebKitCacheModel model)
+     });
+ }
+ 
+-void BWebPage::SetDownloadListener(const BMessenger&)
++void BWebPage::SetDownloadListener(const BMessenger& listener)
+ {
+-    // shortcut: no BWebDownload objects yet (step 3), so nothing is reported;
+-    // downloads still complete on the Desktop.
++    ensureOnMainRunLoop([listener] {
++        setWebDownloadListener(listener);
++    });
+ }
+ 
+ status_t BWebPage::GetContentsAsMHTML(BDataIO&)
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index dc4187f08e..ea1647c526 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -74,7 +74,10 @@ public:
+ 	 */
+ 	static	void				ShutdownOnce();
+ 	static	void				SetCacheModel(BWebKitCacheModel model);
+-	/*! \brief Not implemented yet; downloads are saved to the Desktop. */
++	/*!
++	 * \brief Sets the target of B_DOWNLOAD_ADDED ("download": BWebDownload*).
++	 *        Without one, downloads are saved to the Desktop.
++	 */
+ 	static	void				SetDownloadListener(const BMessenger& listener);
+ 
+ 			BWebView*			WebView() const { return fWebView; }
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 3f53b8e7081a75f677f519b28bebe9e089f0dc19 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 02:42:38 -0500
+Subject: [PATCH 11/16] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
+ storage path
+
+- One WebPreferences shared by every BWebView; BWebSettings::Apply()
+  sets the font families and sizes (and JavaScript) on it in one batch,
+  so open pages re-render.
+- One WebsiteDataStore shared by every view, created from
+  SetPersistentStoragePath() (cookie.jar.db, local storage, caches in
+  that directory; the engine default otherwise).
+- SetProxyInfo() maps to CurlProxySettings (http, socks4/4a/5/5h, user
+  and password) and is sent to the running NetworkProcess.
+- CurlProxySettings::createProxyUrl keeps the credentials
+  percent-encoded: a decoded '@', ':' or '/' broke the proxy URL.
+
+Tested with NetNegative (WebPositive) on RenkuOS arm64: live font and
+size changes, persistence across restart, proxy on/off live, proxy
+Basic auth with special characters, cookies and localStorage persisted.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../network/curl/CurlProxySettings.cpp        |   4 +-
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp |  55 ++++++++
+ .../UIProcess/API/haiku/WebSettings.cpp       | 122 ++++++++++++++++--
+ .../WebKit/UIProcess/API/haiku/WebSettings.h  |  20 ++-
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp |   9 +-
+ .../UIProcess/API/haiku/public/WebPage.h      |  10 +-
+ 6 files changed, 197 insertions(+), 23 deletions(-)
+
+diff --git a/Source/WebCore/platform/network/curl/CurlProxySettings.cpp b/Source/WebCore/platform/network/curl/CurlProxySettings.cpp
+index d915c55c02..55a79ffb59 100644
+--- a/Source/WebCore/platform/network/curl/CurlProxySettings.cpp
++++ b/Source/WebCore/platform/network/curl/CurlProxySettings.cpp
+@@ -145,7 +145,9 @@ static std::optional<String> createProxyUrl(const URL &url)
+     if (!port)
+         return std::nullopt;
+ 
+-    auto userpass = url.hasCredentials() ? makeString(url.user(), ':', url.password(), '@') : String();
++    // Keep the credentials percent-encoded: libcurl decodes them, and a raw
++    // '@', ':' or '/' in a decoded password would break the proxy URL.
++    auto userpass = url.hasCredentials() ? makeString(url.encodedUser(), ':', url.encodedPassword(), '@') : String();
+     return makeString(url.protocol(), "://"_s, userpass, url.host(), ':', *port);
+ }
+ 
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+index e6d5dffc39..c82a5440af 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -35,14 +35,20 @@
+ #include "PageLoadState.h"
+ #include "ProcessTerminationReason.h"
+ #include "WebPageProxy.h"
++#include "WebPreferences.h"
+ #include "WebProcessPool.h"
+ #include "WebView.h"
+ #include "WebViewConstants.h"
+ #include "WebsiteDataStore.h"
++#include "WebsiteDataStoreConfiguration.h"
++#include <wtf/FileSystem.h>
+ #include <wtf/MainThread.h>
++#include <wtf/NeverDestroyed.h>
+ #include <wtf/RefPtr.h>
+ #include <wtf/RunLoop.h>
+ 
++#include <stdio.h>
++
+ using namespace WebKit;
+ 
+ BWebPage::BWebPage(BWebView* webView)
+@@ -65,6 +71,55 @@ WebProcessPool& BWebPage::sharedProcessPool()
+     return sPool;
+ }
+ 
++WebPreferences& BWebPage::sharedPreferences()
++{
++    // One instance for every view, so BWebSettings::Apply() reaches all of
++    // them (WebPreferences pushes changes to each page using it).
++    static WebPreferences& sPreferences = [] () -> WebPreferences& {
++        Ref<WebPreferences> prefs = WebPreferences::create(String(), "WebKit2."_s, "WebKit2."_s);
++        prefs->setDeveloperExtrasEnabled(true);
++        prefs->setAcceleratedCompositingEnabled(false);
++        // Include links in the tab focus chain not just form controls.
++        prefs->setTabsToLinks(true);
++        return prefs.leakRef();
++    }();
++    return sPreferences;
++}
++
++static RefPtr<WebsiteDataStore>& sharedDataStoreSlot()
++{
++    static NeverDestroyed<RefPtr<WebsiteDataStore>> sDataStore;
++    return sDataStore.get();
++}
++
++WebsiteDataStore& BWebPage::sharedDataStore()
++{
++    // Without SetPersistentStoragePath() the engine default is used.
++    auto& dataStore = sharedDataStoreSlot();
++    if (!dataStore)
++        dataStore = &WebsiteDataStore::defaultDataStore();
++    return *dataStore;
++}
++
++void BWebPage::_SetPersistentStoragePath(const BString& path)
++{
++    auto& dataStore = sharedDataStoreSlot();
++    if (dataStore) {
++        // The data store's paths are fixed once a page or a setting uses it.
++        fprintf(stderr, "BWebSettings::SetPersistentStoragePath(): ignored, "
++            "call it before creating the first BWebView\n");
++        return;
++    }
++
++    String base = String::fromUTF8(path.String());
++    Ref<WebsiteDataStoreConfiguration> configuration
++        = WebsiteDataStoreConfiguration::createWithBaseDirectories(base, base);
++    // Only Cocoa derives a cookie file from the base directory. Same name as
++    // the curl default (cookie.jar.db), so existing cookie stores carry over.
++    configuration->setCookieStorageFile(FileSystem::pathByAppendingComponent(base, "cookie.jar.db"_s));
++    dataStore = WebsiteDataStore::create(WTF::move(configuration), PAL::SessionID::generatePersistentSessionID());
++}
++
+ void BWebPage::InitializeOnce()
+ {
+     // Creating the pool initializes WebKit and makes this thread its main
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
+index c7d45d7d0b..39749cd56c 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
+@@ -28,10 +28,25 @@
+ #include "config.h"
+ #include "WebSettings.h"
+ 
+-// shortcut: inert until step 4 (shared WebPreferences, proxy, data store
+-// paths); WebKit2 runs with its defaults.
++#include "WebPreferences.h"
++#include "WebsiteDataStore.h"
++#include "public/WebPage.h"
++#include <WebCore/CurlProxySettings.h>
++#include <wtf/MainThread.h>
++#include <wtf/URL.h>
++#include <wtf/text/MakeString.h>
++
++#include <Font.h>
++#include <Directory.h>
++#include <FindDirectory.h>
++#include <Path.h>
++
++using namespace WebKit;
+ 
+ BWebSettings::BWebSettings()
++    : fStandardFontSize(0)
++    , fFixedFontSize(0)
++    , fJavascriptEnabled(true)
+ {
+ }
+ 
+@@ -45,10 +60,23 @@ BWebSettings* BWebSettings::Default()
+     return sDefault;
+ }
+ 
+-void BWebSettings::SetPersistentStoragePath(const BString&)
++void BWebSettings::SetPersistentStoragePath(const BString& path)
+ {
++    // As in WebKitLegacy, an empty path means the user data directory.
++    BPath storagePath;
++    if (path.IsEmpty())
++        find_directory(B_USER_DATA_DIRECTORY, &storagePath);
++    else
++        storagePath.SetTo(path.String());
++    create_directory(storagePath.Path(), 0777);
++
++    ensureOnMainRunLoop([path = BString(storagePath.Path())] {
++        BWebPage::_SetPersistentStoragePath(path);
++    });
+ }
+ 
++// shortcut: the icon database and offline storage setters are ignored;
++// WebKit2 keeps that data under the persistent storage path.
+ void BWebSettings::SetIconDatabasePath(const BString&)
+ {
+ }
+@@ -81,38 +109,110 @@ void BWebSettings::SetLocalStoragePath(const BString&)
+ {
+ }
+ 
+-void BWebSettings::SetSerifFont(const BFont&)
++// WebCore manages styles itself; only the family names a font.
++static BString familyOf(const BFont& font)
++{
++    font_family family;
++    font_style style;
++    font.GetFamilyAndStyle(&family, &style);
++    return BString(family);
++}
++
++void BWebSettings::SetSerifFont(const BFont& font)
+ {
++    fSerifFont = familyOf(font);
+ }
+ 
+-void BWebSettings::SetSansSerifFont(const BFont&)
++void BWebSettings::SetSansSerifFont(const BFont& font)
+ {
++    fSansSerifFont = familyOf(font);
+ }
+ 
+-void BWebSettings::SetFixedFont(const BFont&)
++void BWebSettings::SetFixedFont(const BFont& font)
+ {
++    fFixedFont = familyOf(font);
+ }
+ 
+-void BWebSettings::SetStandardFont(const BFont&)
++void BWebSettings::SetStandardFont(const BFont& font)
+ {
++    fStandardFont = familyOf(font);
+ }
+ 
+-void BWebSettings::SetDefaultStandardFontSize(float)
++void BWebSettings::SetDefaultStandardFontSize(float size)
+ {
++    fStandardFontSize = size;
+ }
+ 
+-void BWebSettings::SetDefaultFixedFontSize(float)
++void BWebSettings::SetDefaultFixedFontSize(float size)
+ {
++    fFixedFontSize = size;
+ }
+ 
+-void BWebSettings::SetJavascriptEnabled(bool)
++void BWebSettings::SetJavascriptEnabled(bool enable)
+ {
++    fJavascriptEnabled = enable;
+ }
+ 
+-void BWebSettings::SetProxyInfo(const BString&, uint32, BProxyType, const BString&, const BString&)
++static const char* proxyScheme(BProxyType type)
+ {
++    switch (type) {
++    case B_PROXY_TYPE_SOCKS4:
++        return "socks4";
++    case B_PROXY_TYPE_SOCKS4A:
++        return "socks4a";
++    case B_PROXY_TYPE_SOCKS5:
++        return "socks5";
++    case B_PROXY_TYPE_SOCKS5_HOSTNAME:
++        return "socks5h";
++    case B_PROXY_TYPE_HTTP:
++    default:
++        return "http";
++    }
++}
++
++void BWebSettings::SetProxyInfo(const BString& host, uint32 port, BProxyType type,
++    const BString& username, const BString& password)
++{
++    WebCore::CurlProxySettings settings { WebCore::CurlProxySettings::Mode::NoProxy };
++    if (!host.IsEmpty()) {
++        String url = makeString(String::fromLatin1(proxyScheme(type)), "://"_s, String::fromUTF8(host.String()));
++        if (port)
++            url = makeString(url, ':', port);
++        settings = WebCore::CurlProxySettings(URL { url }, String());
++        if (!username.IsEmpty())
++            settings.setUserPass(String::fromUTF8(username.String()), String::fromUTF8(password.String()));
++    }
++
++    // Sent to the running NetworkProcess and kept for sessions created later.
++    ensureOnMainRunLoop([settings = WTF::move(settings)] () mutable {
++        BWebPage::sharedDataStore().setNetworkProxySettings(WTF::move(settings));
++    });
+ }
+ 
+ void BWebSettings::Apply()
+ {
++    ensureOnMainRunLoop([standardFont = String::fromUTF8(fStandardFont.String()),
++        serifFont = String::fromUTF8(fSerifFont.String()),
++        sansSerifFont = String::fromUTF8(fSansSerifFont.String()),
++        fixedFont = String::fromUTF8(fFixedFont.String()),
++        standardFontSize = fStandardFontSize, fixedFontSize = fFixedFontSize,
++        javascriptEnabled = fJavascriptEnabled] {
++        WebPreferences& preferences = BWebPage::sharedPreferences();
++        // One update of every page instead of one per setting.
++        preferences.startBatchingUpdates();
++        if (!standardFont.isEmpty())
++            preferences.setStandardFontFamily(standardFont);
++        if (!serifFont.isEmpty())
++            preferences.setSerifFontFamily(serifFont);
++        if (!sansSerifFont.isEmpty())
++            preferences.setSansSerifFontFamily(sansSerifFont);
++        if (!fixedFont.isEmpty())
++            preferences.setFixedFontFamily(fixedFont);
++        if (standardFontSize > 0)
++            preferences.setDefaultFontSize(standardFontSize);
++        if (fixedFontSize > 0)
++            preferences.setDefaultFixedFontSize(fixedFontSize);
++        preferences.setJavaScriptEnabled(javascriptEnabled);
++        preferences.endBatchingUpdates();
++    });
+ }
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.h b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
+index 59421c5f27..4c16a9bc03 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebSettings.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
+@@ -45,9 +45,13 @@ enum BProxyType {
+ /*!
+  * \brief Engine settings, same API as WebKitLegacy.
+  *
+- * Not implemented yet on WebKit2: every setter is accepted and ignored, the
+- * engine runs with its defaults (no persistent storage path, no proxy, default
+- * fonts).
++ * Fonts, font sizes and JavaScript are kept until Apply(), which pushes them
++ * to every open and future view. SetProxyInfo() takes effect at once.
++ * SetPersistentStoragePath() must be called before the first BWebView is
++ * created. The icon database and offline storage setters are ignored (the
++ * persistent storage path covers WebKit2's storage).
++ *
++ * Call one BWebSettings from one thread at a time.
+  */
+ class __attribute__ ((visibility ("default"))) BWebSettings {
+ public:
+@@ -85,6 +89,16 @@ public:
+ private:
+ 								BWebSettings();
+ 								~BWebSettings();
++
++	// Pending until Apply(); an empty family or a size <= 0 keeps the
++	// current value.
++			BString				fStandardFont;
++			BString				fSerifFont;
++			BString				fSansSerifFont;
++			BString				fFixedFont;
++			float				fStandardFontSize;
++			float				fFixedFontSize;
++			bool				fJavascriptEnabled;
+ };
+ 
+ #endif // _WEB_SETTINGS_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 64bc72a044..f8cef2e78a 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -104,14 +104,9 @@ BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
+ {
+     Ref<API::PageConfiguration> config = API::PageConfiguration::create();
+ 
+-    Ref<WebPreferences> prefs = WebPreferences::create(String(), "WebKit2."_s, "WebKit2."_s);
+-    prefs->setDeveloperExtrasEnabled(true);
+-    prefs->setAcceleratedCompositingEnabled(false);
+-    // Include links in the tab focus chain not just form controls.
+-    prefs->setTabsToLinks(true);
+-    config->setPreferences(prefs.ptr());
+-
++    config->setPreferences(&BWebPage::sharedPreferences());
+     config->setProcessPool(&BWebPage::sharedProcessPool());
++    config->setWebsiteDataStore(&BWebPage::sharedDataStore());
+ 
+     // Force a visible focus ring on keyboard-focused elements even when the
+     // page's CSS uses `outline: none` on :focus.
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index ea1647c526..785c315c84 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -39,7 +39,9 @@ class BWebView;
+ class UIClientHaiku;
+ 
+ namespace WebKit {
++class WebPreferences;
+ class WebProcessPool;
++class WebsiteDataStore;
+ }
+ 
+ enum {
+@@ -105,9 +107,15 @@ public:
+ private:
+ 	friend class BWebView;
+ 	friend class UIClientHaiku;
++	friend class BWebSettings;
+ 
+-	// The process pool shared by all views.
++	// The process pool, preferences and data store shared by all views
++	// (BApplication thread only).
+ 	static	WebKit::WebProcessPool& sharedProcessPool();
++	static	WebKit::WebPreferences& sharedPreferences();
++	static	WebKit::WebsiteDataStore& sharedDataStore();
++	// Set by BWebSettings::SetPersistentStoragePath() before the first view.
++	static	void				_SetPersistentStoragePath(const BString& path);
+ 
+ 								BWebPage(BWebView* webView);
+ 								~BWebPage();
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 2381a4f45faabbe21c5d6782fb327ed852ae5d8f Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 03:17:06 -0500
+Subject: [PATCH 12/16] [Haiku] WebKit2 API: editing capabilities, page source,
+ MHTML, pointer hiding
+
+- BWebPage::GetContentsAsMHTML() keeps the legacy synchronous signature:
+  it asks the WebProcess on the main run loop and waits (60 s at most)
+  with the caller's looper unlocked, since the engine locks the view's
+  window while it works. Refuses to run on the main run loop.
+- SendEditingCapabilities() answers B_EDITING_CAPABILITIES_RESULT from
+  the last EditorState (no copy in password fields).
+- SendPageSource() answers B_PAGE_SOURCE_RESULT via getSourceForFrame.
+- BWebView: SetAutoHidePointer() hides the pointer while typing and
+  after it rests, as in WebKitLegacy.
+
+Tested with NetNegative (WebPositive) on RenkuOS arm64: Edit menu
+enabling, cut/copy/paste/undo/redo/select all, find (case, wrap,
+direction), page and text zoom, view source, MHTML save of an animating
+page with a large image.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp | 76 ++++++++++++++++++-
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp | 25 +++++-
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |  9 ++-
+ .../UIProcess/API/haiku/public/WebPage.h      | 19 ++++-
+ 4 files changed, 121 insertions(+), 8 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+index c82a5440af..c03fb993d9 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -29,11 +29,14 @@
+ #include "config.h"
+ #include "public/WebPage.h"
+ 
++#include "APIData.h"
+ #include "APIProcessPoolConfiguration.h"
+ #include "CacheModel.h"
+ #include "DownloadClientHaiku.h"
++#include "EditorState.h"
+ #include "PageLoadState.h"
+ #include "ProcessTerminationReason.h"
++#include "WebFrameProxy.h"
+ #include "WebPageProxy.h"
+ #include "WebPreferences.h"
+ #include "WebProcessPool.h"
+@@ -46,6 +49,11 @@
+ #include <wtf/NeverDestroyed.h>
+ #include <wtf/RefPtr.h>
+ #include <wtf/RunLoop.h>
++#include <wtf/ThreadSafeRefCounted.h>
++#include <wtf/Vector.h>
++#include <wtf/threads/BinarySemaphore.h>
++
++#include <Looper.h>
+ 
+ #include <stdio.h>
+ 
+@@ -155,9 +163,48 @@ void BWebPage::SetDownloadListener(const BMessenger& listener)
+     });
+ }
+ 
+-status_t BWebPage::GetContentsAsMHTML(BDataIO&)
++namespace {
++// Shared by GetContentsAsMHTML() and the engine's reply, which may come after
++// the caller gave up waiting.
++struct MHTMLResult : ThreadSafeRefCounted<MHTMLResult> {
++    BinarySemaphore done;
++    Vector<uint8_t> data;
++};
++}
++
++// Stays synchronous like WebKitLegacy, so callers keep writing to a BFile in
++// their window thread. While it waits, the caller's looper is unlocked: the
++// engine locks the view's window to draw and set the cursor, and must keep
++// running to produce the archive.
++status_t BWebPage::GetContentsAsMHTML(BDataIO& output)
+ {
+-    return B_NOT_SUPPORTED;
++    // The engine runs on this thread; it could never answer.
++    if (isMainRunLoop())
++        return B_NOT_ALLOWED;
++
++    Ref result = adoptRef(*new MHTMLResult);
++    callOnMainRunLoop([view = RefPtr { fWebView }, result] {
++        view->page()->getContentsAsMHTMLData([result](API::Data* data) {
++            if (data)
++                result->data = Vector<uint8_t>(data->span());
++            result->done.signal();
++        });
++    });
++
++    BLooper* looper = BLooper::LooperForThread(find_thread(nullptr));
++    int32 locks = looper && looper->IsLocked() ? looper->CountLocks() : 0;
++    for (int32 i = 0; i < locks; i++)
++        looper->Unlock();
++    bool finished = result->done.waitFor(60_s);
++    for (int32 i = 0; i < locks; i++)
++        looper->Lock();
++
++    if (!finished)
++        return B_TIMED_OUT;
++    // An empty archive means the page has no WebProcess (closed or crashed).
++    if (result->data.isEmpty())
++        return B_ERROR;
++    return output.WriteExactly(result->data.span().data(), result->data.size());
+ }
+ 
+ void BWebPage::SetStatusMessage(const BString& status)
+@@ -186,12 +233,37 @@ void BWebPage::ResendNotifications()
+     });
+ }
+ 
++// From the editor state the WebProcess last pushed; WebKitLegacy asked the
++// editor directly. Keys as in WebKitLegacy.
+ void BWebPage::SendEditingCapabilities()
+ {
++    callOnMainRunLoop([view = RefPtr { fWebView }] {
++        auto& page = *view->page();
++        bool selected = page.hasSelectedRange() && !page.editorState().isInPasswordField;
++        bool editable = page.isContentEditable();
++
++        BMessage message(B_EDITING_CAPABILITIES_RESULT);
++        message.AddBool("can cut", selected && editable);
++        message.AddBool("can copy", selected);
++        message.AddBool("can paste", editable);
++        view->_Notify(message);
++    });
+ }
+ 
+ void BWebPage::SendPageSource()
+ {
++    callOnMainRunLoop([view = RefPtr { fWebView }] {
++        RefPtr frame = view->page()->mainFrame();
++        BString url = frame ? frame->url().string().utf8().data() : "";
++        BString type = frame ? frame->mimeType().utf8().data() : "";
++        view->page()->getSourceForFrame(frame.get(), [view, url, type](const String& source) {
++            BMessage message(B_PAGE_SOURCE_RESULT);
++            message.AddString("source", source.utf8().data());
++            message.AddString("url", url);
++            message.AddString("type", type);
++            view->_Notify(message);
++        });
++    });
+ }
+ 
+ // #pragma mark - private
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index f8cef2e78a..9be02bfaa8 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -62,6 +62,7 @@
+ #include <wtf/text/MakeString.h>
+ #include <wtf/text/WTFString.h>
+ 
++#include <Application.h>
+ #include <Autolock.h>
+ #include <Entry.h>
+ #include <LayoutUtils.h>
+@@ -88,13 +89,15 @@ BWebView::UserData::~UserData()
+ }
+ 
+ BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
+-    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE)
++    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE | B_PULSE_NEEDED)
+     , fPage(nullptr)
+     , fPageClient(nullptr)
+     , fObserver(nullptr)
+     , fWebPage(nullptr)
+     , fUserData(nullptr)
+     , fAutoHidePointer(false)
++    , fLastMousePos(-1, -1)
++    , fLastMouseMovedTime(0)
+     , fRefCount(1)
+     , fShutDown(false)
+     , fClosed(false)
+@@ -125,13 +128,15 @@ BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
+ }
+ 
+ BWebView::BWebView(const char* name, const API::PageConfiguration& configuration)
+-    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE)
++    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE | B_PULSE_NEEDED)
+     , fPage(nullptr)
+     , fPageClient(nullptr)
+     , fObserver(nullptr)
+     , fWebPage(nullptr)
+     , fUserData(nullptr)
+     , fAutoHidePointer(false)
++    , fLastMousePos(-1, -1)
++    , fLastMouseMovedTime(0)
+     , fRefCount(1)
+     , fShutDown(false)
+     , fClosed(false)
+@@ -286,6 +291,16 @@ void BWebView::MouseDown(BPoint where)
+     BView::MouseDown(where);
+ }
+ 
++// Same rule as WebKitLegacy: hide the pointer after 0.8 s at rest.
++void BWebView::Pulse()
++{
++    if (!fAutoHidePointer || !IsFocus() || !Window()->IsActive())
++        return;
++
++    if (Bounds().Contains(fLastMousePos) && system_time() - fLastMouseMovedTime > 800000)
++        be_app->ObscureCursor();
++}
++
+ void BWebView::FrameResized(float newWidth, float newHeight)
+ {
+ #if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
+@@ -354,12 +369,18 @@ void BWebView::MessageReceived(BMessage* message)
+         MakeFocus(true);
+         [[fallthrough]];
+     case B_MOUSE_MOVED: {
++        message->FindPoint("be:view_where", &fLastMousePos);
++        fLastMouseMovedTime = system_time();
+         callOnMainRunLoop([protectedThis = RefPtr { this }, message = *message]() {
+             protectedThis->fPage->handleMouseEvent(NativeWebMouseEvent::create(&message));
+         });
+         break;
+     }
+     case B_KEY_DOWN:
++        // As WebKitLegacy: typing hides the pointer until it moves.
++        if (Bounds().Contains(fLastMousePos))
++            be_app->ObscureCursor();
++        [[fallthrough]];
+     case B_KEY_UP:
+     case B_UNMAPPED_KEY_DOWN:
+     case B_UNMAPPED_KEY_UP:
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index 9a05cedd7e..494300f6f4 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -122,6 +122,7 @@ public:
+ 	virtual	void				MessageReceived(BMessage* message);
+ 	virtual	void				MakeFocus(bool focused = true);
+ 	virtual	void				MouseDown(BPoint where);
++	virtual	void				Pulse();
+ 	virtual	void				WindowActivated(bool active);
+ 	virtual	BSize				MinSize();
+ 	virtual	BSize				MaxSize();
+@@ -169,7 +170,10 @@ public:
+ 									bool wrapSelection = true,
+ 									bool startInSelection = false);
+ 
+-	/*! \brief Stored only; pointer hiding is not implemented yet. */
++	/*!
++	 * \brief Hides the pointer once it rests over the focused view for a
++	 *        moment. Typing hides it regardless.
++	 */
+ 			void				SetAutoHidePointer(bool doIt);
+ 
+ 	/*! \brief Attaches \a userData to the view; the view takes ownership. */
+@@ -233,6 +237,9 @@ private:
+ 			BWebPage*			fWebPage;
+ 			UserData*			fUserData;
+ 			bool				fAutoHidePointer;
++	// Window thread: last pointer position and when it moved there.
++			BPoint				fLastMousePos;
++			bigtime_t			fLastMouseMovedTime;
+ 	mutable	int32				fRefCount;
+ 	// Window thread: Shutdown() was called.
+ 			bool				fShutDown;
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index 785c315c84..51de21a6c2 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -84,7 +84,14 @@ public:
+ 
+ 			BWebView*			WebView() const { return fWebView; }
+ 
+-	/*! \brief Not implemented yet; returns B_NOT_SUPPORTED. */
++	/*!
++	 * \brief Writes the page as an MHTML archive (.mht) to \a output.
++	 *
++	 * Waits for the engine, up to 60 seconds. A looper the calling thread
++	 * has locked (normally the view's window) is unlocked meanwhile, so the
++	 * window does not handle messages, but other threads may lock it.
++	 * Fails with B_NOT_ALLOWED on the BApplication thread.
++	 */
+ 			status_t			GetContentsAsMHTML(BDataIO& output);
+ 
+ 	/*!
+@@ -99,9 +106,15 @@ public:
+ 	 *        SET_STATUS_TEXT), e.g. after switching tabs.
+ 	 */
+ 			void				ResendNotifications();
+-	/*! \brief Not implemented yet; sends nothing. */
++	/*!
++	 * \brief Sends B_EDITING_CAPABILITIES_RESULT ("can cut", "can copy",
++	 *        "can paste": bool) for the page's current selection.
++	 */
+ 			void				SendEditingCapabilities();
+-	/*! \brief Not implemented yet; sends nothing. */
++	/*!
++	 * \brief Sends B_PAGE_SOURCE_RESULT ("source", "url", "type": string)
++	 *        with the main frame's source.
++	 */
+ 			void				SendPageSource();
+ 
+ private:
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 9a38d13d7ee46f84108e5d5495798385e4c1543d Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 00:13:28 -0500
+Subject: [PATCH 13/16] [Haiku] Fix software filters, canvas alpha and native
+ blend modes
+
+- ImageBufferHaiku: B_RGBA32 bitmaps hold straight alpha; read and
+  write pixel buffers as unpremultiplied (canvas getImageData returned
+  values unpremultiplied twice) and Sync() the view first.
+  ImageBufferBackend::getPixelBuffer gains a defaulted sourceAlpha
+  parameter; other ports are unchanged.
+- clearRect: use B_ALPHA_COMPOSITE_CLEAR inside Push/PopState. B_OP_COPY
+  wrote opaque black under a transform, which gave every CSS filter a
+  black halo and turned drop-shadows into black boxes.
+- fillRect(gradient): drop an unbalanced ClipToRect that clipped all
+  later drawing in the context to the gradient rect.
+- drawBitmap: apply the image's operator and blend mode for the draw and
+  restore the composite mode through the state.
+- didUpdateState: map darken, lighten and difference blend modes to the
+  native app_server alpha functions.
+
+mix-blend-mode still composites source-over (app_server layers) and
+background-blend-mode has no effect yet; see note 12 stage 2.
+Test pages in Tools/haiku-tests/gfx1.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/graphics/ImageBufferBackend.cpp  |  4 +-
+ .../platform/graphics/ImageBufferBackend.h    |  2 +-
+ .../graphics/haiku/GraphicsContextHaiku.cpp   | 44 ++++++++++++++-----
+ .../graphics/haiku/ImageBufferHaiku.cpp       | 19 ++++++--
+ .../haiku/ImageBufferHaikuSurfaceBackend.h    |  1 +
+ 5 files changed, 54 insertions(+), 16 deletions(-)
+
+diff --git a/Source/WebCore/platform/graphics/ImageBufferBackend.cpp b/Source/WebCore/platform/graphics/ImageBufferBackend.cpp
+index 733baf8b3e..4be60a2b74 100644
+--- a/Source/WebCore/platform/graphics/ImageBufferBackend.cpp
++++ b/Source/WebCore/platform/graphics/ImageBufferBackend.cpp
+@@ -115,7 +115,7 @@ void ImageBufferBackend::convertToLuminanceMask()
+         convertToLuminanceMaskUint8();
+ }
+ 
+-void ImageBufferBackend::getPixelBuffer(const IntRect& sourceRect, std::span<const uint8_t> sourceData, PixelBuffer& destinationPixelBuffer)
++void ImageBufferBackend::getPixelBuffer(const IntRect& sourceRect, std::span<const uint8_t> sourceData, PixelBuffer& destinationPixelBuffer, AlphaPremultiplication sourceAlpha)
+ {
+     IntRect backendRect { { }, size() };
+     auto sourceRectClipped = intersection(backendRect, sourceRect);
+@@ -133,7 +133,7 @@ void ImageBufferBackend::getPixelBuffer(const IntRect& sourceRect, std::span<con
+     auto sourcePixelFormat = pixelFormat();
+     unsigned sourceBytesPerRow = bytesPerRow();
+     ConstPixelBufferConversionView source {
+-        { AlphaPremultiplication::Premultiplied, sourcePixelFormat, colorSpace() },
++        { sourceAlpha, sourcePixelFormat, colorSpace() },
+         sourceBytesPerRow,
+         sourceData.subspan(sourceRectClipped.y() * sourceBytesPerRow + sourceRectClipped.x() * PixelBuffer::bytesPerPixel(sourcePixelFormat))
+     };
+diff --git a/Source/WebCore/platform/graphics/ImageBufferBackend.h b/Source/WebCore/platform/graphics/ImageBufferBackend.h
+index 47993ff49a..8b5680eeab 100644
+--- a/Source/WebCore/platform/graphics/ImageBufferBackend.h
++++ b/Source/WebCore/platform/graphics/ImageBufferBackend.h
+@@ -193,7 +193,7 @@ protected:
+ #endif
+     void convertToLuminanceMaskUint8();
+ 
+-    WEBCORE_EXPORT void getPixelBuffer(const IntRect& srcRect, std::span<const uint8_t> data, PixelBuffer& destination);
++    WEBCORE_EXPORT void getPixelBuffer(const IntRect& srcRect, std::span<const uint8_t> data, PixelBuffer& destination, AlphaPremultiplication sourceAlpha = AlphaPremultiplication::Premultiplied);
+     WEBCORE_EXPORT void putPixelBuffer(const PixelBufferSourceView&, const IntRect& srcRect, const IntPoint& destPoint, AlphaPremultiplication destFormat, std::span<uint8_t> destination);
+ 
+     Parameters m_parameters;
+diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+index 7034f5c571..13375462c2 100644
+--- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+@@ -135,8 +135,10 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
+     HGTRACE(("drawBitmap:  src([%f:%f] [%f:%f])\n", srcRect.x(), srcRect.y(), srcRect.width(), srcRect.height()));
+     HGTRACE(("            dest([%f:%f] [%f:%f])\n", destRect.x(), destRect.y(), destRect.width(), destRect.height()));
+ 
+-    BlendModeGuard guard(m_view);
+-    setCompositeOperation(options.compositeOperator());
++    // Apply the image's operator and blend mode (background-blend-mode, canvas) for this draw only,
++    // restoring through the state so m_state and the view stay in step.
++    CompositeMode savedCompositeMode = compositeMode();
++    setCompositeOperation(options.compositeOperator(), options.blendMode());
+ 
+     // Test using example site at
+     // http://www.meyerweb.com/eric/css/edge/complexspiral/demo.html
+@@ -153,6 +155,7 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
+     // FIXME: Async doesn't draw shadows (rarely they do appear,
+     // so there is a data race somewhere)
+     m_view->DrawBitmap(image, BRect(srcRect), BRect(destRect), flags);
++    setCompositeMode(savedCompositeMode);
+ }
+ 
+ // This is only used to draw borders.
+@@ -284,13 +287,12 @@ void GraphicsContextHaiku::fillRect(const FloatRect& rect, RequiresClipToRect re
+     m_fillBitmap->Unlock();
+ }
+ 
+-void GraphicsContextHaiku::fillRect(const WebCore::FloatRect& r, WebCore::Gradient& g, const WebCore::AffineTransform&, RequiresClipToRect requiresClipToRect)
++void GraphicsContextHaiku::fillRect(const WebCore::FloatRect& r, WebCore::Gradient& g, const WebCore::AffineTransform&, RequiresClipToRect)
+ {
+     HGTRACE(("fillRect(gradient): [%f:%f] [%f:%f]\n", r.x(), r.y(), r.width(), r.height()));
+-    if (requiresClipToRect == RequiresClipToRect::Yes) {
+-        m_view->ClipToRect(r);
+-    }
+-    
++    // No ClipToRect: FillRect already stays inside r, and an unbalanced ClipToRect here
++    // clipped every later draw in this context to r.
++
+     // TODO handle the transform
+     m_view->FillRect(r, g.getHaikuGradient());
+ }
+@@ -641,10 +643,15 @@ void GraphicsContextHaiku::drawDotsForDocumentMarker(WebCore::FloatRect const&,
+ void GraphicsContextHaiku::clearRect(const FloatRect& rect)
+ {
+     HGTRACE(("clearRect: [%f:%f] [%f:%f]\n", rect.x(), rect.y(), rect.width(), rect.height()));
+-    m_view->SetHighColor(0, 0, 0, 0);
+-    m_view->SetDrawingMode(B_OP_COPY);
+-    m_view->FillRect(rect);
++    // B_OP_COPY writes alpha 255 once a transform is set (app_server then takes the AGG path),
++    // which left cleared areas opaque black, e.g. the source buffer of every CSS filter.
++    // The CLEAR alpha function zeroes all four channels in both paths.
++    m_view->PushState();
++    m_view->SetHighColor(0, 0, 0, 255);
+     m_view->SetDrawingMode(B_OP_ALPHA);
++    m_view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE_CLEAR);
++    m_view->FillRect(rect);
++    m_view->PopState();
+ }
+ 
+ void GraphicsContextHaiku::setLineCap(LineCap lineCap)
+@@ -839,6 +846,7 @@ void GraphicsContextHaiku::didUpdateState(GraphicsContextState& state)
+             case CompositeOperator::SourceOver:
+                 blending_mode = B_ALPHA_COMPOSITE_SOURCE_OVER;
+                 break;
++            // PlusLighter/PlusDarker: approximations, app_server has no additive mode.
+             case CompositeOperator::PlusLighter:
+                 blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
+                 break;
+@@ -876,12 +884,28 @@ void GraphicsContextHaiku::didUpdateState(GraphicsContextState& state)
+                 blending_mode = B_ALPHA_COMPOSITE_XOR;
+                 break;
+             case CompositeOperator::Copy:
++                // Approximation: app_server has no plain source-copy alpha function.
+                 blending_mode = B_ALPHA_COMPOSITE;
+                 break;
+             default:
+                 fprintf(stderr, "GraphicsContext::setCompositeOperation: Unsupported composite operation %s\n",
+                         compositeOperatorName(compositeMode().operation, compositeMode().blendMode).utf8().data());
+         }
++        // The blend modes app_server has natively override the operator; the others still draw as
++        // source-over and need a software layer.
++        switch (compositeMode().blendMode) {
++        case BlendMode::Darken:
++            blending_mode = B_ALPHA_COMPOSITE_DARKEN;
++            break;
++        case BlendMode::Lighten:
++            blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
++            break;
++        case BlendMode::Difference:
++            blending_mode = B_ALPHA_COMPOSITE_DIFFERENCE;
++            break;
++        default:
++            break;
++        }
+         m_view->SetDrawingMode(mode);
+         m_view->SetBlendingMode(B_PIXEL_ALPHA, blending_mode);
+     }
+diff --git a/Source/WebCore/platform/graphics/haiku/ImageBufferHaiku.cpp b/Source/WebCore/platform/graphics/haiku/ImageBufferHaiku.cpp
+index de975a150a..3822fac3cc 100644
+--- a/Source/WebCore/platform/graphics/haiku/ImageBufferHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/ImageBufferHaiku.cpp
+@@ -153,15 +153,28 @@ GraphicsContext& ImageBufferHaikuSurfaceBackend::context()
+ }
+ 
+ 
++void ImageBufferHaikuSurfaceBackend::flushContext()
++{
++    // app_server draws into the bitmap asynchronously; wait for it before the bits are read
++    // (the Cairo backend does cairo_surface_flush here).
++    if (m_data.m_view)
++        m_data.m_view->Sync();
++}
++
+ void ImageBufferHaikuSurfaceBackend::getPixelBuffer(
+     const IntRect& srcRect, PixelBuffer& destination)
+ {
+-    return ImageBufferBackend::getPixelBuffer(srcRect, std::span<const unsigned char>(reinterpret_cast<const unsigned char*>(m_data.m_image->Bits()), m_data.m_image->BitsLength()), destination);
++    flushContext();
++    // B_RGBA32 bitmaps hold straight (unpremultiplied) alpha.
++    ImageBufferBackend::getPixelBuffer(srcRect, std::span<const unsigned char>(reinterpret_cast<const unsigned char*>(m_data.m_image->Bits()), m_data.m_image->BitsLength()), destination, AlphaPremultiplication::Unpremultiplied);
+ }
+ 
+-void ImageBufferHaikuSurfaceBackend::putPixelBuffer(const PixelBufferSourceView& imageData, const IntRect& sourceRect, const IntPoint& destPoint, AlphaPremultiplication premultiplication)
++void ImageBufferHaikuSurfaceBackend::putPixelBuffer(const PixelBufferSourceView& imageData, const IntRect& sourceRect, const IntPoint& destPoint, AlphaPremultiplication)
+ {
+-    ImageBufferBackend::putPixelBuffer(imageData, sourceRect, destPoint, premultiplication,
++    // Pending drawing must land before we overwrite the bits, or it would paint over them later.
++    flushContext();
++    // The bitmap stores straight alpha whatever the caller prefers.
++    ImageBufferBackend::putPixelBuffer(imageData, sourceRect, destPoint, AlphaPremultiplication::Unpremultiplied,
+         std::span<unsigned char>(reinterpret_cast<unsigned char*>(m_data.m_image->Bits()), m_data.m_image->BitsLength()));
+ }
+ 
+diff --git a/Source/WebCore/platform/graphics/haiku/ImageBufferHaikuSurfaceBackend.h b/Source/WebCore/platform/graphics/haiku/ImageBufferHaikuSurfaceBackend.h
+index 439e1b7572..70ade980d1 100644
+--- a/Source/WebCore/platform/graphics/haiku/ImageBufferHaikuSurfaceBackend.h
++++ b/Source/WebCore/platform/graphics/haiku/ImageBufferHaikuSurfaceBackend.h
+@@ -49,6 +49,7 @@ public:
+     GraphicsContext& context() override;
+     WTF::RefPtr<WebCore::NativeImage> copyNativeImage() override;
+     WTF::RefPtr<WebCore::NativeImage> createNativeImageReference() override;
++    void flushContext() override;
+     void getPixelBuffer(const IntRect&, PixelBuffer&) override;
+     void putPixelBuffer(const PixelBufferSourceView&, const IntRect& srcRect, const IntPoint& destPoint, AlphaPremultiplication destFormat) override;
+     unsigned bytesPerRow() const override;
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 56a358ea8b8cceecf3981c356a4c4720a45ef75f Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 02:31:13 -0500
+Subject: [PATCH 14/16] [Haiku] Software transparency layers and blend modes
+
+- Transparency layers are offscreen B_RGBA32 bitmaps composited by
+  WebKit instead of BView::BeginLayer. app_server records a layer as a
+  BPicture whose playback (ServerPicture.cpp CanvasCallbacks::PopState)
+  does not update the drawing region after a PopState, so a clip set
+  and popped inside a layer clipped everything after it: on any page
+  with mix-blend-mode, content after the first clipped element vanished.
+  Pictures also drop SetBlendingMode.
+- All separable and non-separable blend modes are done in software
+  (SoftwareBlendHaiku.h, W3C formulas on straight alpha) for
+  mix-blend-mode, background-blend-mode and canvas
+  globalCompositeOperation; primitives with such a mode go through a
+  per-draw layer (SoftwareBlendScope).
+- beginTransparencyLayer(op, blendMode) is now overridden (EndLayer was
+  called without a matching BeginLayer).
+- Gradient::fill fills through the GraphicsContext so blend modes apply.
+- Layers use the whole transform stack (TransformTo), fixing scrolled
+  and nested layers.
+
+Layer bitmaps are pooled (main thread). Opacity layers cost ~25% more
+on a 60-layer stress page; the normal path is unchanged. Not done:
+alpha-mask clips in the software blend path, plus-lighter/darker,
+backdrop-filter. Tests: Tools/haiku-tests/gfx2 (blendtest.cpp, pages).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/graphics/haiku/GradientHaiku.cpp |   4 +-
+ .../graphics/haiku/GraphicsContextHaiku.cpp   | 398 ++++++++++++++----
+ .../graphics/haiku/GraphicsContextHaiku.h     |  22 +
+ .../graphics/haiku/SoftwareBlendHaiku.h       | 148 +++++++
+ 4 files changed, 497 insertions(+), 75 deletions(-)
+ create mode 100644 Source/WebCore/platform/graphics/haiku/SoftwareBlendHaiku.h
+
+diff --git a/Source/WebCore/platform/graphics/haiku/GradientHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GradientHaiku.cpp
+index 3b15b78d60..400a059b24 100644
+--- a/Source/WebCore/platform/graphics/haiku/GradientHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/GradientHaiku.cpp
+@@ -73,8 +73,8 @@ const BGradient& Gradient::getHaikuGradient()
+ 
+ void Gradient::fill(GraphicsContext& context, const FloatRect& rect)
+ {
+-    const BGradient& pattern = getHaikuGradient();
+-    context.platformContext()->FillRect(rect, pattern);
++    // Through the context, not its BView, so blend modes (background-blend-mode) apply.
++    context.fillRect(rect, *this, { }, RequiresClipToRect::No);
+ }
+ 
+ } // namespace WebCore
+diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+index 13375462c2..2046f479c2 100644
+--- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+@@ -39,7 +39,10 @@
+ #include "Path.h"
+ #include "TransformationMatrix.h"
+ #include "ShadowBlur.h"
++#include "SoftwareBlendHaiku.h"
+ 
++#include <wtf/MainThread.h>
++#include <wtf/NeverDestroyed.h>
+ #include <wtf/text/CString.h>
+ #include <wtf/text/TextStream.h>
+ #include <Bitmap.h>
+@@ -77,6 +80,103 @@ public:
+ 
+ namespace WebCore {
+ 
++// The blend modes that popLayer blends in software; the others (normal, plus-*) go to app_server.
++static std::optional<SoftwareBlend::Mode> softwareBlendMode(BlendMode mode)
++{
++    switch (mode) {
++    case BlendMode::Multiply: return SoftwareBlend::Mode::Multiply;
++    case BlendMode::Screen: return SoftwareBlend::Mode::Screen;
++    case BlendMode::Overlay: return SoftwareBlend::Mode::Overlay;
++    case BlendMode::Darken: return SoftwareBlend::Mode::Darken;
++    case BlendMode::Lighten: return SoftwareBlend::Mode::Lighten;
++    case BlendMode::ColorDodge: return SoftwareBlend::Mode::ColorDodge;
++    case BlendMode::ColorBurn: return SoftwareBlend::Mode::ColorBurn;
++    case BlendMode::HardLight: return SoftwareBlend::Mode::HardLight;
++    case BlendMode::SoftLight: return SoftwareBlend::Mode::SoftLight;
++    case BlendMode::Difference: return SoftwareBlend::Mode::Difference;
++    case BlendMode::Exclusion: return SoftwareBlend::Mode::Exclusion;
++    case BlendMode::Hue: return SoftwareBlend::Mode::Hue;
++    case BlendMode::Saturation: return SoftwareBlend::Mode::Saturation;
++    case BlendMode::Color: return SoftwareBlend::Mode::Color;
++    case BlendMode::Luminosity: return SoftwareBlend::Mode::Luminosity;
++    default: return std::nullopt;
++    }
++}
++
++// Creating a BBitmap that accepts views costs several app_server round trips, which halved the
++// paint rate of a page with 60 opacity layers, so layer bitmaps are pooled (main thread only: the
++// pooled bitmaps stay locked by the thread that created them).
++static constexpr size_t layerPoolSize = 4;
++static Vector<std::unique_ptr<BBitmap>>& layerPool()
++{
++    static NeverDestroyed<Vector<std::unique_ptr<BBitmap>>> pool;
++    return pool;
++}
++
++static std::unique_ptr<BBitmap> takeLayerBitmap(int32 width, int32 height)
++{
++    bool pooled = isMainThread();
++    if (pooled) {
++        auto& pool = layerPool();
++        for (size_t i = 0; i < pool.size(); ++i) {
++            BRect bounds = pool[i]->Bounds();
++            if (bounds.IntegerWidth() + 1 >= width && bounds.IntegerHeight() + 1 >= height) {
++                auto bitmap = std::move(pool[i]);
++                pool.removeAt(i);
++                return bitmap;
++            }
++        }
++    }
++    // Rounded up so a pooled bitmap fits more layers.
++    if (pooled) {
++        width = roundUpToMultipleOf(64, width);
++        height = roundUpToMultipleOf(64, height);
++    }
++    auto bitmap = std::make_unique<BBitmap>(BRect(0, 0, width - 1, height - 1), B_RGBA32, true);
++    if (!bitmap->IsValid())
++        return nullptr;
++    bitmap->AddChild(new BView(bitmap->Bounds(), "WebKit layer", 0, 0));
++    bitmap->Lock();
++    return bitmap;
++}
++
++static void returnLayerBitmap(std::unique_ptr<BBitmap> bitmap)
++{
++    if (!isMainThread())
++        return;
++    auto& pool = layerPool();
++    if (pool.size() < layerPoolSize)
++        pool.append(std::move(bitmap));
++}
++
++// Draws one primitive with a blend mode app_server lacks (background-blend-mode, canvas
++// globalCompositeOperation): the primitive goes into a layer the size of its device bounds, which
++// popLayer then blends onto the destination. Does nothing for normal blending or inside another scope.
++class SoftwareBlendScope {
++public:
++    SoftwareBlendScope(GraphicsContextHaiku& context, BlendMode mode, const FloatRect& userRect)
++    {
++        if (!softwareBlendMode(mode) || (!context.m_layers.isEmpty() && context.m_layers.last().drawScope))
++            return;
++        // TransformTo, not Transform(): BView::Transform() is only the current state's own part.
++        BPoint corners[4] = { userRect.minXMinYCorner(), userRect.maxXMinYCorner(), userRect.minXMaxYCorner(), userRect.maxXMaxYCorner() };
++        context.m_view->TransformTo(B_VIEW_COORDINATES).Apply(corners, 4);
++        BRect deviceRect(std::min({ corners[0].x, corners[1].x, corners[2].x, corners[3].x }), std::min({ corners[0].y, corners[1].y, corners[2].y, corners[3].y }),
++            std::max({ corners[0].x, corners[1].x, corners[2].x, corners[3].x }), std::max({ corners[0].y, corners[1].y, corners[2].y, corners[3].y }));
++        context.pushLayer(1, CompositeOperator::SourceOver, mode, true, &deviceRect);
++        m_context = &context;
++    }
++    ~SoftwareBlendScope()
++    {
++        if (m_context)
++            m_context->popLayer();
++    }
++    bool active() const { return m_context; }
++
++private:
++    GraphicsContextHaiku* m_context { nullptr };
++};
++
+ GraphicsContextHaiku::GraphicsContextHaiku(BView* view, RefPtr<BitmapRef> bitmap)
+     : GraphicsContext(IsDeferred::No, {
+         GraphicsContextState::Change::StrokeThickness,
+@@ -91,6 +191,7 @@ GraphicsContextHaiku::GraphicsContextHaiku(BView* view, RefPtr<BitmapRef> bitmap
+     , m_view(view)
+     , m_strokeStyle(B_SOLID_HIGH)
+     , m_painter(nullptr)
++    , m_targetBitmap(bitmap.get())
+ {
+     HGTRACE(("============= GraphicsContextHaiku new %p =============\n", view));
+     didUpdateState(m_state);
+@@ -138,7 +239,8 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
+     // Apply the image's operator and blend mode (background-blend-mode, canvas) for this draw only,
+     // restoring through the state so m_state and the view stay in step.
+     CompositeMode savedCompositeMode = compositeMode();
+-    setCompositeOperation(options.compositeOperator(), options.blendMode());
++    SoftwareBlendScope blendScope(*this, options.blendMode(), destRect);
++    setCompositeOperation(options.compositeOperator(), blendScope.active() ? BlendMode::Normal : options.blendMode());
+ 
+     // Test using example site at
+     // http://www.meyerweb.com/eric/css/edge/complexspiral/demo.html
+@@ -146,7 +248,6 @@ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect,
+ 
+     uint32 flags = 0;
+ 
+-    // TODO handle more things from options (blend mode, etc)
+     // Default (most images) and Low also smooth, as the Cairo and Skia ports do;
+     // only image-rendering: pixelated / crisp-edges asks for nearest neighbour.
+     if (options.interpolationQuality() != InterpolationQuality::DoNotInterpolate)
+@@ -219,6 +320,9 @@ void GraphicsContextHaiku::strokeRect(const FloatRect& rect, float width)
+ void GraphicsContextHaiku::strokePath(const Path& path)
+ {
+     HGTRACE(("strokePath: (--todo print values)\n"));
++    FloatRect strokeBounds = path.fastBoundingRect();
++    strokeBounds.inflate(strokeThickness());
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, strokeBounds);
+     m_view->MovePenTo(B_ORIGIN);
+ 
+     // TODO: stroke the shadow (cf shadowAndStrokeCurrentCairoPath)
+@@ -237,6 +341,7 @@ void GraphicsContextHaiku::strokePath(const Path& path)
+ void GraphicsContextHaiku::fillRect(const FloatRect& rect, const Color& color)
+ {
+     HGTRACE(("fillRect(color): [%f:%f] [%f:%f]\n", rect.x(), rect.y(), rect.width(), rect.height()));
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, rect);
+ 
+     if (hasDropShadow()) {
+         HGTRACE(("hasDropShadow begin\n"));
+@@ -262,6 +367,7 @@ void GraphicsContextHaiku::fillRect(const FloatRect& rect, const Color& color)
+ void GraphicsContextHaiku::fillRect(const FloatRect& rect, RequiresClipToRect requiresClipToRect)
+ {
+     HGTRACE(("fillRect: [%f:%f] [%f:%f]\n", rect.x(), rect.y(), rect.width(), rect.height()));
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, rect);
+     if (RefPtr fillGradient = this->fillGradient()) {
+         fillRect(rect, *fillGradient, fillGradientSpaceTransform(), requiresClipToRect);
+         return;
+@@ -290,6 +396,7 @@ void GraphicsContextHaiku::fillRect(const FloatRect& rect, RequiresClipToRect re
+ void GraphicsContextHaiku::fillRect(const WebCore::FloatRect& r, WebCore::Gradient& g, const WebCore::AffineTransform&, RequiresClipToRect)
+ {
+     HGTRACE(("fillRect(gradient): [%f:%f] [%f:%f]\n", r.x(), r.y(), r.width(), r.height()));
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, r);
+     // No ClipToRect: FillRect already stays inside r, and an unbalanced ClipToRect here
+     // clipped every later draw in this context to r.
+ 
+@@ -302,6 +409,7 @@ void GraphicsContextHaiku::fillRoundedRectImpl(const FloatRoundedRect& roundRect
+     HGTRACE(("fillRoundedRectImpl: [%f:%f] [%f:%f]\n", roundRect.rect().x(), roundRect.rect().y(), roundRect.rect().width(), roundRect.rect().height()));
+     if (!color.isVisible())
+         return;
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, roundRect.rect());
+ 
+     const FloatRect& rect = roundRect.rect();
+     const FloatSize& topLeft = roundRect.radii().topLeft();
+@@ -453,6 +561,7 @@ void GraphicsContextHaiku::fillPath(const Path& path)
+     delete pathBitmap;
+ #endif
+     HGTRACE(("fillPath: (--todo print values)\n"));
++    SoftwareBlendScope blendScope(*this, compositeMode().blendMode, path.fastBoundingRect());
+     m_view->SetFillRule(fillRule() == WindRule::NonZero ? B_NONZERO : B_EVEN_ODD);
+     m_view->MovePenTo(B_ORIGIN);
+ 
+@@ -529,11 +638,12 @@ void GraphicsContextHaiku::drawPattern(const NativeImage& image, const FloatRect
+ 
+ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const WebCore::FloatSize& size, const FloatRect& destRect,
+     const FloatRect& tileRect, const AffineTransform&,
+-    const FloatPoint& phase, const FloatSize& spacing, const ImagePaintingOptions&)
++    const FloatPoint& phase, const FloatSize& spacing, const ImagePaintingOptions& options)
+ {
+     HGTRACE(("drawBitmap: (--todo print values)\n"));
+     if (!image->IsValid()) // If the image hasn't fully loaded.
+         return;
++    SoftwareBlendScope blendScope(*this, options.blendMode(), destRect);
+ 
+     m_view->PushState();
+ 
+@@ -752,6 +862,77 @@ void GraphicsContextHaiku::setCTM(const AffineTransform& transform)
+     m_view->SetTransform(transform);
+ }
+ 
++// Maps a WebCore composite operator and blend mode to the closest app_server alpha function.
++static alpha_function alphaFunctionFor(CompositeOperator operation, BlendMode blendMode)
++{
++    alpha_function blending_mode = B_ALPHA_COMPOSITE;
++    switch (operation) {
++        case CompositeOperator::SourceOver:
++            blending_mode = B_ALPHA_COMPOSITE_SOURCE_OVER;
++            break;
++        // PlusLighter/PlusDarker: approximations, app_server has no additive mode.
++        case CompositeOperator::PlusLighter:
++            blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
++            break;
++        case CompositeOperator::Difference:
++            blending_mode = B_ALPHA_COMPOSITE_DIFFERENCE;
++            break;
++        case CompositeOperator::PlusDarker:
++            blending_mode = B_ALPHA_COMPOSITE_DARKEN;
++            break;
++        case CompositeOperator::Clear:
++            blending_mode = B_ALPHA_COMPOSITE_CLEAR;
++            break;
++        case CompositeOperator::DestinationOut:
++            blending_mode = B_ALPHA_COMPOSITE_DESTINATION_OUT;
++            break;
++        case CompositeOperator::SourceAtop:
++            blending_mode = B_ALPHA_COMPOSITE_SOURCE_ATOP;
++            break;
++        case CompositeOperator::SourceIn:
++            blending_mode = B_ALPHA_COMPOSITE_SOURCE_IN;
++            break;
++        case CompositeOperator::SourceOut:
++            blending_mode = B_ALPHA_COMPOSITE_SOURCE_OUT;
++            break;
++        case CompositeOperator::DestinationOver:
++            blending_mode = B_ALPHA_COMPOSITE_DESTINATION_OVER;
++            break;
++        case CompositeOperator::DestinationAtop:
++            blending_mode = B_ALPHA_COMPOSITE_DESTINATION_ATOP;
++            break;
++        case CompositeOperator::DestinationIn:
++            blending_mode = B_ALPHA_COMPOSITE_DESTINATION_IN;
++            break;
++        case CompositeOperator::XOR:
++            blending_mode = B_ALPHA_COMPOSITE_XOR;
++            break;
++        case CompositeOperator::Copy:
++            // Approximation: app_server has no plain source-copy alpha function.
++            blending_mode = B_ALPHA_COMPOSITE;
++            break;
++        default:
++            fprintf(stderr, "GraphicsContext::setCompositeOperation: Unsupported composite operation %s\n",
++                    compositeOperatorName(operation, blendMode).utf8().data());
++    }
++    // The blend modes app_server has natively override the operator; the others draw as source-over
++    // here and are blended by popLayer (transparency layers, SoftwareBlendScope draws).
++    switch (blendMode) {
++    case BlendMode::Darken:
++        blending_mode = B_ALPHA_COMPOSITE_DARKEN;
++        break;
++    case BlendMode::Lighten:
++        blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
++        break;
++    case BlendMode::Difference:
++        blending_mode = B_ALPHA_COMPOSITE_DIFFERENCE;
++        break;
++    default:
++        break;
++    }
++    return blending_mode;
++}
++
+ void GraphicsContextHaiku::didUpdateState(GraphicsContextState& state)
+ {
+     if(state.changes().isEmpty()) {
+@@ -840,74 +1021,8 @@ void GraphicsContextHaiku::didUpdateState(GraphicsContextState& state)
+         m_view->SetBlendingMode(B_PIXEL_ALPHA, blending_mode);*/
+     }
+     if (state.changes().contains(GraphicsContextState::Change::CompositeMode)) {
+-        drawing_mode mode = B_OP_ALPHA;
+-        alpha_function blending_mode = B_ALPHA_COMPOSITE;
+-        switch (compositeOperation()) {
+-            case CompositeOperator::SourceOver:
+-                blending_mode = B_ALPHA_COMPOSITE_SOURCE_OVER;
+-                break;
+-            // PlusLighter/PlusDarker: approximations, app_server has no additive mode.
+-            case CompositeOperator::PlusLighter:
+-                blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
+-                break;
+-            case CompositeOperator::Difference:
+-                blending_mode = B_ALPHA_COMPOSITE_DIFFERENCE;
+-                break;
+-            case CompositeOperator::PlusDarker:
+-                blending_mode = B_ALPHA_COMPOSITE_DARKEN;
+-                break;
+-            case CompositeOperator::Clear:
+-                blending_mode = B_ALPHA_COMPOSITE_CLEAR;
+-                break;
+-            case CompositeOperator::DestinationOut:
+-                blending_mode = B_ALPHA_COMPOSITE_DESTINATION_OUT;
+-                break;
+-            case CompositeOperator::SourceAtop:
+-                blending_mode = B_ALPHA_COMPOSITE_SOURCE_ATOP;
+-                break;
+-            case CompositeOperator::SourceIn:
+-                blending_mode = B_ALPHA_COMPOSITE_SOURCE_IN;
+-                break;
+-            case CompositeOperator::SourceOut:
+-                blending_mode = B_ALPHA_COMPOSITE_SOURCE_OUT;
+-                break;
+-            case CompositeOperator::DestinationOver:
+-                blending_mode = B_ALPHA_COMPOSITE_DESTINATION_OVER;
+-                break;
+-            case CompositeOperator::DestinationAtop:
+-                blending_mode = B_ALPHA_COMPOSITE_DESTINATION_ATOP;
+-                break;
+-            case CompositeOperator::DestinationIn:
+-                blending_mode = B_ALPHA_COMPOSITE_DESTINATION_IN;
+-                break;
+-            case CompositeOperator::XOR:
+-                blending_mode = B_ALPHA_COMPOSITE_XOR;
+-                break;
+-            case CompositeOperator::Copy:
+-                // Approximation: app_server has no plain source-copy alpha function.
+-                blending_mode = B_ALPHA_COMPOSITE;
+-                break;
+-            default:
+-                fprintf(stderr, "GraphicsContext::setCompositeOperation: Unsupported composite operation %s\n",
+-                        compositeOperatorName(compositeMode().operation, compositeMode().blendMode).utf8().data());
+-        }
+-        // The blend modes app_server has natively override the operator; the others still draw as
+-        // source-over and need a software layer.
+-        switch (compositeMode().blendMode) {
+-        case BlendMode::Darken:
+-            blending_mode = B_ALPHA_COMPOSITE_DARKEN;
+-            break;
+-        case BlendMode::Lighten:
+-            blending_mode = B_ALPHA_COMPOSITE_LIGHTEN;
+-            break;
+-        case BlendMode::Difference:
+-            blending_mode = B_ALPHA_COMPOSITE_DIFFERENCE;
+-            break;
+-        default:
+-            break;
+-        }
+-        m_view->SetDrawingMode(mode);
+-        m_view->SetBlendingMode(B_PIXEL_ALPHA, blending_mode);
++        m_view->SetDrawingMode(B_OP_ALPHA);
++        m_view->SetBlendingMode(B_PIXEL_ALPHA, alphaFunctionFor(compositeOperation(), compositeMode().blendMode));
+     }
+ #if 0
+         TextDrawingMode             = 1 << 9,
+@@ -946,17 +1061,154 @@ void GraphicsContextHaiku::beginTransparencyLayer(float opacity)
+     HGTRACE(("beginTransparencyLayer: %f\n", opacity));
+     GraphicsContext::beginTransparencyLayer(opacity);
+     save(GraphicsContextState::Purpose::TransparencyLayer);
+-    m_view->BeginLayer(static_cast<uint8>(opacity * 255.0));
++    pushLayer(opacity, compositeOperation(), compositeMode().blendMode, false);
++    // As Skia does: the operator and blend mode apply to the layer as a whole when it ends.
++    setCompositeMode({ CompositeOperator::SourceOver, BlendMode::Normal });
++}
++
++void GraphicsContextHaiku::beginTransparencyLayer(CompositeOperator operation, BlendMode blendMode)
++{
++    HGTRACE(("beginTransparencyLayer: op %d blend %d\n", (int)operation, (int)blendMode));
++    GraphicsContext::beginTransparencyLayer(operation, blendMode);
++    save(GraphicsContextState::Purpose::TransparencyLayer);
++    pushLayer(alpha(), operation, blendMode, false);
++    setCompositeMode({ CompositeOperator::SourceOver, BlendMode::Normal });
++    if (alpha() != 1)
++        setAlpha(1);
+ }
+ 
+ void GraphicsContextHaiku::endTransparencyLayer()
+ {
+     HGTRACE(("endTransparencyLayer: no values\n"));
+     GraphicsContext::endTransparencyLayer();
+-    m_view->EndLayer();
++    popLayer();
+     restore(GraphicsContextState::Purpose::TransparencyLayer);
+ }
+ 
++// Not BView::BeginLayer: app_server records the layer as a BPicture and replays it at EndLayer, and
++// its playback (CanvasCallbacks::PopState in ServerPicture.cpp) does not update the drawing region
++// after a PopState, so a clip set and popped inside a layer kept clipping everything drawn after it
++// in that layer. Any page with mix-blend-mode isolates its root in a layer, so content after the
++// first clipped element vanished. Pictures also drop SetBlendingMode and cannot blend.
++void GraphicsContextHaiku::pushLayer(float opacity, CompositeOperator op, BlendMode blendMode, bool drawScope, const BRect* deviceBoundsHint)
++{
++    Layer layer { nullptr, m_view, m_targetBitmap, BRect(), opacity, op, blendMode, drawScope };
++
++    // The layer covers the clip bounds in device pixels (GetClippingRegion is not transformed).
++    BRegion clip;
++    m_view->GetClippingRegion(&clip);
++    BRect rect = clip.Frame();
++    if (deviceBoundsHint) {
++        // One pixel more on each side for antialiased edges.
++        rect = rect & BRect(floorf(deviceBoundsHint->left) - 1, floorf(deviceBoundsHint->top) - 1,
++            ceilf(deviceBoundsHint->right) + 1, ceilf(deviceBoundsHint->bottom) + 1);
++    }
++
++    if (rect.IsValid()) {
++        int32 width = rect.IntegerWidth() + 1;
++        int32 height = rect.IntegerHeight() + 1;
++        if (auto bitmap = takeLayerBitmap(width, height)) {
++            BView* view = bitmap->ChildAt(0);
++            view->PushState(); // popLayer pops it, so a pooled view starts clean
++            uint8* bits = static_cast<uint8*>(bitmap->Bits());
++            for (int32 y = 0; y < height; ++y)
++                memset(bits + y * bitmap->BytesPerRow(), 0, width * 4);
++            // A pooled bitmap can be larger than the layer.
++            view->ClipToRect(BRect(0, 0, width - 1, height - 1));
++
++            // Carry the parent's drawing state over from WebCore's state rather than from the
++            // parent BView: after the PushState in save() every BView getter is an app_server round trip.
++            using Change = GraphicsContextState::Change;
++            GraphicsContextState state({ Change::StrokeThickness, Change::StrokeBrush, Change::StrokeStyle, Change::FillBrush, Change::FillRule, Change::CompositeMode });
++            state.mergeAllChanges(m_state);
++            view->SetLineMode(m_view->LineCapMode(), m_view->LineJoinMode(), m_view->LineMiterLimit()); // one round trip for the three
++            BView* parentView = m_view;
++            m_view = view;
++            didUpdateState(state);
++            if (drawScope)
++                view->SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
++            // The whole transform of the parent's state stack (Transform() is only the top state's
++            // part) becomes the layer view's base transform, shifted to the layer origin.
++            // shortcut: a setCTM() inside the layer with a matrix read by getCTM() outside it would
++            // miss that shift; WebCore pairs getCTM/setCTM within one layer, revisit if content shifts.
++            BAffineTransform transform = parentView->TransformTo(B_VIEW_COORDINATES);
++            transform.TranslateBy(-rect.left, -rect.top);
++            view->SetTransform(transform);
++
++            layer.deviceRect = rect;
++            m_targetBitmap = bitmap.get();
++            layer.bitmap = std::move(bitmap);
++        }
++    }
++    // Without a bitmap (clipped out) drawing goes on into the parent, whose clip is empty.
++    m_layers.append(std::move(layer));
++}
++
++void GraphicsContextHaiku::popLayer()
++{
++    Layer layer = m_layers.takeLast();
++    if (!layer.bitmap)
++        return;
++
++    m_view->Sync(); // the layer's drawing must be done before its bits are used
++    m_view->PopState();
++    m_view = layer.parentView;
++    m_targetBitmap = layer.parentBitmap;
++    BBitmap* source = layer.bitmap.get();
++    BRect sourceRect = layer.deviceRect.OffsetToCopy(B_ORIGIN);
++    std::optional<SoftwareBlend::Mode> mode = softwareBlendMode(layer.blendMode);
++    color_space space = m_targetBitmap ? m_targetBitmap->ColorSpace() : B_NO_COLOR_SPACE;
++
++    if (mode && (space == B_RGBA32 || space == B_RGB32)) {
++        // Blend in software straight into the destination bitmap, inside its clip region.
++        // shortcut: clips made by ClipToShape/ClipToPicture (alpha masks: rounded and clip-path
++        // clips, rotated rects) are not in GetClippingRegion and are ignored here; the layer
++        // content itself is still clipped by them. Apply them as a mask if that shows up on pages.
++        m_view->Sync();
++        BRegion clip;
++        m_view->GetClippingRegion(&clip);
++        BRegion bounds(layer.deviceRect & m_targetBitmap->Bounds());
++        clip.IntersectWith(&bounds);
++        uint8* destination = static_cast<uint8*>(m_targetBitmap->Bits());
++        int32 destinationBytesPerRow = m_targetBitmap->BytesPerRow();
++        const uint8* sourceBits = static_cast<const uint8*>(source->Bits());
++        int32 sourceBytesPerRow = source->BytesPerRow();
++        int32 left = static_cast<int32>(layer.deviceRect.left);
++        int32 top = static_cast<int32>(layer.deviceRect.top);
++        for (int32 i = 0; i < clip.CountRects(); ++i) {
++            clipping_rect r = clip.RectAtInt(i);
++            for (int32 y = r.top; y <= r.bottom; ++y) {
++                const uint8* s = sourceBits + (y - top) * sourceBytesPerRow + (r.left - left) * 4;
++                uint8* d = destination + y * destinationBytesPerRow + r.left * 4;
++                for (int32 x = r.left; x <= r.right; ++x, s += 4, d += 4)
++                    SoftwareBlend::blendPixel(*mode, s, d, layer.opacity, space == B_RGBA32);
++            }
++        }
++        returnLayerBitmap(std::move(layer.bitmap));
++        return;
++    }
++
++    // Normal blend (or no readable destination: WebKitLegacy views have no bitmap; plus-lighter and
++    // plus-darker): let app_server composite with the operator.
++    if (layer.opacity < 1) {
++        uint8 opacity = static_cast<uint8>(layer.opacity * 255);
++        for (int32 y = 0; y <= sourceRect.IntegerHeight(); ++y) {
++            uint8* row = static_cast<uint8*>(source->Bits()) + y * source->BytesPerRow();
++            for (int32 x = 0; x <= sourceRect.IntegerWidth(); ++x)
++                row[x * 4 + 3] = row[x * 4 + 3] * opacity / 255;
++        }
++    }
++    m_view->PushState();
++    // Draw in device pixels: undo the whole transform of the state stack (a pushed state's own
++    // transform only adds to the ones below it).
++    m_view->SetTransform(m_view->TransformTo(B_VIEW_COORDINATES).Invert());
++    m_view->SetDrawingMode(B_OP_ALPHA);
++    m_view->SetBlendingMode(B_PIXEL_ALPHA, alphaFunctionFor(layer.op, layer.blendMode));
++    m_view->DrawBitmap(source, sourceRect, layer.deviceRect); // synchronous, so the bitmap can be reused
++    m_view->PopState();
++    returnLayerBitmap(std::move(layer.bitmap));
++}
++
+ IntRect GraphicsContextHaiku::clipBounds() const
+ {
+     HGTRACE(("clipBounds: no values\n"));
+diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.h b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.h
+index c7595617e9..6402881864 100644
+--- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.h
++++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.h
+@@ -33,8 +33,11 @@
+ 
+ #include "GraphicsContext.h"
+ 
++#include <Bitmap.h>
+ #include <View.h>
+ 
++#include <memory>
++
+ #include <span>
+ #include <stack>
+ 
+@@ -98,6 +101,7 @@ public:
+     AffineTransform getCTM(IncludeDeviceScale = PossiblyIncludeDeviceScale) const override;
+ 
+     void beginTransparencyLayer(float opacity) override;
++    void beginTransparencyLayer(CompositeOperator, BlendMode = BlendMode::Normal) override;
+     void endTransparencyLayer() override;
+     IntRect clipBounds() const override;
+ 
+@@ -111,6 +115,24 @@ public:
+         // and is not meant to be used directly. Use m_view instead.
+     BView* m_view;
+     BView* m_painter;
++
++    // Transparency layers are drawn by WebKit, not app_server: app_server's BeginLayer records a
++    // BPicture, which cannot apply blend modes, drops SetBlendingMode, and leaks popped clips (see
++    // pushLayer). Each layer is an offscreen BBitmap whose BView temporarily replaces m_view.
++    struct Layer {
++        std::unique_ptr<BBitmap> bitmap; // pooled, can be larger than deviceRect; null when clipped out
++        BView* parentView;
++        BBitmap* parentBitmap;
++        BRect deviceRect; // the layer's area in the parent view's pixels; bitmap pixel (0, 0) is its top left
++        float opacity;
++        CompositeOperator op;
++        BlendMode blendMode;
++        bool drawScope; // a single draw call with a software blend mode, see SoftwareBlendScope
++    };
++    void pushLayer(float opacity, CompositeOperator, BlendMode, bool drawScope, const BRect* deviceBoundsHint = nullptr);
++    void popLayer();
++    Vector<Layer> m_layers;
++    BBitmap* m_targetBitmap; // the bitmap m_view draws into, when known (needed to read pixels back)
+     BBitmap* m_fillBitmap;
+     pattern m_strokeStyle;
+ };
+diff --git a/Source/WebCore/platform/graphics/haiku/SoftwareBlendHaiku.h b/Source/WebCore/platform/graphics/haiku/SoftwareBlendHaiku.h
+new file mode 100644
+index 0000000000..c68c702df5
+--- /dev/null
++++ b/Source/WebCore/platform/graphics/haiku/SoftwareBlendHaiku.h
+@@ -0,0 +1,148 @@
++/*
++ * Copyright (C) 2026 RenkuOS contributors
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY THE AUTHORS ``AS IS'' AND ANY EXPRESS OR
++ * IMPLIED WARRANTIES ARE DISCLAIMED. IN NO EVENT SHALL THE AUTHORS BE LIABLE
++ * FOR ANY DAMAGES ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE.
++ */
++
++#pragma once
++
++// Software blend modes for the Haiku port: app_server has no multiply, screen, overlay, ...
++// Pure math with no WebKit or Haiku dependencies, so Tools/haiku-tests/gfx2/blendtest.cpp can test it.
++// Formulas: W3C Compositing and Blending Level 1, sections 5.3 (blend modes) and 9.1.4 (source-over).
++
++#include <algorithm>
++#include <cmath>
++#include <cstdint>
++
++namespace WebCore {
++namespace SoftwareBlend {
++
++enum class Mode { Multiply, Screen, Overlay, Darken, Lighten, ColorDodge, ColorBurn, HardLight, SoftLight, Difference, Exclusion, Hue, Saturation, Color, Luminosity };
++
++/// @brief Separable blend B(Cb, Cs) of one channel in [0, 1].
++inline float separable(Mode mode, float cb, float cs)
++{
++    switch (mode) {
++    case Mode::Multiply: return cb * cs;
++    case Mode::Screen: return cb + cs - cb * cs;
++    case Mode::Overlay: return cb <= 0.5f ? cs * 2 * cb : cs + (2 * cb - 1) - cs * (2 * cb - 1); // hard-light with Cb, Cs swapped
++    case Mode::Darken: return std::min(cb, cs);
++    case Mode::Lighten: return std::max(cb, cs);
++    case Mode::ColorDodge: return cb <= 0 ? 0 : (cs >= 1 ? 1 : std::min(1.0f, cb / (1 - cs)));
++    case Mode::ColorBurn: return cb >= 1 ? 1 : (cs <= 0 ? 0 : 1 - std::min(1.0f, (1 - cb) / cs));
++    case Mode::HardLight: return cs <= 0.5f ? cb * 2 * cs : cb + (2 * cs - 1) - cb * (2 * cs - 1);
++    case Mode::SoftLight: {
++        if (cs <= 0.5f)
++            return cb - (1 - 2 * cs) * cb * (1 - cb);
++        float d = cb <= 0.25f ? ((16 * cb - 12) * cb + 4) * cb : std::sqrt(cb);
++        return cb + (2 * cs - 1) * (d - cb);
++    }
++    case Mode::Difference: return std::fabs(cb - cs);
++    case Mode::Exclusion: return cb + cs - 2 * cb * cs;
++    default: return cs;
++    }
++}
++
++inline float lum(const float c[3]) { return 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2]; }
++
++inline void setLum(float c[3], float l)
++{
++    float d = l - lum(c);
++    for (int i = 0; i < 3; ++i)
++        c[i] += d;
++    // ClipColor
++    l = lum(c);
++    float n = std::min({ c[0], c[1], c[2] });
++    float x = std::max({ c[0], c[1], c[2] });
++    for (int i = 0; i < 3; ++i) {
++        if (n < 0)
++            c[i] = l + (c[i] - l) * l / (l - n);
++        if (x > 1)
++            c[i] = l + (c[i] - l) * (1 - l) / (x - l);
++    }
++}
++
++inline float sat(const float c[3]) { return std::max({ c[0], c[1], c[2] }) - std::min({ c[0], c[1], c[2] }); }
++
++inline void setSat(float c[3], float s)
++{
++    int mx = 0, mn = 0;
++    for (int i = 1; i < 3; ++i) {
++        if (c[i] > c[mx])
++            mx = i;
++        if (c[i] < c[mn])
++            mn = i;
++    }
++    if (mx == mn) {
++        c[0] = c[1] = c[2] = 0;
++        return;
++    }
++    int mid = 3 - mx - mn;
++    c[mid] = (c[mid] - c[mn]) * s / (c[mx] - c[mn]);
++    c[mx] = s;
++    c[mn] = 0;
++}
++
++/// @brief B(Cb, Cs) for all three channels; cb and cs are RGB in [0, 1], result goes to out.
++inline void blend(Mode mode, const float cb[3], const float cs[3], float out[3])
++{
++    switch (mode) {
++    case Mode::Hue:
++        std::copy(cs, cs + 3, out);
++        setSat(out, sat(cb));
++        setLum(out, lum(cb));
++        return;
++    case Mode::Saturation:
++        std::copy(cb, cb + 3, out);
++        setSat(out, sat(cs));
++        setLum(out, lum(cb));
++        return;
++    case Mode::Color:
++        std::copy(cs, cs + 3, out);
++        setLum(out, lum(cb));
++        return;
++    case Mode::Luminosity:
++        std::copy(cb, cb + 3, out);
++        setLum(out, lum(cs));
++        return;
++    default:
++        for (int i = 0; i < 3; ++i)
++            out[i] = separable(mode, cb[i], cs[i]);
++    }
++}
++
++/// @brief Blends straight-alpha source pixel s onto straight-alpha backdrop d in place, source-over.
++/// Pixels are B_RGBA32 bytes (B, G, R, A). opacity scales the source alpha. With backdropHasAlpha
++/// false (B_RGB32) the backdrop is opaque and the result alpha stays 255.
++inline void blendPixel(Mode mode, const uint8_t s[4], uint8_t d[4], float opacity, bool backdropHasAlpha)
++{
++    float as = s[3] / 255.0f * opacity;
++    if (as <= 0)
++        return;
++    float ab = backdropHasAlpha ? d[3] / 255.0f : 1.0f;
++    float cs[3] = { s[2] / 255.0f, s[1] / 255.0f, s[0] / 255.0f };
++    float cb[3] = { d[2] / 255.0f, d[1] / 255.0f, d[0] / 255.0f };
++    float b[3];
++    blend(mode, cb, cs, b);
++    float ao = as + ab * (1 - as);
++    for (int i = 0; i < 3; ++i) {
++        float mixed = (1 - ab) * cs[i] + ab * std::clamp(b[i], 0.0f, 1.0f);
++        float co = as * mixed + (1 - as) * ab * cb[i];
++        d[2 - i] = static_cast<uint8_t>(std::lround(std::clamp(co / ao, 0.0f, 1.0f) * 255));
++    }
++    d[3] = backdropHasAlpha ? static_cast<uint8_t>(std::lround(ao * 255)) : 255;
++}
++
++} // namespace SoftwareBlend
++} // namespace WebCore
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 8dcaf9feb20f5956c90ec8427a943e7532bbe64c Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 00:47:03 -0500
+Subject: [PATCH 15/16] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
+ on arm64
+
+- ARM64Assembler: use the Linux cacheFlush path (__builtin___clear_cache)
+  on Haiku as well; it was an #error for any other OS.
+- offlineasm arm64.rb: emit the ELF GOT relocations for globaladdr on
+  Haiku too (LowLevelInterpreter.cpp hit "Missing globaladdr
+  implementation").
+- InlineCacheCompiler.h: include CCallHelpers.h; it uses
+  CCallHelpers::Jump/JumpList with only a forward declaration, which
+  breaks LLIntOffsetsExtractor.cpp in any ENABLE(JIT) build.
+
+Verified on RenkuOS arm64 (hrev60072+1704): asm LLInt jsc matches the C
+loop on a JSTests/stress subset; DFG jsc runs fib(35) in 0.13 s vs 0.65 s
+for the C loop. Build flags: -DENABLE_C_LOOP=OFF -DENABLE_JIT=ON
+-DENABLE_DFG_JIT=ON -DENABLE_FTL_JIT=OFF -DENABLE_WEBASSEMBLY=OFF.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/JavaScriptCore/assembler/ARM64Assembler.h     | 4 ++--
+ Source/JavaScriptCore/bytecode/InlineCacheCompiler.h | 1 +
+ Source/JavaScriptCore/offlineasm/arm64.rb            | 4 ++--
+ 3 files changed, 5 insertions(+), 4 deletions(-)
+
+diff --git a/Source/JavaScriptCore/assembler/ARM64Assembler.h b/Source/JavaScriptCore/assembler/ARM64Assembler.h
+index 286a458e2d..b44114fdd7 100644
+--- a/Source/JavaScriptCore/assembler/ARM64Assembler.h
++++ b/Source/JavaScriptCore/assembler/ARM64Assembler.h
+@@ -4031,7 +4031,7 @@ public:
+     
+     unsigned debugOffset() { return m_buffer.debugOffset(); }
+ 
+-#if OS(LINUX)
++#if OS(LINUX) || OS(HAIKU)
+     static inline void linuxPageFlush(uintptr_t begin, uintptr_t end)
+     {
+         __builtin___clear_cache(reinterpret_cast<char*>(begin), reinterpret_cast<char*>(end));
+@@ -4044,7 +4044,7 @@ public:
+         sys_icache_invalidate(code, size);
+ #elif OS(FUCHSIA)
+         zx_cache_flush(code, size, ZX_CACHE_FLUSH_INSN);
+-#elif OS(LINUX)
++#elif OS(LINUX) || OS(HAIKU)
+         size_t page = pageSize();
+         uintptr_t current = reinterpret_cast<uintptr_t>(code);
+         uintptr_t end = current + size;
+diff --git a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.h b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.h
+index 4f5eb9b9fc..815f3cbc9c 100644
+--- a/Source/JavaScriptCore/bytecode/InlineCacheCompiler.h
++++ b/Source/JavaScriptCore/bytecode/InlineCacheCompiler.h
+@@ -28,6 +28,7 @@
+ #if ENABLE(JIT)
+ 
+ #include "AccessCase.h"
++#include "CCallHelpers.h"
+ #include "InlineCacheHandler.h"
+ #include "JITStubRoutine.h"
+ #include "JSFunctionInlines.h"
+diff --git a/Source/JavaScriptCore/offlineasm/arm64.rb b/Source/JavaScriptCore/offlineasm/arm64.rb
+index d7c44d0041..f29283feb8 100644
+--- a/Source/JavaScriptCore/offlineasm/arm64.rb
++++ b/Source/JavaScriptCore/offlineasm/arm64.rb
+@@ -1462,8 +1462,8 @@ class Instruction
+             $asm.puts "ldr #{operands[1].arm64Operand(:quad)}, [#{operands[1].arm64Operand(:quad)}, #{operands[0].asmLabel}@GOTPAGEOFF]"
+             $asm.putStr("#endif")
+ 
+-            # On Linux, use ELF GOT relocation specifiers.
+-            $asm.putStr("#elif OS(LINUX)")
++            # On Linux and Haiku, use ELF GOT relocation specifiers.
++            $asm.putStr("#elif OS(LINUX) || OS(HAIKU)")
+ 
+             $asm.puts "adrp #{operands[1].arm64Operand(:quad)}, :got:#{operands[0].asmLabel}"
+             $asm.putStr("#if CPU(ADDRESS32)")
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 000d19d13290902c8849b86e93db044f2b2bfde6 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 03:48:19 -0500
+Subject: [PATCH 16/16] [Haiku] WebKit2 API: HTTP authentication and TLS
+ certificate errors
+
+NavigationClient handles authentication challenges with the legacy
+AUTHENTICATION_CHALLENGE / SSL_CERT_ERROR messages, so BWebWindow and
+WebPositive's AuthenticationPanel work unchanged. The window is asked
+from a helper thread; the engine never waits on the window.
+
+Server-trust: certificate details in the alert, Continue remembered per
+host for the accepted certificate, concurrent challenges coalesced.
+
+WebCore: the Haiku curl backend ignored all TLS errors; verify against
+the system CA bundle instead. OpenSSLHelper's ASN1 string helper was
+Windows-only, so subjects/DNS names printed as "true" elsewhere.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/network/curl/OpenSSLHelper.cpp   |   8 +-
+ .../network/haiku/CurlSSLHandleHaiku.cpp      |   5 +-
+ .../UIProcess/API/haiku/NavigationClient.cpp  | 181 ++++++++++++++++++
+ .../UIProcess/API/haiku/NavigationClient.h    |   7 +
+ .../WebKit/UIProcess/API/haiku/WebWindow.cpp  |   5 +-
+ Source/WebKit/UIProcess/API/haiku/WebWindow.h |   7 +-
+ 6 files changed, 202 insertions(+), 11 deletions(-)
+
+diff --git a/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp b/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
+index 4cfe46eed7..ae1d8f8430 100644
+--- a/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
++++ b/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
+@@ -184,8 +184,7 @@ WebCore::CertificateInfo::CertificateChain createCertificateChain(X509_STORE_CTX
+     return pemDataFromCtx(StackOfX509(ctx));
+ }
+ 
+-#if OS(WINDOWS)
+-static String toString(const ASN1_STRING* name)
++static String asn1ToString(const ASN1_STRING* name)
+ {
+     unsigned char* data { nullptr };
+     auto length = ASN1_STRING_to_UTF8(&data, name);
+@@ -196,7 +195,6 @@ static String toString(const ASN1_STRING* name)
+     OPENSSL_free(data);
+     return result;
+ }
+-#endif
+ 
+ static String getSubjectEntry(const X509* x509, int nid)
+ {
+@@ -216,7 +214,7 @@ static String getSubjectEntry(const X509* x509, int nid)
+     if (!entryData)
+         return String();
+ 
+-    return toString(entryData);
++    return asn1ToString(entryData);
+ }
+ 
+ static String getCommonName(const X509* x509)
+@@ -306,7 +304,7 @@ static void getSubjectAltName(const X509* x509, Vector<String>& dnsNames, Vector
+             continue;
+ 
+         if (value->type == GEN_DNS) {
+-            auto dnsName = toString(value->d.dNSName);
++            auto dnsName = asn1ToString(value->d.dNSName);
+             if (!dnsName.isNull())
+                 dnsNames.append(WTF::move(dnsName));
+         } else if (value->type == GEN_IPADD) {
+diff --git a/Source/WebCore/platform/network/haiku/CurlSSLHandleHaiku.cpp b/Source/WebCore/platform/network/haiku/CurlSSLHandleHaiku.cpp
+index 01166761fe..c1abcd2c32 100644
+--- a/Source/WebCore/platform/network/haiku/CurlSSLHandleHaiku.cpp
++++ b/Source/WebCore/platform/network/haiku/CurlSSLHandleHaiku.cpp
+@@ -30,8 +30,9 @@ namespace WebCore {
+ 
+ void CurlSSLHandle::platformInitialize()
+ {
+-    //m_caCertInfo = String("/system/data/ssl/CARootCertificates.pem"_s);
+-    setIgnoreSSLErrors(true);
++    // Verify certificates against the system's CA bundle. Errors reach the
++    // UI process as server-trust challenges (BWebWindow asks the user).
++    m_caCertInfo = String("/boot/system/data/ssl/CARootCertificates.pem"_s);
+ }
+ 
+ } // namespace WebCore
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index de3e6ed383..b183e5a786 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -32,6 +32,9 @@
+ #include "APINavigationAction.h"
+ #include "APINavigationResponse.h"
+ #include "APIObject.h"
++#include "AuthenticationChallengeDisposition.h"
++#include "AuthenticationChallengeProxy.h"
++#include "AuthenticationDecisionListener.h"
+ #include "DownloadClientHaiku.h"
+ #include "DownloadProxy.h"
+ #include "PageLoadState.h"
+@@ -40,16 +43,27 @@
+ #include "WebView.h"
+ #include "WebViewConstants.h"
+ 
++#include <WebCore/AuthenticationChallenge.h>
++#include <WebCore/CertificateInfo.h>
+ #include <WebCore/ResourceError.h>
+ #include <WebCore/ResourceRequest.h>
+ #include <WebCore/ResourceResponse.h>
++#include <wtf/HashMap.h>
++#include <wtf/NeverDestroyed.h>
++#include <wtf/Threading.h>
++#include <wtf/text/StringBuilder.h>
+ 
+ #include <Autolock.h>
+ #include <Looper.h>
+ #include <Message.h>
+ #include <String.h>
+ 
++#include <time.h>
++
+ using namespace WebKit;
++using WebCore::Credential;
++using WebCore::CredentialPersistence;
++using WebCore::ProtectionSpace;
+ 
+ // Notifications use the WebKitLegacy message ids and keys (WebViewConstants.h)
+ // so BWebWindow dispatches them to the same hooks.
+@@ -205,3 +219,170 @@ void NavigationClient::contextMenuDidCreateDownload(WebPageProxy&, DownloadProxy
+ {
+     download.setClient(DownloadClientHaiku::create());
+ }
++
++// #pragma mark - Authentication
++
++void NavigationClient::didReceiveAuthenticationChallenge(WebPageProxy&, AuthenticationChallengeProxy& challenge)
++{
++    const auto& space = challenge.core().protectionSpace();
++    switch (space.authenticationScheme()) {
++    case ProtectionSpace::AuthenticationScheme::ServerTrustEvaluationRequested:
++        didReceiveServerTrustChallenge(challenge);
++        return;
++    case ProtectionSpace::AuthenticationScheme::ClientCertificateRequested:
++        // Not supported, as in WebKitLegacy.
++        challenge.listener().completeChallenge(AuthenticationChallengeDisposition::PerformDefaultHandling);
++        return;
++    default:
++        break;
++    }
++
++    // Same text as WebKitLegacy: WebPositive uses it as the key of its
++    // remembered credentials.
++    StringBuilder text;
++    text.append("Host \""_s, space.host(), "\" requests authentication for realm \""_s, space.realm(), "\"\nAuthentication Scheme: "_s);
++    switch (space.authenticationScheme()) {
++    case ProtectionSpace::AuthenticationScheme::HTTPBasic:
++        text.append("Basic (data will be sent as plain text)"_s);
++        break;
++    case ProtectionSpace::AuthenticationScheme::HTTPDigest:
++        text.append("Digest (data will not be sent plain text)"_s);
++        break;
++    default:
++        text.append("Unknown (possibly plaintext)"_s);
++        break;
++    }
++
++    const auto& proposed = challenge.core().proposedCredential();
++    BMessage message(AUTHENTICATION_CHALLENGE);
++    message.AddString("text", toBString(text.toString()));
++    message.AddString("user", toBString(proposed.user()));
++    message.AddString("password", toBString(proposed.password()));
++    message.AddUInt32("failureCount", challenge.core().previousFailureCount());
++
++    askWindow(message, [challenge = Ref { challenge }](BMessage& reply) {
++        // A cancelled panel, or an empty user and password, continue without
++        // a credential: curl shows the server's own 401/407 page. (Cancel
++        // would end in a "Load request cancelled" alert: Haiku's
++        // cancelledError() is not marked as a cancellation.)
++        BString user;
++        BString password;
++        reply.FindString("user", &user);
++        reply.FindString("password", &password);
++        bool remember = false;
++        reply.FindBool("rememberCredentials", &remember);
++        challenge->listener().completeChallenge(AuthenticationChallengeDisposition::UseCredential,
++            Credential(String::fromUTF8(user.String()), String::fromUTF8(password.String()),
++                remember ? CredentialPersistence::Permanent : CredentialPersistence::ForSession));
++    });
++}
++
++// Main run loop only. The certificate the user accepted per host, for the
++// life of the process (the curl NetworkProcess cannot remember it:
++// allowSpecificHTTPSCertificateForHost is not implemented there).
++static HashMap<String, WebCore::CertificateInfo>& acceptedCertificates()
++{
++    static NeverDestroyed<HashMap<String, WebCore::CertificateInfo>> certificates;
++    return certificates;
++}
++
++// Main run loop only. Server-trust challenges per host waiting for the
++// answer to the one alert shown for that host (curl does not coalesce them).
++static HashMap<String, Vector<Ref<AuthenticationChallengeProxy>>>& pendingTrustChallenges()
++{
++    static NeverDestroyed<HashMap<String, Vector<Ref<AuthenticationChallengeProxy>>>> challenges;
++    return challenges;
++}
++
++static void completeServerTrust(AuthenticationChallengeProxy& challenge, bool trust)
++{
++    if (!trust) {
++        challenge.listener().completeChallenge(AuthenticationChallengeDisposition::Cancel);
++        return;
++    }
++    // curl only continues with a non-empty credential; it does not use it
++    // (it restarts the load without certificate checks).
++    challenge.listener().completeChallenge(AuthenticationChallengeDisposition::UseCredential,
++        Credential("trust"_s, emptyString(), CredentialPersistence::None));
++}
++
++static String formatTime(Seconds time)
++{
++    time_t seconds = time.seconds();
++    struct tm parts;
++    char buffer[32];
++    if (!gmtime_r(&seconds, &parts) || !strftime(buffer, sizeof(buffer), "%Y-%m-%d %H:%M UTC", &parts))
++        return "?"_s;
++    return String::fromLatin1(buffer);
++}
++
++void NavigationClient::didReceiveServerTrustChallenge(AuthenticationChallengeProxy& challenge)
++{
++    const auto& space = challenge.core().protectionSpace();
++    const auto& certificate = space.certificateInfo();
++    String host = space.host();
++
++    auto accepted = acceptedCertificates().find(host);
++    if (accepted != acceptedCertificates().end() && accepted->value == certificate) {
++        completeServerTrust(challenge, true);
++        return;
++    }
++
++    auto pending = pendingTrustChallenges().add(host, Vector<Ref<AuthenticationChallengeProxy>> { });
++    pending.iterator->value.append(Ref { challenge });
++    if (!pending.isNewEntry)
++        return;
++
++    // WebKitLegacy's text, plus what the certificate says about itself.
++    WTF::URL url = challenge.core().error().failingURL();
++    StringBuilder text;
++    text.append("The SSL certificate received from "_s, url.isEmpty() ? host : url.string(),
++        " could not be authenticated for the following reason: "_s, certificate.verificationErrorDescription(),
++        ".\n\nThe secure connection to the website may be compromised, make sure to not send any sensitive information."_s);
++    if (auto summary = certificate.summary()) {
++        text.append("\n\nCertificate issued to: "_s, summary->subject);
++        if (!summary->dnsNames.isEmpty() || !summary->ipAddresses.isEmpty()) {
++            text.append("\nNames:"_s);
++            for (const auto& name : summary->dnsNames)
++                text.append(' ', name);
++            for (const auto& address : summary->ipAddresses)
++                text.append(' ', address);
++        }
++        text.append("\nValid from "_s, formatTime(summary->validFrom), " until "_s, formatTime(summary->validUntil));
++    }
++
++    BMessage message(SSL_CERT_ERROR);
++    message.AddString("text", toBString(text.toString()));
++    message.AddString("url", toBString(url.string()));
++
++    askWindow(message, [host, certificate](BMessage& reply) {
++        bool trust = false;
++        reply.FindBool("continue", &trust);
++        if (trust)
++            acceptedCertificates().set(host, certificate);
++        for (auto& challenge : pendingTrustChallenges().take(host))
++            completeServerTrust(challenge, trust);
++    });
++}
++
++// Sends \a message to the window and calls \a handler with the reply on the
++// main run loop. A helper thread waits for the reply, so the window's hook
++// may run a modal panel while the engine goes on. Without a window the reply
++// is empty (B_NO_REPLY).
++void NavigationClient::askWindow(BMessage& message, Function<void(BMessage&)>&& handler)
++{
++    if (m_webView->fClosed || !m_webView->fHasListener) {
++        BMessage noReply(B_NO_REPLY);
++        handler(noReply);
++        return;
++    }
++    message.AddPointer("view", m_webView);
++    Thread::create("BWebView ask window"_s, [window = m_webView->fListener, message, view = RefPtr { m_webView }, handler = WTF::move(handler)]() mutable {
++        BMessage reply;
++        if (window.SendMessage(&message, &reply) != B_OK)
++            reply.what = B_NO_REPLY;
++        callOnMainRunLoop([reply = WTF::move(reply), view = WTF::move(view), handler = WTF::move(handler)]() mutable {
++            handler(reply);
++        });
++    })->detach();
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+index 3b2270b47c..fd534a1559 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+@@ -29,6 +29,7 @@
+ #include <WebCore/ResourceError.h>
+ #include "FrameInfoData.h"
+ 
++class BMessage;
+ class BWebView;
+ 
+ namespace API {
+@@ -41,6 +42,7 @@ class NavigationResponse;
+ };
+ 
+ namespace WebKit {
++class AuthenticationChallengeProxy;
+ class DownloadProxy;
+ class Object;
+ class WebFramePolicyListenerProxy;
+@@ -70,7 +72,12 @@ private:
+     void navigationResponseDidBecomeDownload(WebKit::WebPageProxy&, API::NavigationResponse&, WebKit::DownloadProxy&) override;
+     void contextMenuDidCreateDownload(WebKit::WebPageProxy&, WebKit::DownloadProxy&) override;
+ 
++    void didReceiveAuthenticationChallenge(WebKit::WebPageProxy&, WebKit::AuthenticationChallengeProxy&) override;
++
+     void notifyLoadError(WebKit::WebPageProxy&, const WTF::URL&, const WebCore::ResourceError&);
+ 
++    void didReceiveServerTrustChallenge(WebKit::AuthenticationChallengeProxy&);
++    void askWindow(BMessage&, Function<void(BMessage&)>&&);
++
+     BWebView* m_webView;
+ };
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+index 99d793337c..be302205d3 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+@@ -256,9 +256,8 @@ void BWebWindow::MessageReceived(BMessage* message)
+ 
+         BAlert* alert = new BAlert("Unsecure SSL certificate", text,
+             "Continue", "Stop", NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
+-        // TODO add information about the certificate to the alert
+-        // (in a "details" area or so)
+-        // (but this can be done in WebPositive as well)
++        // The text includes what the certificate says about itself.
++        // Continue accepts this certificate for the host until quit.
+ 
+         int button = alert->Go();
+         BMessage reply;
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.h b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+index 40395ae682..8cd6e25b16 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+@@ -40,7 +40,12 @@ class BWebView;
+  *        (WebViewConstants.h) and calls the hooks below.
+  *
+  * Same API as the WebKitLegacy class. Not all hooks are driven by WebKit2
+- * yet: IconReceived and AuthenticationChallenge are never called.
++ * yet: IconReceived is never called.
++ *
++ * AuthenticationChallenge() and the certificate-error alert (SSL_CERT_ERROR)
++ * may block the window thread, for example with a modal panel; the engine
++ * waits only for that load meanwhile. If AuthenticationChallenge() returns
++ * false, the load goes on without credentials (the server's 401/407 page).
+  *
+  * NewPageCreated() receives a view the engine made for window.open or a
+  * target="_blank" link. It must add the view to a window (or call
 -- 
 2.54.0 (Apple Git-157)
 
