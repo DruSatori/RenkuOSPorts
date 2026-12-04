@@ -244,3 +244,4337 @@ index 025a751..64e28e7 100644
 -- 
 2.54.0 (Apple Git-157)
 
+From f10928af1aba746337c61142a18d0db4195f2470 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 19:38:31 -0500
+Subject: [Haiku] WK2: legacy Haiku WebKit API (BWebView, BWebPage, ...) over
+ WebKit2, step 1
+
+Merge WebViewBase into a public BWebView : BView with the legacy
+WebKitLegacy API and message protocol; add BWebPage, BWebWindow,
+BWebSettings/BWebDownload (inert stubs) and WebKitInfo. Headers install
+to develop/headers/WebKit2. Port MiniBrowser to the new API.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/PlatformHaiku.cmake             |  27 +-
+ .../UIProcess/API/haiku/FindClientHaiku.cpp   |   5 +-
+ .../UIProcess/API/haiku/NavigationClient.cpp  |  99 ++-
+ .../UIProcess/API/haiku/NavigationClient.h    |   4 +
+ .../UIProcess/API/haiku/PageClientImplHaiku.h |   2 +-
+ .../API/haiku/PageLoadStateObserver.h         |  73 +-
+ .../UIProcess/API/haiku/WebDownload.cpp       |  81 +++
+ .../WebKit/UIProcess/API/haiku/WebDownload.h  |  79 +++
+ .../WebKit/UIProcess/API/haiku/WebKitInfo.cpp |  57 ++
+ .../WebKit/UIProcess/API/haiku/WebKitInfo.h   |  21 +
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp | 141 ++++
+ .../UIProcess/API/haiku/WebSettings.cpp       | 118 ++++
+ .../WebKit/UIProcess/API/haiku/WebSettings.h  |  90 +++
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp | 657 ++++++++++++++----
+ Source/WebKit/UIProcess/API/haiku/WebView.h   | 234 +++++--
+ .../UIProcess/API/haiku/WebViewBase.cpp       | 306 --------
+ .../WebKit/UIProcess/API/haiku/WebViewBase.h  |  62 +-
+ .../UIProcess/API/haiku/WebViewConstants.h    |  75 +-
+ .../WebKit/UIProcess/API/haiku/WebWindow.cpp  | 469 +++++++++++++
+ Source/WebKit/UIProcess/API/haiku/WebWindow.h | 115 +++
+ .../UIProcess/API/haiku/public/WebPage.h      | 115 +++
+ .../haiku/WebInspectorUIProxyHaiku.cpp        |  19 +-
+ Tools/MiniBrowser/haiku/BrowserApp.cpp        |  47 +-
+ Tools/MiniBrowser/haiku/BrowserWindow.cpp     | 125 ++--
+ 24 files changed, 2282 insertions(+), 739 deletions(-)
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebDownload.h
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebKitInfo.h
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebSettings.h
+ delete mode 100644 Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebWindow.h
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index 8dff400..24384f7 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -5,6 +5,27 @@ file(MAKE_DIRECTORY ${DERIVED_SOURCES_HAIKU_API_DIR})
+ 
+ configure_file(UIProcess/API/haiku/WebKitVersion.h.in ${DERIVED_SOURCES_HAIKU_API_DIR}/WebKitVersion.h)
+ 
++# WebKitInfo reports the upstream WebKit version from Version.xcconfig.
++include(WebKitVersion)
++set_source_files_properties(UIProcess/API/haiku/WebKitInfo.cpp PROPERTIES
++    COMPILE_DEFINITIONS "WEBKIT_VERSION_STRING=\"${WEBKIT_MAC_VERSION}\"")
++
++# Public Haiku API, the same headers as WebKitLegacy's Haiku API so
++# applications such as WebPositive build against either. WebPage.h sits in
++# public/ in the tree because WebKit has its own WebPage.h on the include path.
++# Installed into their own directory: develop/headers already holds the
++# WebKitLegacy headers of the same names.
++set(WebKit_HAIKU_API_HEADERS
++    UIProcess/API/haiku/WebDownload.h
++    UIProcess/API/haiku/WebKitInfo.h
++    UIProcess/API/haiku/WebSettings.h
++    UIProcess/API/haiku/WebView.h
++    UIProcess/API/haiku/WebViewConstants.h
++    UIProcess/API/haiku/WebWindow.h
++    UIProcess/API/haiku/public/WebPage.h
++)
++install(FILES ${WebKit_HAIKU_API_HEADERS} DESTINATION "${CMAKE_INSTALL_PREFIX}/develop/headers/WebKit2")
++
+ 
+ list(APPEND WebKit_SOURCES
+     NetworkProcess/NetworkDataTaskDataURL.cpp
+@@ -38,8 +59,12 @@ list(APPEND WebKit_SOURCES
+     UIProcess/API/haiku/PageClientImplHaiku.cpp
+     UIProcess/API/haiku/WebColorPickerHaiku.cpp
+     UIProcess/API/haiku/WebDateTimePickerHaiku.cpp
++    UIProcess/API/haiku/WebDownload.cpp
++    UIProcess/API/haiku/WebKitInfo.cpp
++    UIProcess/API/haiku/WebPage.cpp
++    UIProcess/API/haiku/WebSettings.cpp
+     UIProcess/API/haiku/WebView.cpp
+-    UIProcess/API/haiku/WebViewBase.cpp
++    UIProcess/API/haiku/WebWindow.cpp
+     UIProcess/haiku/BackingStoreHaiku.cpp
+     UIProcess/haiku/TextCheckerHaiku.cpp
+     UIProcess/haiku/WebContextMenuProxyHaiku.cpp
+diff --git a/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
+index 09462f1..4a6b769 100644
+--- a/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/FindClientHaiku.cpp
+@@ -27,7 +27,6 @@
+ #include "FindClientHaiku.h"
+ 
+ #include "WebView.h"
+-#include "WebViewBase.h"
+ #include "WebViewConstants.h"
+ 
+ #include <Looper.h>
+@@ -38,9 +37,9 @@ namespace WebKit {
+ 
+ void FindClientHaiku::postFindResult(BWebView* webView, bool found, uint32_t matchCount, int32_t matchIndex)
+ {
+-    if (!webView || !webView->getRenderView())
++    if (!webView)
+         return;
+-    BLooper* looper = webView->getRenderView()->Looper();
++    BLooper* looper = webView->Looper();
+     if (!looper)
+         return;
+ 
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index 444e816..147cfcd 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -26,6 +26,7 @@
+ #include "config.h"
+ #include "NavigationClient.h"
+ 
++#include "APIError.h"
+ #include "APINavigation.h"
+ #include "APINavigationResponse.h"
+ #include "APIObject.h"
+@@ -35,9 +36,10 @@
+ #include "WebFramePolicyListenerProxy.h"
+ #include "WebPageProxy.h"
+ #include "WebView.h"
+-#include "WebViewBase.h"
+ #include "WebViewConstants.h"
+ 
++#include <WebCore/ResourceError.h>
++#include <WebCore/ResourceRequest.h>
+ #include <WebCore/ResourceResponse.h>
+ 
+ #include <Looper.h>
+@@ -46,42 +48,85 @@
+ 
+ using namespace WebKit;
+ 
+-void NavigationClient::didCommitNavigation(WebPageProxy& page, API::Navigation* navigation, API::Object* userData)
++// Notifications use the WebKitLegacy message ids and keys (WebViewConstants.h)
++// so BWebWindow dispatches them to the same hooks.
++
++static BString toBString(const WTF::String& string)
++{
++    return BString(string.utf8().data());
++}
++
++void NavigationClient::didStartProvisionalNavigation(WebPageProxy&, const WebCore::ResourceRequest& request, API::Navigation*, API::Object*)
++{
++    BMessage message(LOAD_NEGOTIATING);
++    message.AddString("url", toBString(request.url().string()));
++    m_webView->_Notify(message);
++}
++
++void NavigationClient::didReceiveServerRedirectForProvisionalNavigation(WebPageProxy& page, API::Navigation*, API::Object*)
++{
++    // WebKitLegacy only reported the final URL at commit; report the redirect
++    // target right away so the URL bar follows it.
++    BMessage message(LOAD_NEGOTIATING);
++    message.AddString("url", toBString(page.pageLoadState().provisionalURL().string()));
++    m_webView->_Notify(message);
++}
++
++void NavigationClient::didCommitNavigation(WebPageProxy& page, API::Navigation*, API::Object*)
+ {
+-    // Update the cached URL before posting messages
+-    m_webView->getRenderView()->setCurrentURL(
+-        page.pageLoadState().activeURL().string().utf8().data());
+-
+-    BMessage message(DID_COMMIT_NAVIGATION);
+-    message.AddPointer("webview", m_webView);
+-    m_webView->getAppLooper()->PostMessage(&message);
+-
+-    BMessage urlMessage(URL_CHANGE);
+-    urlMessage.AddString("url", BString(m_webView->getCurrentURL()));
+-    urlMessage.AddPointer("webview", m_webView);
+-    m_webView->getAppLooper()->PostMessage(&urlMessage);
++    m_webView->_UpdateCachedState();
++    BString url = toBString(page.pageLoadState().url().string());
++
++    BMessage message(LOAD_COMMITTED);
++    message.AddString("url", url);
++    m_webView->_Notify(message);
++
++    BMessage history(UPDATE_HISTORY);
++    history.AddString("url", url);
++    m_webView->_Notify(history);
++}
++
++void NavigationClient::didFinishNavigation(WebPageProxy& page, API::Navigation*, API::Object*)
++{
++    // WebKitLegacy reported "finished" with LOAD_DOC_COMPLETED (DOM ready);
++    // BWebWindow maps it to LoadFinished().
++    BMessage message(LOAD_DOC_COMPLETED);
++    message.AddString("url", toBString(page.pageLoadState().url().string()));
++    m_webView->_Notify(message);
+ }
+ 
+-void NavigationClient::didReceiveServerRedirectForProvisionalNavigation(WebPageProxy& page, API::Navigation* navigation, API::Object* userData)
++void NavigationClient::didFailProvisionalNavigationWithError(WebPageProxy&, FrameInfoData&&, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
+ {
+-    BMessage message(URL_CHANGE);
+-    message.AddString("url", BString(m_webView->getCurrentURL()));
+-    message.AddPointer("webview", m_webView);
+-    m_webView->getAppLooper()->PostMessage(&message);
++    notifyLoadError(url, error);
+ }
+ 
+-void NavigationClient::didFinishNavigation(WebPageProxy& page, API::Navigation* navigation, API::Object* userData)
++void NavigationClient::didFailNavigationWithError(WebPageProxy&, const WebKit::FrameInfoData&, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
+ {
+-    BMessage message(DID_FINISH_NAVIGATION);
+-    message.AddPointer("webview", m_webView);
+-    m_webView->getAppLooper()->PostMessage(&message);
++    notifyLoadError(url, error);
+ }
+ 
+-void NavigationClient::didFailNavigationWithError(WebPageProxy& page, const WebKit::FrameInfoData& frameInfo, API::Navigation* navigation, const WTF::URL& url, const WebCore::ResourceError& error, API::Object* userData)
++void NavigationClient::notifyLoadError(const WTF::URL& url, const WebCore::ResourceError& error)
+ {
+-    BMessage message(DID_FINISH_NAVIGATION);
+-    message.AddPointer("webview", m_webView);
+-    m_webView->getAppLooper()->PostMessage(&message);
++    // Stop and navigations that became downloads are not errors for the user.
++    if (error.isCancellation()
++        || (error.domain() == API::Error::webKitPolicyErrorDomain()
++            && error.errorCode() == API::Error::Policy::FrameLoadInterruptedByPolicyChange))
++        return;
++
++    BString failingURL = toBString((error.failingURL().isEmpty() ? url : error.failingURL()).string());
++
++    BMessage failed(LOAD_FAILED);
++    failed.AddString("url", failingURL);
++    m_webView->_Notify(failed);
++
++    BString description = toBString(error.localizedDescription());
++    if (description.IsEmpty())
++        description.SetToFormat("%s error %d", toBString(error.domain()).String(), error.errorCode());
++
++    BMessage documentError(MAIN_DOCUMENT_ERROR);
++    documentError.AddString("url", failingURL);
++    documentError.AddString("error", description);
++    m_webView->_Notify(documentError);
+ }
+ 
+ void NavigationClient::decidePolicyForNavigationResponse(WebPageProxy&, Ref<API::NavigationResponse>&& navigationResponse, Ref<WebFramePolicyListenerProxy>&& listener)
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+index 22a3dcb..bef5995 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+@@ -56,6 +56,8 @@ public:
+     }
+ 
+ private:
++    void didStartProvisionalNavigation(WebKit::WebPageProxy&, const WebCore::ResourceRequest&, API::Navigation*, API::Object*) override;
++    void didFailProvisionalNavigationWithError(WebKit::WebPageProxy&, WebKit::FrameInfoData&&, API::Navigation*, const WTF::URL&, const WebCore::ResourceError&, API::Object*) override;
+     void didCommitNavigation(WebKit::WebPageProxy& page, API::Navigation* navigation, API::Object* userData) override;
+     void didReceiveServerRedirectForProvisionalNavigation(WebKit::WebPageProxy& page, API::Navigation* navigation, API::Object* userData) override;
+     void didFinishNavigation(WebKit::WebPageProxy& page, API::Navigation* navigation, API::Object* userData) override;
+@@ -67,5 +69,7 @@ private:
+     void navigationResponseDidBecomeDownload(WebKit::WebPageProxy&, API::NavigationResponse&, WebKit::DownloadProxy&) override;
+     void contextMenuDidCreateDownload(WebKit::WebPageProxy&, WebKit::DownloadProxy&) override;
+ 
++    void notifyLoadError(const WTF::URL&, const WebCore::ResourceError&);
++
+     BWebView* m_webView;
+ };
+diff --git a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
+index 8f90efe..6db0dad 100644
+--- a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
++++ b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.h
+@@ -29,6 +29,7 @@
+ #include "DefaultUndoController.h"
+ #include "WebDateTimePicker.h"
+ #include "WebPageProxy.h"
++#include "WebViewBase.h"
+ 
+ #if ENABLE(FULLSCREEN_API)
+ #include "WebFullScreenManagerProxy.h"
+@@ -42,7 +43,6 @@ class BView;
+ namespace WebKit {
+ 
+ class DrawingAreaProxy;
+-class WebViewBase;
+ 
+ class PageClientImpl: public PageClient
+ #if ENABLE(FULLSCREEN_API)
+diff --git a/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h b/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
+index f521d73..4c2a3c5 100644
+--- a/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
++++ b/Source/WebKit/UIProcess/API/haiku/PageLoadStateObserver.h
+@@ -25,70 +25,77 @@
+ #pragma once
+ 
+ #include "PageLoadState.h"
++#include "WebView.h"
+ #include "WebViewConstants.h"
+ 
+-#include <Application.h>
+ #include <Message.h>
+ 
+ namespace WebKit {
+ 
++// Turns PageLoadState changes into the WebKitLegacy notifications
++// TITLE_CHANGED, LOAD_PROGRESS and UPDATE_NAVIGATION_INTERFACE.
+ class PageLoadStateObserver final: public RefCounted<PageLoadStateObserver>, public PageLoadState::Observer {
+     WTF_MAKE_TZONE_ALLOCATED_INLINE(PageLoadStateObserver);
+ public:
+-    PageLoadStateObserver(BWebView* webView, BLooper* looper)
+-        : webView(webView)
+-        {}
++    explicit PageLoadStateObserver(BWebView* webView)
++        : m_webView(webView)
++    {
++    }
+ 
+     void ref() const final { RefCounted::ref(); }
+     void deref() const final { RefCounted::deref(); }
+ 
+-    void willChangeIsLoading() override {}
+-    void didChangeIsLoading() override {}
++    void willChangeIsLoading() override { }
++    void didChangeIsLoading() override { m_webView->_SendNavigationCapabilities(); }
+ 
+-    void willChangeTitle() override {}
++    void willChangeTitle() override { }
+     void didChangeTitle() override
+     {
+-        BMessage message(DID_CHANGE_TITLE);
+-        message.AddString("title", webView->title());
+-        message.AddPointer("webview", webView);
+-        be_app->PostMessage(&message);
++        m_webView->_UpdateCachedState();
++        BMessage message(TITLE_CHANGED);
++        message.AddString("title", m_webView->MainFrameTitle());
++        m_webView->_Notify(message);
+     }
+ 
+-    void willChangeActiveURL() override {}
+-    void didChangeActiveURL() override {}
++    void willChangeActiveURL() override { }
++    void didChangeActiveURL() override { m_webView->_UpdateCachedState(); }
+ 
+-    void willChangeHasOnlySecureContent() override {}
+-    void didChangeHasOnlySecureContent() override {}
++    void willChangeHasOnlySecureContent() override { }
++    void didChangeHasOnlySecureContent() override { }
+ 
+-    void willChangeEstimatedProgress() override {}
++    void willChangeEstimatedProgress() override { }
+     void didChangeEstimatedProgress() override
+     {
+-        BMessage message(DID_CHANGE_PROGRESS);
+-        message.AddDouble("progress", webView->progress());
+-        message.AddPointer("webview", webView);
+-        be_app->PostMessage(&message);
++        // PageLoadState drops the progress back to 0 after a load finished;
++        // WebKitLegacy never reported that, and it would show the progress bar.
++        auto& state = m_webView->page()->pageLoadState();
++        double progress = state.estimatedProgress();
++        if (!state.isLoading() && progress < 1)
++            return;
++        BMessage message(LOAD_PROGRESS);
++        message.AddFloat("progress", progress * 100);
++        m_webView->_Notify(message);
+     }
+ 
+-    void willChangeCanGoBack() override {}
+-    void didChangeCanGoBack() override {}
++    void willChangeCanGoBack() override { }
++    void didChangeCanGoBack() override { m_webView->_SendNavigationCapabilities(); }
+ 
+-    void willChangeCanGoForward() override {}
+-    void didChangeCanGoForward() override {}
++    void willChangeCanGoForward() override { }
++    void didChangeCanGoForward() override { m_webView->_SendNavigationCapabilities(); }
+ 
+-    void willChangeNetworkRequestsInProgress() override {}
+-    void didChangeNetworkRequestsInProgress() override {}
++    void willChangeNetworkRequestsInProgress() override { }
++    void didChangeNetworkRequestsInProgress() override { }
+ 
+-    void willChangeCertificateInfo() override {}
+-    void didChangeCertificateInfo() override {}
++    void willChangeCertificateInfo() override { }
++    void didChangeCertificateInfo() override { }
+ 
+-    void willChangeWebProcessIsResponsive() override {}
+-    void didChangeWebProcessIsResponsive() override {}
++    void willChangeWebProcessIsResponsive() override { }
++    void didChangeWebProcessIsResponsive() override { }
+ 
+-    void didSwapWebProcesses() override{}
++    void didSwapWebProcesses() override { }
+ 
+ private:
+-    BWebView* webView;
++    BWebView* m_webView;
+ };
+ 
+ }
+-
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
+new file mode 100644
+index 0000000..9185ee0
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.cpp
+@@ -0,0 +1,81 @@
++/*
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WebDownload.h"
++
++// shortcut: inert until step 3 (one BWebDownload per DownloadProxy).
++
++BWebDownload::BWebDownload()
++{
++}
++
++BWebDownload::~BWebDownload()
++{
++}
++
++void BWebDownload::Start(const BPath&)
++{
++}
++
++void BWebDownload::Cancel()
++{
++}
++
++void BWebDownload::HasMovedTo(const BPath& path)
++{
++    fPath = path;
++}
++
++void BWebDownload::SetProgressListener(const BMessenger&)
++{
++}
++
++const BString& BWebDownload::URL() const
++{
++    return fURL;
++}
++
++const BPath& BWebDownload::Path() const
++{
++    return fPath;
++}
++
++const BString& BWebDownload::Filename() const
++{
++    return fFilename;
++}
++
++off_t BWebDownload::CurrentSize() const
++{
++    return 0;
++}
++
++off_t BWebDownload::ExpectedSize() const
++{
++    return 0;
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebDownload.h b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
+new file mode 100644
+index 0000000..61964c1
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebDownload.h
+@@ -0,0 +1,79 @@
++/*
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#ifndef _WEB_DOWNLOAD_H_
++#define _WEB_DOWNLOAD_H_
++
++#include <Path.h>
++#include <String.h>
++
++class BMessenger;
++
++enum {
++	B_DOWNLOAD_STARTED = 'dwns',
++	B_DOWNLOAD_PROGRESS = 'dwnp'
++};
++
++enum {
++	B_DOWNLOAD_FINISHED = 0,
++	B_DOWNLOAD_FAILED,
++	B_DOWNLOAD_BLOCKED,
++	B_DOWNLOAD_CANNOT_SHOW_URL
++};
++
++/*!
++ * \brief A download, same API as WebKitLegacy.
++ *
++ * Not implemented yet on WebKit2: no BWebDownload is ever created (see
++ * BWebPage::SetDownloadListener()); the methods exist so applications build.
++ */
++class __attribute__ ((visibility ("default"))) BWebDownload {
++public:
++			void				Start(const BPath& path);
++			void				Cancel();
++			void				HasMovedTo(const BPath& path);
++
++			void				SetProgressListener(const BMessenger& listener);
++
++			const BString&		URL() const;
++			const BPath&		Path() const;
++			const BString&		Filename() const;
++
++			off_t				CurrentSize() const;
++			off_t				ExpectedSize() const;
++
++private:
++								BWebDownload();
++								~BWebDownload();
++
++private:
++			BString				fURL;
++			BPath				fPath;
++			BString				fFilename;
++};
++
++#endif // _WEB_DOWNLOAD_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp
+new file mode 100644
+index 0000000..ee6b724
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.cpp
+@@ -0,0 +1,57 @@
++/*
++ * Copyright 2012, Alexandre Deckner, alexandre.deckner@uzzl.com.
++ * Distributed under the terms of the MIT License.
++ */
++
++#include "config.h"
++#include "WebKitInfo.h"
++
++#include <String.h>
++
++#include <stdio.h>
++
++// HAIKU_WEBKIT_VERSION comes from cmake/OptionsHaiku.cmake, WEBKIT_VERSION_STRING
++// from Configurations/Version.xcconfig (PlatformHaiku.cmake).
++
++static int versionComponent(int index)
++{
++	int components[3] = { 0, 0, 0 };
++	sscanf(WEBKIT_VERSION_STRING, "%d.%d.%d", &components[0], &components[1],
++		&components[2]);
++	return components[index];
++}
++
++
++/*static*/ BString
++WebKitInfo::HaikuWebKitVersion()
++{
++	return HAIKU_WEBKIT_VERSION;
++}
++
++
++/*static*/ BString
++WebKitInfo::WebKitVersion()
++{
++	return WEBKIT_VERSION_STRING;
++}
++
++
++/*static*/ int
++WebKitInfo::WebKitMajorVersion()
++{
++	return versionComponent(0);
++}
++
++
++/*static*/ int
++WebKitInfo::WebKitMinorVersion()
++{
++	return versionComponent(1);
++}
++
++
++/*static*/ int
++WebKitInfo::WebKitTinyVersion()
++{
++	return versionComponent(2);
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h
+new file mode 100644
+index 0000000..ca7713f
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebKitInfo.h
+@@ -0,0 +1,21 @@
++/*
++ * Copyright 2012, Alexandre Deckner, alexandre.deckner@uzzl.com.
++ * Distributed under the terms of the MIT License.
++ */
++#ifndef WEBKIT_INFO_H_
++#define WEBKIT_INFO_H_
++
++#include <String.h>
++
++
++class __attribute__ ((visibility ("default"))) WebKitInfo {
++public:
++	static	BString				HaikuWebKitVersion();
++	static	BString				WebKitVersion();
++	static	int					WebKitMajorVersion();
++	static	int					WebKitMinorVersion();
++	static	int					WebKitTinyVersion();
++};
++
++
++#endif	// WEBKIT_INFO_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+new file mode 100644
+index 0000000..51fd930
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -0,0 +1,141 @@
++/*
++ * Copyright (C) 2010 Ryan Leavengood <leavengood@gmail.com>
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "public/WebPage.h"
++
++#include "APIProcessPoolConfiguration.h"
++#include "CacheModel.h"
++#include "PageLoadState.h"
++#include "ProcessTerminationReason.h"
++#include "WebPageProxy.h"
++#include "WebProcessPool.h"
++#include "WebView.h"
++#include "WebViewConstants.h"
++#include "WebsiteDataStore.h"
++#include <wtf/MainThread.h>
++#include <wtf/RefPtr.h>
++#include <wtf/RunLoop.h>
++
++using namespace WebKit;
++
++BWebPage::BWebPage(BWebView* webView)
++    : fWebView(webView)
++{
++}
++
++BWebPage::~BWebPage()
++{
++}
++
++WebProcessPool& BWebPage::sharedProcessPool()
++{
++    // One pool shared by every BWebView so tabs use a common WebProcess
++    // backing instead of one pool per view.
++    static WebProcessPool& sPool = []() -> WebProcessPool& {
++        Ref<API::ProcessPoolConfiguration> configuration = API::ProcessPoolConfiguration::create();
++        return WebProcessPool::create(configuration.get()).leakRef();
++    }();
++    return sPool;
++}
++
++void BWebPage::InitializeOnce()
++{
++    // Creating the pool initializes WebKit and makes this thread its main
++    // thread; RunLoop::run() then attaches the main run loop to the
++    // BApplication looper and returns.
++    sharedProcessPool();
++    RunLoop::run();
++}
++
++void BWebPage::ShutdownOnce()
++{
++    ensureOnMainRunLoop([] {
++        sharedProcessPool().terminateAllWebContentProcesses(ProcessTerminationReason::RequestedByClient);
++        WebsiteDataStore::forEachWebsiteDataStore([](WebsiteDataStore& dataStore) {
++            dataStore.terminateNetworkProcess();
++        });
++    });
++}
++
++void BWebPage::SetCacheModel(BWebKitCacheModel model)
++{
++    CacheModel cacheModel = model == B_WEBKIT_CACHE_MODEL_WEB_BROWSER
++        ? CacheModel::PrimaryWebBrowser : CacheModel::DocumentViewer;
++    ensureOnMainRunLoop([cacheModel] {
++        sharedProcessPool().setCacheModel(cacheModel);
++    });
++}
++
++void BWebPage::SetDownloadListener(const BMessenger&)
++{
++    // shortcut: no BWebDownload objects yet (step 3), so nothing is reported;
++    // downloads still complete on the Desktop.
++}
++
++status_t BWebPage::GetContentsAsMHTML(BDataIO&)
++{
++    return B_NOT_SUPPORTED;
++}
++
++void BWebPage::SetStatusMessage(const BString& status)
++{
++    callOnMainRunLoop([view = RefPtr { fWebView }, status] {
++        BWebPage* page = view->WebPage();
++        if (page->fStatusMessage == status)
++            return;
++        page->fStatusMessage = status;
++        BMessage message(SET_STATUS_TEXT);
++        message.AddString("text", status);
++        view->_Notify(message);
++    });
++}
++
++void BWebPage::ResendNotifications()
++{
++    callOnMainRunLoop([view = RefPtr { fWebView }] {
++        view->_SendNavigationCapabilities();
++
++        BMessage progress(LOAD_PROGRESS);
++        progress.AddFloat("progress", view->page()->pageLoadState().isLoading()
++            ? view->page()->pageLoadState().estimatedProgress() * 100 : 100);
++        view->_Notify(progress);
++
++        BMessage status(SET_STATUS_TEXT);
++        status.AddString("text", view->WebPage()->fStatusMessage);
++        view->_Notify(status);
++    });
++}
++
++void BWebPage::SendEditingCapabilities()
++{
++}
++
++void BWebPage::SendPageSource()
++{
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
+new file mode 100644
+index 0000000..c7d45d7
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.cpp
+@@ -0,0 +1,118 @@
++/*
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WebSettings.h"
++
++// shortcut: inert until step 4 (shared WebPreferences, proxy, data store
++// paths); WebKit2 runs with its defaults.
++
++BWebSettings::BWebSettings()
++{
++}
++
++BWebSettings::~BWebSettings()
++{
++}
++
++BWebSettings* BWebSettings::Default()
++{
++    static BWebSettings* sDefault = new BWebSettings;
++    return sDefault;
++}
++
++void BWebSettings::SetPersistentStoragePath(const BString&)
++{
++}
++
++void BWebSettings::SetIconDatabasePath(const BString&)
++{
++}
++
++void BWebSettings::ClearIconDatabase()
++{
++}
++
++void BWebSettings::SendIconForURL(const BString&, const BMessage&, const BMessenger&)
++{
++}
++
++void BWebSettings::SetOfflineStoragePath(const BString&)
++{
++}
++
++void BWebSettings::SetOfflineStorageDefaultQuota(int64)
++{
++}
++
++void BWebSettings::SetOfflineWebApplicationCachePath(const BString&)
++{
++}
++
++void BWebSettings::SetOfflineWebApplicationCacheQuota(int64)
++{
++}
++
++void BWebSettings::SetLocalStoragePath(const BString&)
++{
++}
++
++void BWebSettings::SetSerifFont(const BFont&)
++{
++}
++
++void BWebSettings::SetSansSerifFont(const BFont&)
++{
++}
++
++void BWebSettings::SetFixedFont(const BFont&)
++{
++}
++
++void BWebSettings::SetStandardFont(const BFont&)
++{
++}
++
++void BWebSettings::SetDefaultStandardFontSize(float)
++{
++}
++
++void BWebSettings::SetDefaultFixedFontSize(float)
++{
++}
++
++void BWebSettings::SetJavascriptEnabled(bool)
++{
++}
++
++void BWebSettings::SetProxyInfo(const BString&, uint32, BProxyType, const BString&, const BString&)
++{
++}
++
++void BWebSettings::Apply()
++{
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebSettings.h b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
+new file mode 100644
+index 0000000..59421c5
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebSettings.h
+@@ -0,0 +1,90 @@
++/*
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#ifndef _WEB_SETTINGS_H_
++#define _WEB_SETTINGS_H_
++
++#include <String.h>
++
++class BFont;
++class BMessage;
++class BMessenger;
++
++enum BProxyType {
++	B_PROXY_TYPE_HTTP = 0,
++	B_PROXY_TYPE_SOCKS4 = 1,
++	B_PROXY_TYPE_SOCKS4A = 2,
++	B_PROXY_TYPE_SOCKS5 = 3,
++	B_PROXY_TYPE_SOCKS5_HOSTNAME = 4
++};
++
++/*!
++ * \brief Engine settings, same API as WebKitLegacy.
++ *
++ * Not implemented yet on WebKit2: every setter is accepted and ignored, the
++ * engine runs with its defaults (no persistent storage path, no proxy, default
++ * fonts).
++ */
++class __attribute__ ((visibility ("default"))) BWebSettings {
++public:
++	static	BWebSettings*		Default();
++
++	static	void				SetPersistentStoragePath(const BString& path = BString());
++	static	void				SetIconDatabasePath(const BString& path);
++	static	void				ClearIconDatabase();
++	static  void				SendIconForURL(const BString& url,
++									const BMessage& reply,
++									const BMessenger& target);
++	static	void				SetOfflineStoragePath(const BString& path);
++	static	void				SetOfflineStorageDefaultQuota(int64 maximumSize);
++	static	void				SetOfflineWebApplicationCachePath(const BString& path);
++	static	void				SetOfflineWebApplicationCacheQuota(int64 maximumSize);
++
++			void				SetLocalStoragePath(const BString& path);
++
++			void				SetSerifFont(const BFont& font);
++			void				SetSansSerifFont(const BFont& font);
++			void				SetFixedFont(const BFont& font);
++			void				SetStandardFont(const BFont& font);
++			void				SetDefaultStandardFontSize(float size);
++			void				SetDefaultFixedFontSize(float size);
++			void				SetJavascriptEnabled(bool enable);
++
++	static	void				SetProxyInfo(const BString& host = "",
++									uint32 port = 0,
++									BProxyType type = B_PROXY_TYPE_HTTP,
++									const BString& username = "",
++									const BString& password = "");
++
++			void				Apply();
++
++private:
++								BWebSettings();
++								~BWebSettings();
++};
++
++#endif // _WEB_SETTINGS_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 396cb51..d5846fe 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2019, 2024 Haiku, Inc. All rights reserved.
++ * Copyright (C) 2019, 2024, 2026 Haiku, Inc. All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+  * modification, are permitted provided that the following conditions
+@@ -26,15 +26,18 @@
+ #include "config.h"
+ #include "WebView.h"
+ 
+-#include <cmath>
+-
+ #include "APIContentWorld.h"
+ #include "APINavigation.h"
+ #include "APIPageConfiguration.h"
+-#include "APIProcessPoolConfiguration.h"
+ #include "APIUserStyleSheet.h"
++#include "DrawingAreaProxy.h"
+ #include "FindClientHaiku.h"
++#include "NativeWebKeyboardEvent.h"
++#include "NativeWebMouseEvent.h"
++#include "NativeWebWheelEvent.h"
+ #include "NavigationClient.h"
++#include "PageClientImplHaiku.h"
++#include "PageLoadState.h"
+ #include "PageLoadStateObserver.h"
+ #include "WebFindOptions.h"
+ #include "WebInspectorUIProxy.h"
+@@ -42,36 +45,61 @@
+ #include "WebPreferences.h"
+ #include "WebProcessPool.h"
+ #include "WebUserContentControllerProxy.h"
+-#include "WebViewBase.h"
++#include "WebViewConstants.h"
++#include "public/WebPage.h"
++#include <WebCore/ActivityState.h>
++#include <WebCore/IntRect.h>
++#include <WebCore/Region.h>
+ #include <WebCore/ResourceRequest.h>
+ #include <WebCore/UserStyleSheet.h>
+ #include <WebCore/UserStyleSheetTypes.h>
+-#include <wtf/FastMalloc.h>
++#include <wtf/FileSystem.h>
++#include <wtf/MainThread.h>
+ #include <wtf/RefPtr.h>
+ #include <wtf/RunLoop.h>
++#include <wtf/text/MakeString.h>
+ #include <wtf/text/WTFString.h>
+ 
+-#include <Looper.h>
+-#include <Message.h>
+-#include <Rect.h>
+-#include <View.h>
++#include <Autolock.h>
++#include <Entry.h>
++#include <LayoutUtils.h>
+ #include <Window.h>
+ 
++#include <algorithm>
++#include <cmath>
++
++#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
++#include "DrawingAreaProxyCoordinatedGraphics.h"
++#endif
++
+ using namespace WebKit;
++using namespace WebCore;
+ 
+-BWebView::BWebView(BWindow* myWindow)
+-    : fAppLooper(myWindow->Looper())
++BWebView::UserData::~UserData()
+ {
+-    RefPtr<API::PageConfiguration> config = API::PageConfiguration::create();
++}
++
++BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
++    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE)
++    , fPage(nullptr)
++    , fPageClient(nullptr)
++    , fObserver(nullptr)
++    , fWebPage(nullptr)
++    , fUserData(nullptr)
++    , fAutoHidePointer(false)
++    , fRefCount(1)
++    , fStateLock("BWebView state")
++{
++    Ref<API::PageConfiguration> config = API::PageConfiguration::create();
+ 
+-    RefPtr<WebPreferences> prefs = WebPreferences::create(String(), "WebKit2."_s, "WebKit2."_s);
++    Ref<WebPreferences> prefs = WebPreferences::create(String(), "WebKit2."_s, "WebKit2."_s);
+     prefs->setDeveloperExtrasEnabled(true);
+     prefs->setAcceleratedCompositingEnabled(false);
+     // Include links in the tab focus chain not just form controls.
+     prefs->setTabsToLinks(true);
+-    config->setPreferences(std::move(prefs));
++    config->setPreferences(prefs.ptr());
+ 
+-    config->setProcessPool(RefPtr<WebProcessPool> { &sharedProcessPool() });
++    config->setProcessPool(&BWebPage::sharedProcessPool());
+ 
+     // Force a visible focus ring on keyboard-focused elements even when the
+     // page's CSS uses `outline: none` on :focus.
+@@ -85,112 +113,405 @@ BWebView::BWebView(BWindow* myWindow)
+     config->userContentController().addUserStyleSheet(
+         API::UserStyleSheet::create(WTF::move(focusSheet), API::ContentWorld::pageContentWorldSingleton()).get());
+ 
+-    fWebViewBase = WebViewBase::create("Webkit", BRect(0, 0, 0, 0), myWindow, *config.get());
++    _Init(config.get());
++    _InstallClients();
++}
++
++BWebView::BWebView(const char* name, const API::PageConfiguration& configuration)
++    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE)
++    , fPage(nullptr)
++    , fPageClient(nullptr)
++    , fObserver(nullptr)
++    , fWebPage(nullptr)
++    , fUserData(nullptr)
++    , fAutoHidePointer(false)
++    , fRefCount(1)
++    , fStateLock("BWebView state")
++{
++    _Init(configuration);
++}
+ 
+-    // WTF::RunLoop::run() is called once by App::ReadyToRun()
+-    // after all views are initialized.
++BWebView::~BWebView()
++{
++    if (fObserver) {
++        fPage->pageLoadState().removeObserver(*fObserver);
++        fObserver->deref();
++    }
++    close();
++    fPage->deref();
++    delete fPageClient;
++    delete fWebPage;
++    delete fUserData;
+ }
+ 
+-// Destructor required here because PageLoadStateObserver (member of BWebView)
+-// is completely known here and not elsewhere.
+-BWebView::~BWebView() = default;
++void BWebView::_Init(const API::PageConfiguration& pageConfig)
++{
++    fPageClient = new PageClientImpl(*this);
++    fWebPage = new BWebPage(this);
++
++    auto config = pageConfig.copy();
++    WebProcessPool& processPool = config->processPool();
++    fPage = &processPool.createWebPage(*fPageClient, WTF::move(config)).leakRef();
++    fPage->initializeWebPage(Site(aboutBlankURL()), { }, { });
++
++    // The view starts empty; FrameResized() sets the real size once laid out.
++    if (fPage->drawingArea())
++        fPage->drawingArea()->setSize(IntSize(1, 1));
++
++    SetViewColor(B_TRANSPARENT_COLOR);
++}
+ 
+-void BWebView::navigationCallbacks()
++void BWebView::_InstallClients()
+ {
+-    fWebViewBase->page()->setNavigationClient(makeUniqueRef<NavigationClient>(this));
+-    fWebViewBase->page()->setFindClient(makeUnique<FindClientHaiku>(this));
++    fPage->setNavigationClient(makeUniqueRef<NavigationClient>(this));
++    fPage->setFindClient(makeUnique<FindClientHaiku>(this));
+ 
+-    fObserver = adoptRef(*new PageLoadStateObserver(this, fAppLooper));
+-    fWebViewBase->page()->pageLoadState().addObserver(*fObserver);
++    fObserver = &adoptRef(*new PageLoadStateObserver(this)).leakRef();
++    fPage->pageLoadState().addObserver(*fObserver);
+ }
+ 
+-void BWebView::loadURIRequest(const char* uri)
++void BWebView::ref() const
+ {
+-    BMessage message(URL_LOAD_HANDLE);
+-    message.AddString("url", uri);
+-    be_app->PostMessage(&message);
++    atomic_add(&fRefCount, 1);
+ }
+ 
+-void BWebView::paintContent()
++void BWebView::deref() const
+ {
+-    fWebViewBase->LockLooper();
+-    fWebViewBase->Invalidate();
+-    fWebViewBase->UnlockLooper();
++    if (atomic_add(&fRefCount, -1) == 1)
++        delete this;
+ }
+ 
+-WebViewBase* BWebView::getRenderView()
++void BWebView::Shutdown()
+ {
+-    return fWebViewBase.get();
++    // Close on the main run loop, then drop the application's reference.
++    // Queued work still holds its own references, so the view is deleted
++    // after it has run.
++    callOnMainRunLoop([this] {
++        if (fObserver) {
++            fPage->pageLoadState().removeObserver(*fObserver);
++            fObserver->deref();
++            fObserver = nullptr;
++        }
++        if (auto* inspector = fPage->inspector())
++            inspector->close();
++        if (!fPage->isClosed())
++            fPage->close();
++        fListener = BMessenger();
++        deref();
++    });
+ }
+ 
+-const char* BWebView::getCurrentURL()
++WebPageProxy* BWebView::page() const
+ {
+-    return fWebViewBase->currentURL();
++    return fPage;
+ }
+ 
+-void BWebView::loadURI(BMessage* message)
++void BWebView::close()
+ {
+-    const char* uri;
+-    if (message->FindString("url", &uri) != B_OK)
++    if (fPage->isClosed())
+         return;
+ 
+-    WebCore::ResourceRequest request { URL { WTF::String::fromUTF8(uri) } };
+-    fWebViewBase->page()->loadRequest(std::move(request));
++    // WebPageProxy::close() must run on the main run loop; hop over since we're
++    // called from the BWindow looper thread.
++    callOnMainRunLoop([page = Ref { *fPage }] {
++        if (!page->isClosed())
++            page->close();
++    });
++}
++
++// #pragma mark - BView hooks
++
++void BWebView::AttachedToWindow()
++{
++    BView::AttachedToWindow();
++    // Sync WindowIsActive on attach, since WindowActivated() won't fire if the window was already active.
++    BWindow* window = Window();
++    bool active = window && window->IsActive();
++    fPageClient->setWindowActive(active);
++    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
++
++    callOnMainRunLoop([protectedThis = RefPtr { this }, listener = BMessenger(window)] {
++        protectedThis->fListener = listener;
++    });
+ }
+ 
+-void BWebView::goForward()
++void BWebView::DetachedFromWindow()
+ {
+-    fWebViewBase->page()->goForward();
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fListener = BMessenger();
++    });
++    BView::DetachedFromWindow();
+ }
+ 
+-void BWebView::goBackward()
++void BWebView::MouseDown(BPoint where)
+ {
+-    fWebViewBase->page()->goBack();
++    MakeFocus(true);
++    BView::MouseDown(where);
+ }
+ 
+-void BWebView::stop()
++void BWebView::FrameResized(float newWidth, float newHeight)
+ {
+-    fWebViewBase->page()->stopLoading();
++#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
++    auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(fPage->drawingArea());
++    if (!drawingArea)
++        return;
++    // FrameResized gets Bounds().Width()/Height(), one less than the pixel size.
++    drawingArea->setSize(IntSize(newWidth + 1, newHeight + 1));
++#endif
+ }
+ 
+-double BWebView::progress()
++static const char* editCommandForMessage(uint32 what)
+ {
+-    return fWebViewBase->page()->estimatedProgress();
++    switch (what) {
++    case B_CUT:
++        return "Cut";
++    case B_COPY:
++        return "Copy";
++    case B_PASTE:
++        return "Paste";
++    case B_SELECT_ALL:
++        return "SelectAll";
++    case B_UNDO:
++        return "Undo";
++    case B_REDO:
++        return "Redo";
++    }
++    return nullptr;
+ }
+ 
+-bool BWebView::isLoading()
++void BWebView::MessageReceived(BMessage* message)
+ {
+-    return fWebViewBase->page()->pageLoadState().isLoading();
++    switch (message->what) {
++    case B_MOUSE_WHEEL_CHANGED: {
++        // Cmd+wheel is a zoom gesture, not scroll — swallow it. B_MOUSE_WHEEL_CHANGED
++        // doesn't populate "modifiers" on Haiku, so read current modifier state instead.
++        float deltaY = 0.0f;
++        message->FindFloat("be:wheel_delta_y", &deltaY);
++        if ((::modifiers() & B_COMMAND_KEY) && deltaY != 0.0f) {
++            if (BWindow* window = Window()) {
++                BMessage zoom(ZOOM_REQUESTED);
++                zoom.AddFloat("delta_y", deltaY);
++                window->PostMessage(&zoom);
++            }
++            break;
++        }
++
++        // current cursor location so hit-testing targets the element under the pointer
++        BPoint where;
++        uint32 buttons;
++        GetMouse(&where, &buttons, false);
++        message->AddPoint("be:view_where", where);
++        message->AddPoint("screen_where", ConvertToScreen(where));
++        callOnMainRunLoop([protectedThis = RefPtr { this }, message = *message]() {
++            protectedThis->fPage->handleNativeWheelEvent(NativeWebWheelEvent::create(&message));
++        });
++        break;
++    }
++    case B_MOUSE_DOWN:
++        // Keep pointer events flowing for the duration of this drag,
++        // even after the cursor leaves the view bounds
++        SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
++        [[fallthrough]];
++    case B_MOUSE_UP:
++        MakeFocus(true);
++        [[fallthrough]];
++    case B_MOUSE_MOVED: {
++        callOnMainRunLoop([protectedThis = RefPtr { this }, message = *message]() {
++            protectedThis->fPage->handleMouseEvent(NativeWebMouseEvent::create(&message));
++        });
++        break;
++    }
++    case B_KEY_DOWN:
++    case B_KEY_UP:
++    case B_UNMAPPED_KEY_DOWN:
++    case B_UNMAPPED_KEY_UP:
++        callOnMainRunLoop([protectedThis = RefPtr { this }, message = *message]() {
++            protectedThis->fPage->handleKeyboardEvent(NativeWebKeyboardEvent::create(&message));
++        });
++        break;
++    case B_CUT:
++    case B_COPY:
++    case B_PASTE:
++    case B_SELECT_ALL:
++    case B_UNDO:
++    case B_REDO: {
++        String command = String::fromLatin1(editCommandForMessage(message->what));
++        callOnMainRunLoop([protectedThis = RefPtr { this }, command] {
++            protectedThis->fPage->executeEditCommand(command);
++        });
++        break;
++    }
++    default:
++        BView::MessageReceived(message);
++        break;
++    }
+ }
+ 
+-const char* BWebView::title()
++void BWebView::MakeFocus(bool focused)
+ {
+-    return fWebViewBase->page()->pageLoadState().title().utf8().data();
++    bool wasFocused = IsFocus();
++    BView::MakeFocus(focused);
++    fPageClient->setViewFocused(focused);
++    fPage->setFocus(focused);
++    fPage->activityStateDidChange({ WebCore::ActivityState::IsFocused,
++        WebCore::ActivityState::WindowIsActive });
++
++    // When focus enters the WebView because of Tab (or Shift+Tab), hand focus
++    // to the first (or last) focusable element in the page
++    if (focused && !wasFocused && Looper()) {
++        BMessage* current = Looper()->CurrentMessage();
++        if (current && (current->what == B_KEY_DOWN)) {
++            const char* bytes = nullptr;
++            if (current->FindString("bytes", &bytes) == B_OK && bytes && bytes[0] == B_TAB) {
++                int32 modifiers = 0;
++                current->FindInt32("modifiers", &modifiers);
++                bool forward = (modifiers & B_SHIFT_KEY) == 0;
++                fPage->setInitialFocus(forward, false, nullptr, [] { });
++            }
++        }
++    }
+ }
+ 
+-void BWebView::toggleInspector()
++void BWebView::Draw(BRect update)
+ {
+-    if (!fWebViewBase)
++#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
++    if (!fPage->drawingArea()) {
++        // No DrawingArea yet: paint solid white so we don't show stale screen content.
++        PushState();
++        SetHighColor(255, 255, 255);
++        FillRect(update);
++        PopState();
+         return;
++    }
+ 
+-    // show()/close() both RELEASE_ASSERT the main thread
+-    RunLoop::mainSingleton().dispatch([view = RefPtr { fWebViewBase }] {
+-        auto* page = view->page();
+-        if (!page)
++    IntRect updateArea(update);
++
++    callOnMainRunLoop([protectedThis = RefPtr { this }, updateArea]() {
++        // The drawing area goes away when the page closes.
++        auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(protectedThis->fPage->drawingArea());
++        if (!drawingArea)
+             return;
+-        auto* inspector = page->inspector();
+-        if (!inspector)
++        // Guard against the view being detached while a paint was in flight.
++        if (!protectedThis->LockLooper())
+             return;
+-        if (inspector->isVisible())
+-            inspector->close();
+-        else
+-            inspector->show();
++        WebCore::Region unpainted;
++
++        // TODO: Is it possible to make this not require being called from the
++        // main thread?
++        drawingArea->paint(protectedThis.get(), updateArea, unpainted);
++
++        protectedThis->UnlockLooper();
++    });
++#endif
++}
++
++void BWebView::WindowActivated(bool active)
++{
++    // Called when window becomes active/inactive
++    fPageClient->setWindowActive(active);
++    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
++}
++
++BSize BWebView::MinSize()
++{
++    return BLayoutUtils::ComposeSize(ExplicitMinSize(), BSize(100, 100));
++}
++
++BSize BWebView::MaxSize()
++{
++    return BLayoutUtils::ComposeSize(ExplicitMaxSize(),
++        BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
++}
++
++BSize BWebView::PreferredSize()
++{
++    return BLayoutUtils::ComposeSize(ExplicitPreferredSize(), BSize(640, 480));
++}
++
++// #pragma mark - WebKitLegacy API
++
++BString BWebView::MainFrameTitle() const
++{
++    BAutolock lock(fStateLock);
++    return fTitle;
++}
++
++BString BWebView::MainFrameRequestedURL() const
++{
++    BAutolock lock(fStateLock);
++    return fRequestedURL;
++}
++
++BString BWebView::MainFrameURL() const
++{
++    BAutolock lock(fStateLock);
++    return fURL;
++}
++
++// Same fix-ups as WebKitLegacy's BWebFrame::LoadURL: local paths become file
++// URLs, strings that do not parse as a URL get "http://".
++static URL urlFromUserString(BString string)
++{
++    string.Trim();
++    if (BEntry(string.String()).Exists())
++        return URL::fileURLWithFileSystemPath(String::fromUTF8(string.String()));
++
++    URL url { String::fromUTF8(string.String()) };
++    if (!url.isValid())
++        url = URL { makeString("http://"_s, String::fromUTF8(string.String())) };
++    return url;
++}
++
++void BWebView::LoadURL(const char* urlString, bool aquireFocus)
++{
++    URL url = urlFromUserString(urlString);
++    if (url.isEmpty())
++        return;
++
++    {
++        BAutolock lock(fStateLock);
++        fRequestedURL = url.string().utf8().data();
++    }
++
++    callOnMainRunLoop([protectedThis = RefPtr { this }, url = url.isolatedCopy()]() mutable {
++        protectedThis->fPage->loadRequest(ResourceRequest { WTF::move(url) });
++    });
++
++    // Always focus the web view after firing off a load request.
++    // This behavior is also observed in Firefox.
++    if (aquireFocus && LockLooper()) {
++        if (!IsFocus())
++            MakeFocus(true);
++        UnlockLooper();
++    }
++}
++
++void BWebView::Reload()
++{
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->reload({ });
++    });
++}
++
++void BWebView::GoBack()
++{
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->goBack();
++    });
++}
++
++void BWebView::GoForward()
++{
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->goForward();
+     });
+ }
+ 
+-void BWebView::setInspectorHost(BView* host)
++void BWebView::StopLoading()
+ {
+-    fWebViewBase->setInspectorHostView(host);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->stopLoading();
++    });
+ }
+ 
+ // UI zoom bounds are ours to define — WebPageProxy::min/maxPageZoomFactor()
+@@ -199,90 +520,117 @@ static const double kZoomStep = std::pow(2.0, 0.25);
+ static constexpr double kMinZoom = 0.5;
+ static constexpr double kMaxZoom = 3.0;
+ 
+-static double clampZoom(double z)
++// direction: 1 zooms in, -1 out, 0 resets text and page zoom.
++static void changeZoom(WebPageProxy& page, int direction, bool textOnly)
+ {
+-    if (z < kMinZoom)
+-        return kMinZoom;
+-    if (z > kMaxZoom)
+-        return kMaxZoom;
+-    return z;
++    if (!direction) {
++        page.setPageAndTextZoomFactors(1.0, 1.0);
++        return;
++    }
++    double factor = textOnly ? page.textZoomFactor() : page.pageZoomFactor();
++    factor = std::clamp(direction > 0 ? factor * kZoomStep : factor / kZoomStep, kMinZoom, kMaxZoom);
++    if (textOnly)
++        page.setTextZoomFactor(factor);
++    else
++        page.setPageZoomFactor(factor);
+ }
+ 
+-void BWebView::zoomIn()
++void BWebView::IncreaseZoomFactor(bool textOnly)
+ {
+-    if (!fWebViewBase)
+-        return;
+-    auto* page = fWebViewBase->page();
+-    if (!page)
+-        return;
+-    page->setPageZoomFactor(clampZoom(page->pageZoomFactor() * kZoomStep));
++    callOnMainRunLoop([protectedThis = RefPtr { this }, textOnly] {
++        changeZoom(*protectedThis->fPage, 1, textOnly);
++    });
+ }
+ 
+-void BWebView::zoomOut()
++void BWebView::DecreaseZoomFactor(bool textOnly)
+ {
+-    if (!fWebViewBase)
+-        return;
+-    auto* page = fWebViewBase->page();
+-    if (!page)
+-        return;
+-    page->setPageZoomFactor(clampZoom(page->pageZoomFactor() / kZoomStep));
++    callOnMainRunLoop([protectedThis = RefPtr { this }, textOnly] {
++        changeZoom(*protectedThis->fPage, -1, textOnly);
++    });
+ }
+ 
+-void BWebView::resetZoom()
++void BWebView::ResetZoomFactor()
+ {
+-    if (!fWebViewBase)
+-        return;
+-    auto* page = fWebViewBase->page();
+-    if (!page)
+-        return;
+-    page->setPageZoomFactor(1.0);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        changeZoom(*protectedThis->fPage, 0, false);
++    });
+ }
+ 
+-void BWebView::detach()
++void BWebView::FindString(const char* string, bool forward, bool caseSensitive,
++    bool wrapSelection, bool)
+ {
+-    WebViewBase* renderView = getRenderView();
+-    if (!renderView)
++    if (!string)
+         return;
+ 
+-    // Detach from view hierarchy before destruction:
+-    if (renderView->Parent())
+-        renderView->RemoveSelf();
++    OptionSet<WebKit::FindOptions> options;
++    if (!caseSensitive)
++        options.add(WebKit::FindOptions::CaseInsensitive);
++    if (wrapSelection)
++        options.add(WebKit::FindOptions::WrapAround);
++    if (!forward)
++        options.add(WebKit::FindOptions::Backwards);
+ 
+-    renderView->close();
++    callOnMainRunLoop([protectedThis = RefPtr { this }, query = String::fromUTF8(string), options] {
++        protectedThis->fPage->findString(query, options, 1);
++    });
+ }
+ 
++void BWebView::SetAutoHidePointer(bool doIt)
++{
++    fAutoHidePointer = doIt;
++}
+ 
+-void BWebView::shutdown()
++void BWebView::SetUserData(UserData* userData)
+ {
+-    if (!fWebViewBase)
++    if (fUserData == userData)
+         return;
+ 
+-    // Close any open inspector first
+-    if (auto* page = fWebViewBase->page()) {
+-        if (auto* inspector = page->inspector())
+-            inspector->close();
+-    }
++    delete fUserData;
++    fUserData = userData;
++}
++
++BWebView::UserData* BWebView::GetUserData() const
++{
++    return fUserData;
++}
++
++// #pragma mark - WebKit2 extensions
++
++void BWebView::cut()
++{
++    fPage->executeEditCommand("Cut"_s);
++}
+ 
+-    detach();
++void BWebView::copy()
++{
++    fPage->executeEditCommand("Copy"_s);
++}
+ 
+-    // Drop RefPtrs here on the main thread
+-    // so the destructor chain satisfies the main-thread RELEASE_ASSERT.
+-    fObserver = nullptr;
+-    fWebViewBase = nullptr;
++void BWebView::paste()
++{
++    fPage->executeEditCommand("Paste"_s);
+ }
+ 
+-WebProcessPool& BWebView::sharedProcessPool()
++void BWebView::setInspectorHostView(BView* host)
+ {
+-    // One pool shared by every BWebView so tabs use a common WebProcess
+-    // backing instead of one pool per view.
+-    static WebProcessPool& sPool = []() -> WebProcessPool& {
+-        RefPtr<API::ProcessPoolConfiguration> apiConfiguration = API::ProcessPoolConfiguration::create();
+-        return WebProcessPool::create(*apiConfiguration.get()).leakRef();
+-    }();
+-    return sPool;
++    fPageClient->setInspectorHostView(host);
++}
++
++void BWebView::toggleInspector()
++{
++    // show()/close() both RELEASE_ASSERT the main thread
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        auto* inspector = protectedThis->fPage->inspector();
++        if (!inspector)
++            return;
++        if (inspector->isVisible())
++            inspector->close();
++        else
++            inspector->show();
++    });
+ }
+ 
+-// Reset WebKit's find state before a fresh query: hideFindUI() clears the stale match index, 
++// Reset WebKit's find state before a fresh query: hideFindUI() clears the stale match index,
+ // clearSelection() clears the DOM selection findString() uses as its search anchor.
+ static void resetFindState(WebPageProxy& page)
+ {
+@@ -292,39 +640,60 @@ static void resetFindState(WebPageProxy& page)
+ 
+ void BWebView::findString(const char* text, bool backwards, bool isNewSearch)
+ {
+-    if (!fWebViewBase || !text)
++    if (!text)
+         return;
+ 
+     // DetermineMatchIndex makes FindController recompute the count/cursor;
+-    OptionSet<FindOptions> options {
+-        FindOptions::CaseInsensitive,
+-        FindOptions::WrapAround,
+-        FindOptions::DetermineMatchIndex,
++    OptionSet<WebKit::FindOptions> options {
++        WebKit::FindOptions::CaseInsensitive,
++        WebKit::FindOptions::WrapAround,
++        WebKit::FindOptions::DetermineMatchIndex,
+     };
+     if (backwards)
+-        options.add(FindOptions::Backwards);
++        options.add(WebKit::FindOptions::Backwards);
+     // Only rebuild the highlight overlay on a new query
+     if (isNewSearch)
+-        options.add(FindOptions::ShowHighlight);
++        options.add(WebKit::FindOptions::ShowHighlight);
+ 
+-    WTF::String query = WTF::String::fromUTF8(text);
+-    RunLoop::mainSingleton().dispatch([view = RefPtr { fWebViewBase }, query, options, isNewSearch] {
+-        auto* page = view->page();
+-        if (!page)
+-            return;
++    callOnMainRunLoop([protectedThis = RefPtr { this }, query = String::fromUTF8(text), options, isNewSearch] {
++        auto& page = *protectedThis->fPage;
+         if (isNewSearch)
+-            resetFindState(*page);
+-        page->findString(query, options, std::numeric_limits<unsigned>::max());
++            resetFindState(page);
++        page.findString(query, options, std::numeric_limits<unsigned>::max());
+     });
+ }
+ 
+ void BWebView::hideFindUI()
+ {
+-    if (!fWebViewBase)
+-        return;
+-    RunLoop::mainSingleton().dispatch([view = RefPtr { fWebViewBase }] {
+-        if (auto* page = view->page())
+-            page->hideFindUI();
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->hideFindUI();
+     });
+ }
+ 
++// #pragma mark - Notifications (main run loop)
++
++void BWebView::_Notify(BMessage& message)
++{
++    ASSERT(isMainRunLoop());
++    message.AddPointer("view", this);
++    fListener.SendMessage(&message);
++}
++
++void BWebView::_UpdateCachedState()
++{
++    ASSERT(isMainRunLoop());
++    auto& state = fPage->pageLoadState();
++    BAutolock lock(fStateLock);
++    fTitle = state.title().utf8().data();
++    fURL = state.url().string().utf8().data();
++}
++
++void BWebView::_SendNavigationCapabilities()
++{
++    auto& state = fPage->pageLoadState();
++    BMessage message(UPDATE_NAVIGATION_INTERFACE);
++    message.AddBool("can go backward", state.canGoBack());
++    message.AddBool("can go forward", state.canGoForward());
++    message.AddBool("can stop", state.isLoading());
++    _Notify(message);
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index 430f0ea..cf945a0 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -1,5 +1,5 @@
+ /*
+- * Copyright (C) 2019 Haiku, Inc. All rights reserved.
++ * Copyright (C) 2019, 2026 Haiku, Inc. All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+  * modification, are permitted provided that the following conditions
+@@ -24,55 +24,207 @@
+  */
+ #pragma once
+ 
+-#include <wtf/RefPtr.h>
++// Public Haiku WebKit2 API. This header (and WebPage.h, WebWindow.h,
++// WebSettings.h, WebDownload.h, WebKitInfo.h, WebViewConstants.h) mirrors the
++// WebKitLegacy Haiku API of the same names, so applications written for
++// WebKitLegacy build against WebKit2 with few or no changes. It must only
++// include Haiku headers: applications compile it outside the WebKit tree.
+ 
+-#include <memory>
+-#include <Rect.h>
++#include <Locker.h>
++#include <Messenger.h>
++#include <String.h>
++#include <View.h>
+ 
+-class BLooper;
+-class BMessage;
+-class BView;
+-class BWindow;
++class BWebPage;
++
++namespace API {
++class PageConfiguration;
++}
++
++namespace BPrivate {
++namespace Network {
++class BUrlContext;
++}
++}
+ 
+ namespace WebKit {
++class PageClientImpl;
+ class PageLoadStateObserver;
+-class WebProcessPool;
+-class WebViewBase;
++class WebPageProxy;
+ }
+ 
+-class BWebView {
++class NavigationClient;
++
++/*!
++ * \brief A BView showing one web page.
++ *
++ * The page itself runs in a WebProcess; this view forwards input to it and
++ * draws what it renders. Notifications (LOAD_*, TITLE_CHANGED, ... from
++ * WebViewConstants.h) are posted to the window the view is attached to,
++ * normally a BWebWindow.
++ *
++ * Methods may be called from the window thread. Calls into the engine are
++ * forwarded to the BApplication thread, which runs the WebKit main loop.
++ *
++ * Lifetime: a BWebView is not deleted with \c delete. Remove it from its
++ * parent, then call Shutdown(); the view deletes itself once the engine has
++ * let go of it.
++ */
++class __attribute__ ((visibility ("default"))) BWebView : public BView {
++public:
++	/*! \brief Base class for data an application attaches to a view. */
++	class UserData {
++	public:
++		virtual					~UserData();
++	};
++
+ public:
+-    BWebView(BWindow*);
+-    ~BWebView();
+-    void loadURIRequest(const char* uri);
+-    void loadURI(BMessage*);
+-    void goForward();
+-    void goBackward();
+-    void stop();
+-    void paintContent();
+-    WebKit::WebViewBase* getRenderView();
+-    const char* getCurrentURL();
+-    BLooper* getAppLooper() { return fAppLooper; }
+-    void detach();
+-
+-    void navigationCallbacks();
+-    double progress();
+-    bool isLoading();
+-    const char* title();
+-    void toggleInspector();
+-    void setInspectorHost(BView*);
+-    void zoomIn();
+-    void zoomOut();
+-    void resetZoom();
+-    void shutdown();
+-    void findString(const char* text, bool backwards, bool isNewSearch);
+-    void hideFindUI();
++	/*!
++	 * \brief Creates a view with a new page in the shared process pool.
++	 * \param name The BView name.
++	 * \param context Ignored; cookies and the network stack live in the
++	 *        NetworkProcess. Kept for WebKitLegacy source compatibility.
++	 */
++								BWebView(const char* name,
++									BPrivate::Network::BUrlContext* context
++										= nullptr);
++
++	/*!
++	 * \brief Creates a view for a page with the given configuration.
++	 *
++	 * WebKit internal (inspector frontend). No notifications are installed.
++	 */
++								BWebView(const char* name,
++									const API::PageConfiguration& configuration);
++
++	/*!
++	 * \brief Closes the page and releases the application's reference.
++	 *
++	 * The view must already be removed from its parent. It is deleted on the
++	 * BApplication thread once no queued engine work refers to it.
++	 */
++			void				Shutdown();
++
++	// BView hooks
++	virtual	void				AttachedToWindow();
++	virtual	void				DetachedFromWindow();
++	virtual	void				Draw(BRect updateRect);
++	virtual	void				FrameResized(float width, float height);
++	virtual	void				MessageReceived(BMessage* message);
++	virtual	void				MakeFocus(bool focused = true);
++	virtual	void				MouseDown(BPoint where);
++	virtual	void				WindowActivated(bool active);
++	virtual	BSize				MinSize();
++	virtual	BSize				MaxSize();
++	virtual	BSize				PreferredSize();
++
++	// WebKitLegacy API
++
++	/*! \brief The per-view page object (status text, notifications). */
++			BWebPage*			WebPage() const { return fWebPage; }
++
++	/*! \brief Title of the main frame, empty if none. */
++			BString				MainFrameTitle() const;
++	/*!
++	 * \brief URL the current main frame load was started with, before
++	 *        redirects; empty before the first load.
++	 */
++			BString				MainFrameRequestedURL() const;
++	/*! \brief URL of the loading or loaded main frame document. */
++			BString				MainFrameURL() const;
++
++	/*!
++	 * \brief Starts loading \a urlString in the main frame.
++	 * \param aquireFocus Make this view the focus view.
++	 */
++			void				LoadURL(const char* urlString,
++									bool aquireFocus = true);
++			void				Reload();
++			void				GoBack();
++			void				GoForward();
++			void				StopLoading();
++
++	/*! \param textOnly Scale text only instead of the whole page. */
++			void				IncreaseZoomFactor(bool textOnly);
++	/*! \param textOnly Scale text only instead of the whole page. */
++			void				DecreaseZoomFactor(bool textOnly);
++			void				ResetZoomFactor();
++
++	/*!
++	 * \brief Finds and selects the next match of \a string.
++	 * \param startInSelection Ignored.
++	 */
++			void				FindString(const char* string,
++									bool forward = true,
++									bool caseSensitive = false,
++									bool wrapSelection = true,
++									bool startInSelection = false);
++
++	/*! \brief Stored only; pointer hiding is not implemented yet. */
++			void				SetAutoHidePointer(bool doIt);
++
++	/*! \brief Attaches \a userData to the view; the view takes ownership. */
++			void				SetUserData(UserData* userData);
++			UserData*			GetUserData() const;
++
++	// WebKit2 extensions (MiniBrowser and port internals; WebKit naming)
++
++	/*! \brief The page proxy; use on the BApplication thread only. */
++			WebKit::WebPageProxy* page() const;
++	/*! \brief Closes the page without releasing the view. */
++			void				close();
++
++			void				cut();
++			void				copy();
++			void				paste();
++
++	/*! \brief Embeds the inspector frontend into \a host instead of a window. */
++			void				setInspectorHostView(BView* host);
++			void				toggleInspector();
++
++	/*!
++	 * \brief Finds \a text with match counting and highlighting; results are
++	 *        posted to the window as DID_UPDATE_FIND_MATCHES.
++	 * \param isNewSearch Reset the match index and redraw highlights.
++	 */
++			void				findString(const char* text, bool backwards,
++									bool isNewSearch);
++			void				hideFindUI();
++
++	/*! \brief Reference counting for RefPtr<BWebView> inside WebKit. */
++			void				ref() const;
++			void				deref() const;
+ 
+ private:
+-    static WebKit::WebProcessPool& sharedProcessPool();
++	friend class BWebPage;
++	friend class NavigationClient;
++	friend class WebKit::PageLoadStateObserver;
+ 
+-    RefPtr<WebKit::WebViewBase> fWebViewBase;
+-    RefPtr<WebKit::PageLoadStateObserver> fObserver;
+-    BLooper* fAppLooper;
+-};
++	virtual						~BWebView();
++
++			void				_Init(const API::PageConfiguration&);
++			void				_InstallClients();
++
++	// Called on the BApplication thread only.
++			void				_Notify(BMessage& message);
++			void				_UpdateCachedState();
++			void				_SendNavigationCapabilities();
+ 
++private:
++			WebKit::WebPageProxy* fPage;
++			WebKit::PageClientImpl* fPageClient;
++			WebKit::PageLoadStateObserver* fObserver;
++			BWebPage*			fWebPage;
++			UserData*			fUserData;
++			bool				fAutoHidePointer;
++	mutable	int32				fRefCount;
++
++	// Target of notifications; BApplication thread only.
++			BMessenger			fListener;
++
++	// Copies of page state for the window thread, guarded by fStateLock.
++	mutable	BLocker				fStateLock;
++			BString				fTitle;
++			BString				fURL;
++			BString				fRequestedURL;
++};
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp b/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
+deleted file mode 100644
+index 9ab35a4..0000000
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.cpp
++++ /dev/null
+@@ -1,306 +0,0 @@
+-/*
+- * Copyright (C) 2019, 2024 Haiku, Inc. All rights reserved.
+- *
+- * Redistribution and use in source and binary forms, with or without
+- * modification, are permitted provided that the following conditions
+- * are met:
+- * 1. Redistributions of source code must retain the above copyright
+- *    notice, this list of conditions and the following disclaimer.
+- * 2. Redistributions in binary form must reproduce the above copyright
+- *    notice, this list of conditions and the following disclaimer in the
+- *    documentation and/or other materials provided with the distribution.
+- *
+- * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
+- * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
+- * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
+- * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
+- * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+- * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+- * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+- * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+- * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+- * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
+- * THE POSSIBILITY OF SUCH DAMAGE.
+- */
+-#include "config.h"
+-#include "WebViewBase.h"
+-
+-#include "APIPageConfiguration.h"
+-#include "DrawingAreaProxy.h"
+-
+-#include "NativeWebMouseEvent.h"
+-#include "NativeWebKeyboardEvent.h"
+-#include "NativeWebWheelEvent.h"
+-
+-#include "Logging.h"
+-#include "PageClientImplHaiku.h"
+-#include "PageLoadState.h"
+-#include "ProcessTerminationReason.h"
+-#include "WebPageGroup.h"
+-#include "WebPageProxy.h"
+-#include "WebProcessPool.h"
+-#include "WebProcessProxy.h"
+-#include "WebsiteDataStore.h"
+-#include "WebViewConstants.h"
+-#include <WebCore/ActivityState.h>
+-#include "WebCore/IntRect.h"
+-#include "WebCore/Region.h"
+-#include "wtf/MainThread.h"
+-
+-#include <LayoutUtils.h>
+-#include <Window.h>
+-
+-#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
+-#include "DrawingAreaProxyCoordinatedGraphics.h"
+-#endif
+-
+-using namespace WebKit;
+-using namespace WebCore;
+-
+-WebViewBase::WebViewBase(const char* name, BRect rect, BWindow* parentWindow,
+-    const API::PageConfiguration& pageConfig)
+-    : BView(name, B_WILL_DRAW | B_FRAME_EVENTS | B_FULL_UPDATE_ON_RESIZE | B_NAVIGABLE)
+-    , fPageClient(makeUniqueWithoutRefCountedCheck<PageClientImpl>(*this))
+-{
+-    auto config = pageConfig.copy();
+-
+-    WebProcessPool& processPool = config->processPool();
+-    fPage = processPool.createWebPage(*fPageClient, std::move(config));
+-    fPage->initializeWebPage(Site(aboutBlankURL()), {}, {});
+-
+-    // BRect is inclusive: a view of N pixels has right - left == N - 1.
+-    IntSize initialSize(rect.IntegerWidth() + 1, rect.IntegerHeight() + 1);
+-    if (fPage->drawingArea())
+-        fPage->drawingArea()->setSize(initialSize);
+-
+-    SetViewColor(B_TRANSPARENT_COLOR);
+-}
+-
+-void WebViewBase::MouseDown(BPoint where)
+-{
+-    MakeFocus(true);
+-    BView::MouseDown(where);
+-}
+-
+-const char* WebViewBase::currentURL() const
+-{
+-    return fCachedURL.String();
+-}
+-
+-void WebViewBase::setCurrentURL(const char* url)
+-{
+-    fCachedURL = url;
+-}
+-
+-void WebViewBase::cut()
+-{
+-    if (fPage)
+-        fPage->executeEditCommand("Cut"_s);
+-}
+-
+-void WebViewBase::copy()
+-{
+-    if (fPage)
+-        fPage->executeEditCommand("Copy"_s);
+-}
+-
+-void WebViewBase::paste()
+-{
+-    if (fPage)
+-        fPage->executeEditCommand("Paste"_s);
+-}
+-
+-void WebViewBase::FrameResized(float newWidth, float newHeight)
+-{
+-#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
+-    auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(page()->drawingArea());
+-    if (!drawingArea)
+-        return;
+-    // FrameResized gets Bounds().Width()/Height(), one less than the pixel size.
+-    drawingArea->setSize(IntSize(newWidth + 1, newHeight + 1));
+-#endif
+-}
+-
+-void WebViewBase::MessageReceived(BMessage* message)
+-{
+-    switch (message->what)
+-    {
+-        case B_MOUSE_WHEEL_CHANGED: {
+-            // Cmd+wheel is a zoom gesture, not scroll — swallow it. B_MOUSE_WHEEL_CHANGED
+-            // doesn't populate "modifiers" on Haiku, so read current modifier state instead.
+-            float deltaY = 0.0f;
+-            message->FindFloat("be:wheel_delta_y", &deltaY);
+-            if ((::modifiers() & B_COMMAND_KEY) && deltaY != 0.0f) {
+-                if (BWindow* window = Window()) {
+-                    BMessage zoom(ZOOM_REQUESTED);
+-                    zoom.AddFloat("delta_y", deltaY);
+-                    window->PostMessage(&zoom);
+-                }
+-                break;
+-            }
+-
+-            // current cursor location so hit-testing targets the element under the pointer
+-            BPoint where;
+-            uint32 buttons;
+-            GetMouse(&where, &buttons, false);
+-            message->AddPoint("be:view_where", where);
+-            message->AddPoint("screen_where", ConvertToScreen(where));
+-            callOnMainRunLoop([this, message = *message](){
+-                fPage->handleNativeWheelEvent(NativeWebWheelEvent::create(&message));
+-            });
+-            break;
+-        }
+-        case B_MOUSE_DOWN:
+-            // Keep pointer events flowing for the duration of this drag,
+-            // even after the cursor leaves the view bounds
+-             SetMouseEventMask(B_POINTER_EVENTS, B_LOCK_WINDOW_FOCUS);
+-            [[fallthrough]];
+-        case B_MOUSE_UP:
+-             MakeFocus(true);
+-            [[fallthrough]];
+-      case B_MOUSE_MOVED: {
+-            callOnMainRunLoop([this, message = *message](){
+-                fPage->handleMouseEvent(NativeWebMouseEvent::create(&message));
+-            });
+-            break;
+-        }
+-        case B_KEY_DOWN:
+-        case B_KEY_UP:
+-        case B_UNMAPPED_KEY_DOWN:
+-        case B_UNMAPPED_KEY_UP:
+-            callOnMainRunLoop([this, message = *message](){
+-                fPage->handleKeyboardEvent(NativeWebKeyboardEvent::create(&message));
+-            });
+-            break;
+-        default:
+-            BView::MessageReceived(message);
+-            break;
+-    }
+-}
+-
+-void WebViewBase::MakeFocus(bool focused)
+-{
+-    bool wasFocused = IsFocus();
+-    BView::MakeFocus(focused);
+-    fPageClient->setViewFocused(focused);
+-    fPage->setFocus(focused);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::IsFocused,
+-        WebCore::ActivityState::WindowIsActive });
+-
+-    // When focus enters the WebView because of Tab (or Shift+Tab), hand focus
+-    // to the first (or last) focusable element in the page
+-    if (focused && !wasFocused && Looper()) {
+-        BMessage* current = Looper()->CurrentMessage();
+-        if (current && (current->what == B_KEY_DOWN )) {
+-            const char* bytes = nullptr;
+-            if (current->FindString("bytes", &bytes) == B_OK && bytes && bytes[0] == B_TAB) {
+-                int32 modifiers = 0;
+-                current->FindInt32("modifiers", &modifiers);
+-                bool forward = (modifiers & B_SHIFT_KEY) == 0;
+-                fPage->setInitialFocus(forward, false, nullptr, [] { });
+-            }
+-        }
+-    }
+-}
+-
+-void WebViewBase::Draw(BRect update)
+-{
+-#if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
+-    auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(page()->drawingArea());
+-    if (!drawingArea) {
+-        // No DrawingArea yet: paint solid white so we don't show stale screen content. 
+-        PushState();
+-        SetHighColor(255, 255, 255);
+-        FillRect(update);
+-        PopState();
+-        return;
+-    }
+-
+-    IntRect updateArea(update);
+-
+-    callOnMainRunLoop([this, drawingArea, updateArea](){
+-        // Guard against the view being detached while a paint was in flight.
+-        if (!LockLooper())
+-            return;
+-        WebCore::Region unpainted;
+-
+-        // TODO: Is it possible to make this not require being called from the
+-        // main thread?
+-        drawingArea->paint(this, updateArea, unpainted);
+-
+-        UnlockLooper();
+-    });
+-#endif
+-}
+-
+-void WebViewBase::paint(const IntRect& dirtyRect)
+-{
+-}
+-
+-void WebViewBase::WindowActivated(bool active)
+-{
+-    // Called when window becomes active/inactive
+-    fPageClient->setWindowActive(active);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
+-}
+-
+-void WebViewBase::AttachedToWindow()
+-{
+-    BView::AttachedToWindow();
+-    // Sync WindowIsActive on attach, since WindowActivated() won't fire if the window was already active.
+-    BWindow* window = Window();
+-    bool active = window && window->IsActive();
+-    fPageClient->setWindowActive(active);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
+-}
+-
+-BSize WebViewBase::MinSize()
+-{
+-    return BLayoutUtils::ComposeSize(ExplicitMinSize(), BSize(100, 100));
+-}
+-
+-BSize WebViewBase::MaxSize()
+-{
+-    return BLayoutUtils::ComposeSize(ExplicitMaxSize(), 
+-        BSize(B_SIZE_UNLIMITED, B_SIZE_UNLIMITED));
+-}
+-
+-BSize WebViewBase::PreferredSize()
+-{
+-    return BLayoutUtils::ComposeSize(ExplicitPreferredSize(), BSize(640, 480));
+-}
+-
+-void WebViewBase::close()
+-{
+-    if (!fPage || fPage->isClosed())
+-         return;
+-
+-    // WebPageProxy::close() must run on the main run loop; hop over since we're
+-    // called from the BWindow looper thread.
+-    RefPtr<WebPageProxy> page = fPage;
+-    callOnMainRunLoop([page = std::move(page)] {
+-        if (!page->isClosed())
+-            page->close();
+-    });
+-}
+-
+-void WebViewBase::setInspectorHostView(BView* host)
+-{
+-    if (fPageClient)
+-        fPageClient->setInspectorHostView(host);
+-}
+-
+-void WebViewBase::closeNetworkProcess()
+-{
+-    if (!fPage)
+-        return;
+-
+-    // App-shutdown path: shared NetworkProcess + every WebProcess in the
+-    // shared pool. Same main-thread constraint as close().
+-    RefPtr<WebPageProxy> page = fPage;
+-    callOnMainRunLoop([page = std::move(page)] {
+-        Ref pool = page->legacyMainFrameProcess().processPool();
+-        pool->terminateAllWebContentProcesses(ProcessTerminationReason::RequestedByClient);
+-        page->websiteDataStore().terminateNetworkProcess();
+-    });
+-}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
+index 2c33478..949cfdc 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
+@@ -24,21 +24,12 @@
+  */
+ #pragma once
+ 
+-#include "APIObject.h"
++// The engine-side BView used to be WebKit::WebViewBase; it is now the public
++// BWebView (WebView.h). The alias keeps the port internals unchanged.
+ 
+-#include <Rect.h>
+-#include <String.h>
+-#include <View.h>
++#include "WebView.h"
+ 
+-class BWindow;
+-
+-namespace API {
+-class PageConfiguration;
+-}
+-
+-namespace WebCore {
+-class IntRect;
+-}
++#include <SupportDefs.h>
+ 
+ namespace WebKit {
+ 
+@@ -47,49 +38,6 @@ namespace WebKit {
+ static constexpr uint32 kMsgWebViewEnterFullScreen = 'wFSe';
+ static constexpr uint32 kMsgWebViewExitFullScreen  = 'wFSx';
+ 
+-class PageClientImpl;
+-class WebPageProxy;
+-
+-class WebViewBase: public API::ObjectImpl<API::Object::Type::View>, public BView {
+-public:
+-    static RefPtr<WebViewBase> create(const char* name, BRect rect,
+-        BWindow* parentWindow, const API::PageConfiguration& config)
+-    {
+-        auto fWebView = adoptRef(*new WebViewBase(name, rect, parentWindow, config));
+-        return fWebView;
+-    }
+-    WebPageProxy* page() const { return fPage.get(); }
+-    const char* currentURL() const;
+-    void setCurrentURL(const char* url);
+-    void close();
+-    void closeNetworkProcess();
+-
+-    void cut();
+-    void copy();
+-    void paste();
+-
+-    void setInspectorHostView(BView*);
+-
+-    virtual void MessageReceived(BMessage*);
+-	void MouseDown(BPoint where) override;
+-	void MakeFocus(bool focused) override;
+-	void WindowActivated(bool active) override;
+-	void AttachedToWindow() override;
+-	// BView layout overrides
+-	virtual BSize MinSize() override;
+-	virtual BSize MaxSize() override;
+-	virtual BSize PreferredSize() override;
+-    // hook methods
+-    virtual void FrameResized(float, float);
+-    virtual void Draw(BRect);
+-private:
+-    WebViewBase(const char*, BRect, BWindow*, const API::PageConfiguration&);
+-
+-    void paint(const WebCore::IntRect&);
+-
+-    RefPtr<WebPageProxy> fPage;
+-    std::unique_ptr<PageClientImpl> fPageClient;
+-    BString fCachedURL;
+-};
++using WebViewBase = ::BWebView;
+ 
+ }
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+index 6e64779..fbb1ad1 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+@@ -1,4 +1,5 @@
+ /*
++ * Copyright (C) 2009 Maxime Simon <simon.maxime@gmail.com>
+  * Copyright (C) 2019 Haiku, Inc. All rights reserved.
+  *
+  * Redistribution and use in source and binary forms, with or without
+@@ -24,14 +25,74 @@
+  */
+ #pragma once
+ 
++// Notification ids of the Haiku WebKit API. The first groups mirror
++// WebKitLegacy/haiku/API/WebViewConstants.h (same values, same message keys),
++// so BWebWindow subclasses written for WebKitLegacy work unchanged. Every
++// notification carries the sending BWebView as pointer "view".
++enum {
++    LOAD_ONLOAD_HANDLE =                                300,
++    LOAD_NEGOTIATING =                                  301,
++    TITLE_CHANGED =                                     302,
++    LOAD_COMMITTED =                                    303,
++    LOAD_PROGRESS =                                     304,
++    LOAD_DOC_COMPLETED =                                305,
++    LOAD_DL_COMPLETED =                                 306,
++    LOAD_FAILED =                                       307,
++    LOAD_FINISHED =                                     308,
++    NEW_WINDOW_REQUESTED =                              309,
++    NEW_PAGE_CREATED =                                  310,
++    NAVIGATION_REQUESTED =                              311,
++    JAVASCRIPT_WINDOW_OBJECT_CLEARED =                  312,
++    UPDATE_HISTORY =                                    313,
++    UPDATE_NAVIGATION_INTERFACE =                       314,
++    AUTHENTICATION_CHALLENGE =                          315,
++    ICON_RECEIVED =                                     316,
++    CLOSE_WINDOW_REQUESTED =                            317,
++    MAIN_DOCUMENT_ERROR =                               318,
++    LOAD_STARTED =                                      319,
++    RESPONSE_RECEIVED =                                 320,
++    ICON_CHANGED =                                      321,
++    SSL_CERT_ERROR =                                    322
++};
++
++enum {
++    WebKitErrorCannotShowMIMEType =                     100,
++    WebKitErrorCannotShowURL =                          101,
++    WebKitErrorFrameLoadInterruptedByPolicyChange =     102,
++    WebKitErrorCannotUseRestrictedPort =                103,
++    WebKitErrorCannotFindPlugIn =                       200,
++    WebKitErrorPlugInWillHandleLoad =                   201,
++    WebKitErrorJavaUnavailable =                        202
++};
++
++enum {
++    TOOLBARS_VISIBILITY =                               401,
++    STATUSBAR_VISIBILITY =                              402,
++    MENUBAR_VISIBILITY =                                403,
++    SET_RESIZABLE =                                     405,
++    SET_STATUS_TEXT =                                   406,
++    RESIZING_REQUESTED =                                407,
++    ADD_CONSOLE_MESSAGE =                               408,
++    SHOW_JS_ALERT =                                     409,
++    SHOW_JS_CONFIRM =                                   410,
++};
++
++enum {
++    EDITOR_DELETE_RANGE =                               500,
++    EDITOR_BEGIN_EDITING =                              501,
++    EDITOR_EDITING_BEGAN =                              502,
++    EDITOR_EDITING_ENDED =                              503,
++    EDITOR_END_EDITING =                                504,
++    EDITOR_INSERT_NODE =                                505,
++    EDITOR_INSERT_TEXT =                                506,
++    EDITOR_CHANGE_SELECTED_RANGE =                      507,
++    EDITOR_APPLY_STYLE =                                508,
++    EDITOR_SELECTION_CHANGED =                          509,
++    EDITOR_CONTENTS_CHANGED =                           510
++};
++
++// WebKit2-only notifications (no WebKitLegacy equivalent).
+ enum {
+-    DID_COMMIT_NAVIGATION = 'dcna',
+-    DID_FINISH_NAVIGATION = 'dfna',
+-    URL_CHANGE = 'urlc',
+-    DID_CHANGE_PROGRESS = 'dcpr',
+-    DID_CHANGE_TITLE = 'dctt',
+-    URL_LOAD_HANDLE = 'urlh',
+-    READY_TO_PAINT = 'retp',
+     INSPECTOR_PANE_SHOW = 'ipsh',
+     INSPECTOR_PANE_HIDE = 'ipnh',
+     ZOOM_REQUESTED = 'zmrq',
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+new file mode 100644
+index 0000000..1d0c586
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+@@ -0,0 +1,469 @@
++/*
++ * Copyright (C) 2007 Andrea Anzani <andrea.anzani@gmail.com>
++ * Copyright (C) 2007 Ryan Leavengood <leavengood@gmail.com>
++ * Copyright (C) 2009 Maxime Simon <simon.maxime@gmail.com>
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WebWindow.h"
++
++#include "WebView.h"
++#include "WebViewConstants.h"
++
++#include <Alert.h>
++#include <Application.h>
++#include <interface/Bitmap.h>
++#include <Button.h>
++#include <GridLayoutBuilder.h>
++#include <GroupLayout.h>
++#include <GroupLayoutBuilder.h>
++#include <StringView.h>
++#include <TextControl.h>
++
++#include <stdio.h>
++
++BWebWindow::BWebWindow(BRect frame, const char* title, window_look look,
++        window_feel feel, uint32 flags, uint32 workspace)
++    : BWindow(frame, title, look, feel, flags, workspace)
++    , fWebView(0)
++{
++    SetLayout(new BGroupLayout(B_HORIZONTAL));
++
++    // NOTE: Do NOT change these because you think Redo should be on Cmd-Y!
++    AddShortcut('Z', B_COMMAND_KEY, new BMessage(B_UNDO), NULL);
++    AddShortcut('Y', B_COMMAND_KEY, new BMessage(B_UNDO), NULL);
++    AddShortcut('Z', B_COMMAND_KEY | B_SHIFT_KEY, new BMessage(B_REDO), NULL);
++    AddShortcut('Y', B_COMMAND_KEY | B_SHIFT_KEY, new BMessage(B_REDO), NULL);
++}
++
++BWebWindow::~BWebWindow()
++{
++}
++
++void BWebWindow::MessageReceived(BMessage* message)
++{
++    switch (message->what) {
++    case LOAD_ONLOAD_HANDLE:
++        // NOTE: Supposedly this notification is sent when the so-called
++        // "onload" event has been passed and executed to scripts in the
++        // site.
++        break;
++    case LOAD_DL_COMPLETED:
++        // NOTE: All loading has finished. We currently handle this via
++        // the progress notification. But it doesn't hurt to call the hook
++        // one more time.
++        LoadProgress(100, _WebViewForMessage(message));
++        break;
++    case LOAD_DOC_COMPLETED: {
++        // NOTE: This events means the DOM document is ready.
++        BString url;
++        if (message->FindString("url", &url) == B_OK)
++            LoadFinished(url, _WebViewForMessage(message));
++        break;
++    }
++    case JAVASCRIPT_WINDOW_OBJECT_CLEARED:
++        // NOTE: No idea what this event actually means.
++        break;
++    case NAVIGATION_REQUESTED: {
++        BString url;
++        if (message->FindString("url", &url) == B_OK) {
++            NavigationRequested(url, _WebViewForMessage(message));
++        }
++        break;
++    }
++    case UPDATE_HISTORY: {
++        BString url;
++        if (message->FindString("url", &url) == B_OK)
++            UpdateGlobalHistory(url);
++        break;
++    }
++    case NEW_WINDOW_REQUESTED: {
++        bool primaryAction = false;
++        message->FindBool("primary", &primaryAction);
++        BString url;
++        if (message->FindString("url", &url) == B_OK)
++            NewWindowRequested(url, primaryAction);
++        break;
++    }
++    case NEW_PAGE_CREATED: {
++        // The FrameLoaderClient blocks until we have processed the message
++        // and sent a default reply. That's why the pointer is guaranteed
++        // to be still valid.
++        BWebView* view;
++        if (message->FindPointer("view", reinterpret_cast<void**>(&view)) != B_OK)
++        	break;
++        BRect windowFrame;
++        message->FindRect("frame", &windowFrame);
++        bool modalDialog;
++        if (message->FindBool("modal", &modalDialog) != B_OK)
++        	modalDialog = false;
++        bool resizable;
++        if (message->FindBool("resizable", &resizable) != B_OK)
++        	resizable = true;
++        bool activate;
++        if (message->FindBool("activate", &activate) != B_OK)
++        	activate = true;
++
++        NewPageCreated(view, windowFrame, modalDialog, resizable, activate);
++        break;
++    }
++    case CLOSE_WINDOW_REQUESTED:
++        CloseWindowRequested(_WebViewForMessage(message));
++        break;
++    case LOAD_NEGOTIATING: {
++        BString url;
++        if (message->FindString("url", &url) == B_OK) {
++            LoadNegotiating(url, _WebViewForMessage(message));
++        }
++        break;
++    }
++    case LOAD_COMMITTED: {
++        BString url;
++        if (message->FindString("url", &url) == B_OK)
++            LoadCommitted(url, _WebViewForMessage(message));
++        break;
++    }
++    case LOAD_PROGRESS: {
++        float progress;
++        if (message->FindFloat("progress", &progress) == B_OK)
++            LoadProgress(progress, _WebViewForMessage(message));
++        break;
++    }
++    case LOAD_FAILED: {
++        BString url;
++        if (message->FindString("url", &url) == B_OK)
++            LoadFailed(url, _WebViewForMessage(message));
++        break;
++    }
++    case LOAD_FINISHED: {
++        break;
++    }
++    case MAIN_DOCUMENT_ERROR: { 
++        BString failingURL;
++        BString localizedErrorString;
++        if (message->FindString("url", &failingURL) == B_OK
++        	&& message->FindString("error", &localizedErrorString) == B_OK) {
++            MainDocumentError(failingURL, localizedErrorString,
++                _WebViewForMessage(message));
++        }
++        break;
++    }
++    case TITLE_CHANGED: {
++        BString title;
++        if (message->FindString("title", &title) == B_OK)
++            TitleChanged(title, _WebViewForMessage(message));
++        break;
++    }
++    case RESIZING_REQUESTED: {
++        BRect rect;
++        if (message->FindRect("rect", &rect) == B_OK)
++            ResizeRequested(rect.Width(), rect.Height(), _WebViewForMessage(message));
++        break;
++    }
++    case SET_STATUS_TEXT: {
++        BString text;
++        if (message->FindString("text", &text) == B_OK)
++            StatusChanged(text, _WebViewForMessage(message));
++        break;
++    }
++    case ADD_CONSOLE_MESSAGE: {
++        BString source = message->FindString("source");
++        int32 lineNumber = message->FindInt32("line");
++        int32 columnNumber = message->FindInt32("column");
++        BString text = message->FindString("string");
++        printf("MESSAGE %s:%" B_PRId32 ":%" B_PRId32 ": %s\n", source.String(), lineNumber,
++            columnNumber, text.String());
++
++        break;
++    }
++    case SHOW_JS_ALERT: {
++        BString text = message->FindString("text");
++        BAlert* alert = new BAlert("JavaScript", text, "OK");
++        alert->Go();
++        break;
++    }
++    case SHOW_JS_CONFIRM: {
++        BString text = message->FindString("text");
++        BAlert* alert = new BAlert("JavaScript", text, "Yes", "No");
++        BMessage reply;
++        reply.AddBool("result", !alert->Go());
++        message->SendReply(&reply);
++        break;
++    }
++    case UPDATE_NAVIGATION_INTERFACE: {
++        bool canGoBackward = false;
++        bool canGoForward = false;
++        bool canStop = false;
++        message->FindBool("can go backward", &canGoBackward);
++        message->FindBool("can go forward", &canGoForward);
++        message->FindBool("can stop", &canStop);
++        NavigationCapabilitiesChanged(canGoBackward, canGoForward, canStop, _WebViewForMessage(message));
++        break;
++    }
++    case AUTHENTICATION_CHALLENGE: {
++        BString text;
++        bool rememberCredentials = false;
++        uint32 failureCount = 0;
++        BString user;
++        BString password;
++
++        message->FindString("text", &text);
++        message->FindString("user", &user);
++        message->FindString("password", &password);
++        message->FindUInt32("failureCount", &failureCount);
++
++        if (!AuthenticationChallenge(text, user, password, rememberCredentials,
++                failureCount, _WebViewForMessage(message))) {
++            message->SendReply((uint32)0);
++            break;
++        }
++
++        BMessage reply;
++        reply.AddString("user", user);
++        reply.AddString("password", password);
++        reply.AddBool("rememberCredentials", rememberCredentials);
++        message->SendReply(&reply);
++        break;
++    }
++    case SSL_CERT_ERROR: {
++        BString text;
++
++        message->FindString("text", &text);
++
++        BAlert* alert = new BAlert("Unsecure SSL certificate", text,
++            "Continue", "Stop", NULL, B_WIDTH_AS_USUAL, B_WARNING_ALERT);
++        // TODO add information about the certificate to the alert
++        // (in a "details" area or so)
++        // (but this can be done in WebPositive as well)
++
++        int button = alert->Go();
++        BMessage reply;
++        reply.AddBool("continue", button == 0);
++        message->SendReply(&reply);
++        break;
++    }
++
++
++    case TOOLBARS_VISIBILITY: {
++        bool flag;
++        if (message->FindBool("flag", &flag) == B_OK)
++            SetToolBarsVisible(flag, _WebViewForMessage(message));
++        break;
++    }
++    case STATUSBAR_VISIBILITY: {
++        bool flag;
++        if (message->FindBool("flag", &flag) == B_OK)
++            SetStatusBarVisible(flag, _WebViewForMessage(message));
++        break;
++    }
++    case MENUBAR_VISIBILITY: {
++        bool flag;
++        if (message->FindBool("flag", &flag) == B_OK)
++            SetMenuBarVisible(flag, _WebViewForMessage(message));
++        break;
++    }
++    case SET_RESIZABLE: {
++        bool flag;
++        if (message->FindBool("flag", &flag) == B_OK)
++            SetResizable(flag, _WebViewForMessage(message));
++        break;
++    }
++
++    case B_MOUSE_WHEEL_CHANGED:
++    	if (fWebView)
++        	fWebView->MessageReceived(message);
++        break;
++
++    default:
++        BWindow::MessageReceived(message);
++        break;
++    }
++}
++
++bool BWebWindow::QuitRequested()
++{
++    // Do this here, so WebKit tear down happens earlier.
++    if (fWebView)
++        fWebView->Shutdown();
++
++    return true;
++}
++
++// #pragma mark -
++
++void BWebWindow::SetCurrentWebView(BWebView* view)
++{
++	fWebView = view;
++}
++
++BWebView* BWebWindow::CurrentWebView() const
++{
++	return fWebView;
++}
++
++// #pragma mark - Notification API
++
++void BWebWindow::NavigationRequested(const BString& /*url*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::NewWindowRequested(const BString& /*url*/, bool /*primaryAction*/)
++{
++}
++
++void BWebWindow::NewPageCreated(BWebView* view, BRect windowFrame,
++    bool modalDialog, bool resizable, bool /*activate*/)
++{
++	if (!windowFrame.IsValid())
++		windowFrame = Frame().OffsetByCopy(10, 10);
++
++	uint32 flags = Flags();
++
++	window_look look;
++	window_feel feel;
++	if (modalDialog) {
++		feel = B_MODAL_APP_WINDOW_FEEL;
++		look = B_BORDERED_WINDOW_LOOK;
++	} else {
++	    look = B_TITLED_WINDOW_LOOK;
++	    feel = B_NORMAL_WINDOW_FEEL;
++	}
++	if (!resizable)
++		flags |= B_NOT_RESIZABLE;
++
++    BWebWindow* window = new BWebWindow(windowFrame, "WebKit window",
++        look, feel, flags);
++
++    window->AddChild(view);
++    window->SetCurrentWebView(view);
++
++    window->Show();
++}
++
++void BWebWindow::CloseWindowRequested(BWebView* /*view*/)
++{
++    PostMessage(B_QUIT_REQUESTED);
++}
++
++void BWebWindow::LoadNegotiating(const BString& /*url*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::LoadCommitted(const BString& /*url*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::LoadProgress(float /*progress*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::LoadFailed(const BString& /*url*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::LoadFinished(const BString& /*url*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::MainDocumentError(const BString& failingURL,
++	const BString& localizedDescription, BWebView* /*view*/)
++{
++    BString errorString("Error loading ");
++    errorString << failingURL;
++    errorString << ":\n\n";
++    errorString << localizedDescription;
++    BAlert* alert = new BAlert("Main document error", errorString.String(),
++        "OK");
++    alert->SetFlags(alert->Flags() | B_CLOSE_ON_ESCAPE);
++    alert->Go(NULL);
++}
++
++void BWebWindow::TitleChanged(const BString& title, BWebView* /*view*/)
++{
++    SetTitle(title.String());
++}
++
++void BWebWindow::IconReceived(const BBitmap* /*icon*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::ResizeRequested(float width, float height, BWebView* /*view*/)
++{
++    ResizeTo(width, height);
++}
++
++void BWebWindow::SetToolBarsVisible(bool /*flag*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::SetStatusBarVisible(bool /*flag*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::SetMenuBarVisible(bool /*flag*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::SetResizable(bool flag, BWebView* /*view*/)
++{
++    if (flag)
++        SetFlags(Flags() & ~B_NOT_RESIZABLE);
++    else
++        SetFlags(Flags() | B_NOT_RESIZABLE);
++}
++
++void BWebWindow::StatusChanged(const BString& /*statusText*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::NavigationCapabilitiesChanged(bool /*canGoBackward*/,
++    bool /*canGoForward*/, bool /*canStop*/, BWebView* /*view*/)
++{
++}
++
++void BWebWindow::UpdateGlobalHistory(const BString& /*url*/)
++{
++}
++
++bool BWebWindow::AuthenticationChallenge(BString /*message*/,
++    BString& /*inOutUser*/,	BString& /*inOutPassword*/,
++    bool& /*inOutRememberCredentials*/, uint32 /*failureCount*/,
++    BWebView* /*view*/)
++{
++	return false;
++}
++
++// #pragma mark - private
++
++BWebView* BWebWindow::_WebViewForMessage(const BMessage* message) const
++{
++	// Default to the current BWebView, if there is none in the message.
++	BWebView* view = fWebView;
++	message->FindPointer("view", reinterpret_cast<void**>(&view));
++	return view;
++}
++
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.h b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+new file mode 100644
+index 0000000..1c8189c
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+@@ -0,0 +1,115 @@
++/*
++ * Copyright (C) 2007 Ryan Leavengood <leavengood@gmail.com>
++ * Copyright (C) 2009 Maxime Simon <simon.maxime@gmail.com>
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++#ifndef _WEB_WINDOW_H_
++#define _WEB_WINDOW_H_
++
++
++#include <Window.h>
++
++class BWebView;
++
++
++/*!
++ * \brief A BWindow that decodes the notifications of its BWebViews
++ *        (WebViewConstants.h) and calls the hooks below.
++ *
++ * Same API as the WebKitLegacy class. Not all hooks are driven by WebKit2
++ * yet: NewWindowRequested, NewPageCreated, CloseWindowRequested,
++ * NavigationRequested, IconReceived, ResizeRequested, the Set*Visible and
++ * SetResizable hooks, StatusChanged for link hover text and
++ * AuthenticationChallenge are never called.
++ */
++class __attribute__ ((visibility ("default"))) BWebWindow : public BWindow {
++public:
++								BWebWindow(BRect frame, const char* title,
++									window_look look, window_feel feel,
++									uint32 flags,
++									uint32 workspace = B_CURRENT_WORKSPACE);
++	virtual						~BWebWindow();
++
++	virtual	void				MessageReceived(BMessage* message);
++	virtual	bool				QuitRequested();
++
++	// You can have as many BWebViews in your derived window as you want,
++	// but for some situations, the BWebWindow needs to know the current one,
++	// so always make it known here.
++	virtual	void				SetCurrentWebView(BWebView* view);
++			BWebView*			CurrentWebView() const;
++
++	// Derived windows can implement this notification API.
++	virtual	void				NavigationRequested(const BString& url,
++									BWebView* view);
++	virtual	void				NewWindowRequested(const BString& url,
++									bool primaryAction);
++	virtual	void				CloseWindowRequested(BWebView* view);
++	virtual	void				NewPageCreated(BWebView* view,
++									BRect windowFrame, bool modalDialog,
++									bool resizable, bool activate);
++	virtual	void				LoadNegotiating(const BString& url,
++									BWebView* view);
++	virtual	void				LoadCommitted(const BString& url,
++									BWebView* view);
++	virtual	void				LoadProgress(float progress, BWebView* view);
++	virtual	void				LoadFailed(const BString& url, BWebView* view);
++	virtual	void				LoadFinished(const BString& url,
++									BWebView* view);
++	virtual	void				MainDocumentError(const BString& failingURL,
++									const BString& localizedDescription,
++									BWebView* view);
++	virtual	void				TitleChanged(const BString& title,
++									BWebView* view);
++	virtual	void				IconReceived(const BBitmap* icon,
++									BWebView* view);
++	virtual	void				ResizeRequested(float width, float height,
++									BWebView* view);
++	virtual	void				SetToolBarsVisible(bool flag, BWebView* view);
++	virtual	void				SetStatusBarVisible(bool flag, BWebView* view);
++	virtual	void				SetMenuBarVisible(bool flag, BWebView* view);
++	virtual	void				SetResizable(bool flag, BWebView* view);
++	virtual	void				StatusChanged(const BString& status,
++									BWebView* view);
++	virtual	void				NavigationCapabilitiesChanged(
++									bool canGoBackward, bool canGoForward,
++									bool canStop, BWebView* view);
++	virtual	void				UpdateGlobalHistory(const BString& url);
++	virtual	bool				AuthenticationChallenge(BString message,
++									BString& inOutUser, BString& inOutPassword,
++									bool& inOutRememberCredentials,
++									uint32 failureCount, BWebView* view);
++
++private:
++			BWebView*			_WebViewForMessage(
++									const BMessage* message) const;
++
++private:
++			BWebView*			fWebView;
++};
++
++#endif // _WEB_WINDOW_H_
++
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+new file mode 100644
+index 0000000..fbeab1f
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -0,0 +1,115 @@
++/*
++ * Copyright (C) 2010 Stephan Aßmus <superstippi@gmx.de>
++ *
++ * All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE COMPUTER, INC. ``AS IS'' AND ANY
++ * EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
++ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED.  IN NO EVENT SHALL APPLE COMPUTER, INC. OR
++ * CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL,
++ * EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO,
++ * PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR
++ * PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY
++ * OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
++ * (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
++ * OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#ifndef _WEB_PAGE_H
++#define _WEB_PAGE_H
++
++// Lives in public/ because WebKit has its own WebPage.h (WebProcess/WebPage)
++// on the include path; installed as WebPage.h.
++
++#include <DataIO.h>
++#include <Messenger.h>
++#include <String.h>
++
++class BWebView;
++
++namespace WebKit {
++class WebProcessPool;
++}
++
++enum {
++	B_FIND_STRING_RESULT			= 'fsrs',
++	B_DOWNLOAD_ADDED				= 'dwna',
++	B_DOWNLOAD_REMOVED				= 'dwnr',
++	B_EDITING_CAPABILITIES_RESULT	= 'cedr',
++	B_PAGE_SOURCE_RESULT			= 'psrc'
++};
++
++typedef enum {
++	B_WEBKIT_CACHE_MODEL_DOCUMENT_VIEWER = 0,
++	B_WEBKIT_CACHE_MODEL_WEB_BROWSER
++} BWebKitCacheModel;
++
++/*!
++ * \brief Page-level API of a BWebView, plus the process-wide engine setup.
++ *
++ * Each BWebView owns one BWebPage (BWebView::WebPage()). Instance methods may
++ * be called from the window thread; notifications go to the view's window.
++ */
++class __attribute__ ((visibility ("default"))) BWebPage {
++public:
++	/*!
++	 * \brief Starts the engine. Call once from BApplication::ReadyToRun(),
++	 *        on the BApplication thread, which becomes WebKit's main thread.
++	 */
++	static	void				InitializeOnce();
++	/*!
++	 * \brief Terminates all WebProcesses and the NetworkProcess. Call once
++	 *        on the BApplication thread when the application quits.
++	 */
++	static	void				ShutdownOnce();
++	static	void				SetCacheModel(BWebKitCacheModel model);
++	/*! \brief Not implemented yet; downloads are saved to the Desktop. */
++	static	void				SetDownloadListener(const BMessenger& listener);
++
++			BWebView*			WebView() const { return fWebView; }
++
++	/*! \brief Not implemented yet; returns B_NOT_SUPPORTED. */
++			status_t			GetContentsAsMHTML(BDataIO& output);
++
++	/*!
++	 * \brief Sets the status text and reports it to the window
++	 *        (SET_STATUS_TEXT).
++	 */
++			void				SetStatusMessage(const BString& status);
++	/*!
++	 * \brief Reports the navigation capabilities, load progress and status
++	 *        text again (UPDATE_NAVIGATION_INTERFACE, LOAD_PROGRESS,
++	 *        SET_STATUS_TEXT), e.g. after switching tabs.
++	 */
++			void				ResendNotifications();
++	/*! \brief Not implemented yet; sends nothing. */
++			void				SendEditingCapabilities();
++	/*! \brief Not implemented yet; sends nothing. */
++			void				SendPageSource();
++
++	/*! \brief WebKit internal: the process pool shared by all views. */
++	static	WebKit::WebProcessPool& sharedProcessPool();
++
++private:
++	friend class BWebView;
++
++								BWebPage(BWebView* webView);
++								~BWebPage();
++
++private:
++			BWebView*			fWebView;
++	// BApplication thread only.
++			BString				fStatusMessage;
++};
++
++#endif // _WEB_PAGE_H
+diff --git a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+index 63f996c..75e8ed7 100644
+--- a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
++++ b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+@@ -185,13 +185,7 @@ RefPtr<WebPageProxy> WebInspectorUIProxy::platformCreateFrontendPage()
+             return nullptr;
+         }
+ 
+-        view = WebViewBase::create("WebInspector",
+-            BRect(0, 0,
+-                static_cast<float>(initialWindowWidth),
+-                static_cast<float>(initialWindowHeight)),
+-            hostWindow, configuration.get());
+-        if (!view)
+-            return nullptr;
++        view = adoptRef(new BWebView("WebInspector", configuration.get()));
+ 
+         if (hostWindow->Lock()) {
+             hostView->AddChild(view.get());
+@@ -208,16 +202,7 @@ RefPtr<WebPageProxy> WebInspectorUIProxy::platformCreateFrontendPage()
+             100 + static_cast<float>(initialWindowHeight));
+         auto* window = new InspectorWindow(*this, frame);
+ 
+-        view = WebViewBase::create("WebInspector",
+-            BRect(0, 0,
+-                static_cast<float>(initialWindowWidth),
+-                static_cast<float>(initialWindowHeight)),
+-            window, configuration.get());
+-        if (!view) {
+-            if (window->Lock())
+-                window->Quit();
+-            return nullptr;
+-        }
++        view = adoptRef(new BWebView("WebInspector", configuration.get()));
+ 
+         if (window->Lock()) {
+             window->AddChild(view.get());
+diff --git a/Tools/MiniBrowser/haiku/BrowserApp.cpp b/Tools/MiniBrowser/haiku/BrowserApp.cpp
+index 5cd2e57..fcc06fc 100644
+--- a/Tools/MiniBrowser/haiku/BrowserApp.cpp
++++ b/Tools/MiniBrowser/haiku/BrowserApp.cpp
+@@ -57,45 +57,15 @@ BrowserApp::BrowserApp(void)
+ 
+ BWebView* BrowserApp::CreateWebView()
+ {
+-	// Initial frame size is irrelevant: WebViewBase::FrameResized() will
++	// Initial frame size is irrelevant: BWebView::FrameResized() will
+ 	// set the correct size once the view is attached to the layout.
+-	BWebView* webView = new BWebView(fWindow);
+-	webView->navigationCallbacks();
+-	return webView;
++	return new BWebView("Webkit");
+ }
+ 
+ void BrowserApp::MessageReceived(BMessage *message)
+ {
+ 	switch(message->what)
+ 	{
+-		case URL_LOAD_HANDLE:
+-		{
+-			BWebView* webView = fWindow->ActiveWebView();
+-			if (webView)
+-				webView->loadURI(message);
+-			break;
+-		}
+-		case GO_BACK:
+-		{
+-			BWebView* webView = fWindow->ActiveWebView();
+-			if (webView)
+-				webView->goBackward();
+-			break;
+-		}
+-		case GO_FORWARD:
+-		{
+-			BWebView* webView = fWindow->ActiveWebView();
+-			if (webView)
+-				webView->goForward();
+-			break;
+-		}
+-		case STOP:
+-		{
+-			BWebView* webView = fWindow->ActiveWebView();
+-			if (webView)
+-				webView->stop();
+-			break;
+-		}
+ 		case NEW_TAB:
+ 		{
+ 			BWebView* newWebView = CreateWebView();
+@@ -116,10 +86,6 @@ void BrowserApp::MessageReceived(BMessage *message)
+ 			fWindow->PostMessage(&addTabMsg);
+ 			break;
+ 		}
+-		case DID_CHANGE_TITLE:
+-		case DID_CHANGE_PROGRESS:
+-			fWindow->PostMessage(message);
+-			break;
+ 		case B_WEBKIT_DOWNLOAD_ADDED:
+ 		{
+ 			const char* filename = message->GetString("filename",
+@@ -175,12 +141,9 @@ void BrowserApp::ReadyToRun()
+ 	fWindow->Construct(webView);
+ 	fWindow->Show();
+ 
+-	BMessage urlChangeMsg(URL_CHANGE);
+-	urlChangeMsg.AddString("url", fHomeURL.String());
+-	urlChangeMsg.AddPointer("webview", webView);
+-	fWindow->PostMessage(&urlChangeMsg);
+-
+-	fWindow->PostMessage(GOTO_URL);
++	BMessage gotoMessage(GOTO_URL);
++	gotoMessage.AddString("url", fHomeURL.String());
++	fWindow->PostMessage(&gotoMessage);
+ 
+ 	// Run WebKit's main loop on the BApplication thread
+ 	WTF::RunLoop::run();
+diff --git a/Tools/MiniBrowser/haiku/BrowserWindow.cpp b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+index 5fe51b5..5a2234c 100644
+--- a/Tools/MiniBrowser/haiku/BrowserWindow.cpp
++++ b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+@@ -39,6 +39,7 @@
+ #include "WebViewConstants.h"
+ #include "WebView.h"
+ #include "WebViewBase.h"
++#include "public/WebPage.h"
+ 
+ #include <wtf/RunLoop.h>
+ 
+@@ -217,11 +218,10 @@ void BrowserWindow::UpdateTabWidths()
+ 		if (!tab)
+ 			continue;
+ 
+-		const char* fullTitle = fWebViews[i]->title();
+-		if (!fullTitle || strlen(fullTitle) == 0)
+-			fullTitle = "New Tab";
++		BString label = fWebViews[i]->MainFrameTitle();
++		if (label.IsEmpty())
++			label = "New Tab";
+ 
+-		BString label(fullTitle);
+ 		font.TruncateString(&label, B_TRUNCATE_END, maxLabelWidth);
+ 		tab->SetLabel(label.String());
+ 	}
+@@ -245,11 +245,7 @@ bool BrowserWindow::QuitRequested()
+         Hide();
+ 
+     // Kill NetworkProcess once for the app; it is shared across all tabs.
+-    if (!fWebViews.empty()) {
+-        WebKit::WebViewBase* renderView = fWebViews.front()->getRenderView();
+-        if (renderView)
+-            renderView->closeNetworkProcess();
+-    }
++    BWebPage::ShutdownOnce();
+ 
+     // Remove tabs first
+     while (fTabView->CountTabs() > 0)
+@@ -258,16 +254,14 @@ bool BrowserWindow::QuitRequested()
+     auto webViews = std::move(fWebViews);
+     fWebViews.clear();
+ 
+-	// Shut down and delete each view on the main thread, then ask to close again.
++	// Shut down each view on the main thread, then ask to close again.
+     BLooper* self = this;
+     WTF::RunLoop::mainSingleton().dispatch([self, webViews = std::move(webViews)]() mutable {
+         for (auto* webView : webViews)
+-            webView->shutdown();
+-        // Enqueued after shutdown()'s close() dispatches — RunLoop drains its queue FIFO,
+-        // so page->close() finishes before we delete the views and re-post B_QUIT_REQUESTED.
+-        WTF::RunLoop::mainSingleton().dispatch([self, webViews = std::move(webViews)]() mutable {
+-            for (auto* webView : webViews)
+-                delete webView;
++            webView->Shutdown();
++        // Enqueued after Shutdown()'s own dispatches — RunLoop drains its queue FIFO,
++        // so the pages are closed and the views released before we re-post B_QUIT_REQUESTED.
++        WTF::RunLoop::mainSingleton().dispatch([self] {
+             self->PostMessage(B_QUIT_REQUESTED);
+         });
+     });
+@@ -283,7 +277,7 @@ void BrowserWindow::Construct(BWebView* webView)
+ 	fTabView->SetBorder(B_NO_BORDER);
+ 
+ 	fWebViews.push_back(webView);
+-	fTabView->AddTab(webView->getRenderView());
++	fTabView->AddTab(webView);
+ 	BTab* tab = fTabView->TabAt(0);
+ 	if (tab)
+ 		tab->SetLabel("New Tab");
+@@ -304,7 +298,7 @@ void BrowserWindow::Construct(BWebView* webView)
+     fSplitView->SetCollapsible(1, true);
+     fSplitView->SetItemCollapsed(1, true);
+ 
+-    webView->setInspectorHost(firstCard);
++    webView->setInspectorHostView(firstCard);
+ 
+     m_searchBox = new BrowserSearchBox();
+ 
+@@ -350,14 +344,14 @@ void BrowserWindow::Construct(BWebView* webView)
+ void BrowserWindow::AddTab(BWebView* webView)
+ {
+ 	fWebViews.push_back(webView);
+-	fTabView->AddTab(webView->getRenderView());
++	fTabView->AddTab(webView);
+ 
+     BView* card = nullptr;
+     if (fInspectorHost) {
+         card = new BView("inspector_card", B_WILL_DRAW);
+         card->SetLayout(new BGroupLayout(B_VERTICAL));
+         fInspectorHost->AddChild(card);
+-        webView->setInspectorHost(card);
++        webView->setInspectorHostView(card);
+     }
+     fInspectorCards.push_back(card);
+         
+@@ -388,7 +382,9 @@ void BrowserWindow::CloseTab(int32 index)
+     // Order matters: detaching first would desync BTabView's BCardLayout
+     // index and evict the wrong tab's view
+ 	fTabView->RemoveTab(index);
+-	webView->detach();
++	if (webView->Parent())
++		webView->RemoveSelf();
++	webView->Shutdown();
+ 	fWebViews.erase(fWebViews.begin() + index);
+ 
+         if (index < (int32)fInspectorCards.size()) {
+@@ -429,23 +425,17 @@ void BrowserWindow::UpdateUIForActiveTab()
+ 	if (!webView)
+ 		return;
+ 
+-	const char* url = webView->getCurrentURL();
+-	if (url)
+-		ChangeUrl(url);
++	ChangeUrl(webView->MainFrameURL());
+ 
+-	const char* title = webView->title();
+-	if (title && strlen(title) > 0)
++	BString title = webView->MainFrameTitle();
++	if (!title.IsEmpty())
+ 		ChangeTitle(title);
+ 	else
+ 		SetTitle("MiniBrowser");
+ 
+-	bool loading = webView->isLoading();
+-	m_StopButton->SetEnabled(loading);
+-	SetStatus(loading ? "loading" : "");
+-	if (loading)
+-		LoadingProgress(webView->progress());
+-	else if (!m_loadingProgressBar->IsHidden())
+-		m_loadingProgressBar->Hide();
++	// Stop button and progress bar follow from the notifications this resends.
++	SetStatus("");
++	webView->WebPage()->ResendNotifications();
+ }
+ 
+ void BrowserWindow::MessageReceived(BMessage* message)
+@@ -453,75 +443,90 @@ void BrowserWindow::MessageReceived(BMessage* message)
+ 	switch(message->what) {
+ 		case GOTO_URL:
+ 		{
++			const char* url;
++			if (message->FindString("url", &url) == B_OK)
++				ChangeUrl(url);
+ 			BWebView* webView = ActiveWebView();
+ 			if (webView) {
+ 				SetStatus(m_url->Text());
+-				webView->loadURIRequest(m_url->Text());
++				webView->LoadURL(m_url->Text(), false);
+ 			}
+ 			break;
+ 		}
+ 
+ 		case GO_BACK:
+-			// Must be dispatched to main thread (BApplication looper)
+-			be_app->PostMessage(new BMessage(GO_BACK));
++			if (BWebView* webView = ActiveWebView())
++				webView->GoBack();
+ 			break;
+ 
+ 		case GO_FORWARD:
+-			// Must be dispatched to main thread (BApplication looper)
+-			be_app->PostMessage(new BMessage(GO_FORWARD));
++			if (BWebView* webView = ActiveWebView())
++				webView->GoForward();
+ 			break;
+ 
+-		case DID_COMMIT_NAVIGATION:
++		case LOAD_COMMITTED:
+ 		{
+ 			BWebView* source;
+-			if (message->FindPointer("webview", (void**)&source) == B_OK
++			if (message->FindPointer("view", (void**)&source) == B_OK
+ 				&& source == ActiveWebView()) {
++				ChangeUrl(message->GetString("url", ""));
+ 				SetStatus("loading");
+ 				m_StopButton->SetEnabled(true);
+ 			}
+ 			break;
+ 		}
+ 
+-		case DID_FINISH_NAVIGATION:
++		case LOAD_DOC_COMPLETED:
++		case LOAD_FAILED:
+ 		{
+ 			BWebView* source;
+-			if (message->FindPointer("webview", (void**)&source) == B_OK
++			if (message->FindPointer("view", (void**)&source) == B_OK
+ 				&& source == ActiveWebView()) {
+-				SetStatus("finished");
++				SetStatus(message->what == LOAD_FAILED ? "failed" : "finished");
+ 				LoadingProgress(1);
+ 				m_StopButton->SetEnabled(false);
+ 			}
+ 			break;
+ 		}
+ 
+-		case URL_CHANGE:
++		case LOAD_NEGOTIATING:
+ 		{
+ 			const char* url;
+ 			BWebView* source;
+-			message->FindString("url", &url);
+-			if (message->FindPointer("webview", (void**)&source) == B_OK
++			if (message->FindString("url", &url) == B_OK
++				&& message->FindPointer("view", (void**)&source) == B_OK
+ 				&& source == ActiveWebView()) {
+ 				ChangeUrl(url);
+ 			}
+ 			break;
+ 		}
+ 
+-		case DID_CHANGE_PROGRESS:
++		case LOAD_PROGRESS:
++		{
++			float progress;
++			BWebView* source;
++			if (message->FindFloat("progress", &progress) == B_OK
++				&& message->FindPointer("view", (void**)&source) == B_OK
++				&& source == ActiveWebView()) {
++				LoadingProgress(progress / 100);
++			}
++			break;
++		}
++
++		case UPDATE_NAVIGATION_INTERFACE:
+ 		{
+-			double progress;
+ 			BWebView* source;
+-			message->FindDouble("progress", &progress);
+-			if (message->FindPointer("webview", (void**)&source) == B_OK
++			if (message->FindPointer("view", (void**)&source) == B_OK
+ 				&& source == ActiveWebView()) {
+-				LoadingProgress(progress);
++				m_StopButton->SetEnabled(message->GetBool("can stop", false));
+ 			}
+ 			break;
+ 		}
+ 
+-		case DID_CHANGE_TITLE:
++		case TITLE_CHANGED:
+ 		{
+ 			BWebView* source;
+-			if (message->FindPointer("webview", (void**)&source) == B_OK) {
++			if (message->FindPointer("view", (void**)&source) == B_OK) {
+ 				UpdateTabWidths();
+ 				if (source == ActiveWebView()) {
+ 					const char* title;
+@@ -564,7 +569,7 @@ void BrowserWindow::MessageReceived(BMessage* message)
+ 				const char* url;
+ 				if (message->FindString("url", &url) == B_OK && url != NULL
+ 					&& url[0] != '\0') {
+-					newWebView->loadURIRequest(url);
++					newWebView->LoadURL(url, false);
+ 				}
+ 			}
+ 			break;
+@@ -589,7 +594,7 @@ void BrowserWindow::MessageReceived(BMessage* message)
+         {
+             BWebView* webView = ActiveWebView();
+             if (webView)
+-                webView->zoomIn();
++                webView->IncreaseZoomFactor(false);
+             break;
+         }
+ 
+@@ -597,7 +602,7 @@ void BrowserWindow::MessageReceived(BMessage* message)
+         {
+             BWebView* webView = ActiveWebView();
+             if (webView)
+-                webView->zoomOut();
++                webView->DecreaseZoomFactor(false);
+             break;
+         }
+ 
+@@ -605,7 +610,7 @@ void BrowserWindow::MessageReceived(BMessage* message)
+         {
+             BWebView* webView = ActiveWebView();
+             if (webView)
+-                webView->resetZoom();
++                webView->ResetZoomFactor();
+             break;
+         }
+ 
+@@ -645,9 +650,9 @@ void BrowserWindow::MessageReceived(BMessage* message)
+                 break;
+             // Mouse wheel: positive delta_y = scroll down = zoom out.
+             if (deltaY < 0)
+-                webView->zoomIn();
++                webView->IncreaseZoomFactor(false);
+             else
+-                webView->zoomOut();
++                webView->DecreaseZoomFactor(false);
+             break;
+         }
+         case FIND_TOGGLE:
+@@ -779,7 +784,7 @@ void BrowserWindow::MessageReceived(BMessage* message)
+ 		    m_StopButton->SetEnabled(false);
+ 		    BWebView* webView = ActiveWebView();
+ 		    if (webView)
+-		        webView->stop();
++		        webView->StopLoading();
+ 		    break;
+ 		}
+ 
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 4aa1b4bc75b55d32cbbf9ad08a4e5a3d77fed14c Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 19:53:53 -0500
+Subject: [Haiku] WK2: report Stop as a finished load, as WebKitLegacy did
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../UIProcess/API/haiku/NavigationClient.cpp      | 15 +++++++++++----
+ 1 file changed, 11 insertions(+), 4 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index 147cfcd..b1e6a4d 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -107,10 +107,17 @@ void NavigationClient::didFailNavigationWithError(WebPageProxy&, const WebKit::F
+ 
+ void NavigationClient::notifyLoadError(const WTF::URL& url, const WebCore::ResourceError& error)
+ {
+-    // Stop and navigations that became downloads are not errors for the user.
+-    if (error.isCancellation()
+-        || (error.domain() == API::Error::webKitPolicyErrorDomain()
+-            && error.errorCode() == API::Error::Policy::FrameLoadInterruptedByPolicyChange))
++    // Stop is not an error for the user; WebKitLegacy reported it as "finished".
++    if (error.isCancellation()) {
++        BMessage message(LOAD_DOC_COMPLETED);
++        message.AddString("url", toBString(url.string()));
++        m_webView->_Notify(message);
++        return;
++    }
++
++    // Navigations that became downloads are not errors either.
++    if (error.domain() == API::Error::webKitPolicyErrorDomain()
++        && error.errorCode() == API::Error::Policy::FrameLoadInterruptedByPolicyChange)
+         return;
+ 
+     BString failingURL = toBString((error.failingURL().isEmpty() ? url : error.failingURL()).string());
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 560dd247decd83719bbcd23888d2a90349452c41 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Thu, 3 Dec 2026 20:09:31 -0500
+Subject: [Haiku] WK2 API: review fixes for step 1
+
+- Report load failures of the main frame only; subframe errors were shown
+  as page errors.
+- Ignore cancellations as WebKitLegacy did; StopLoading() reports a stopped
+  load as finished itself, so a navigation replacing another is not.
+- Shutdown() removes the view from its window, is idempotent, and releases
+  the view only after the window has handled all queued notifications.
+- Call WebPageProxy/DrawingAreaProxy only on the main run loop.
+- Never block the main run loop on the window: notifications are queued
+  and retried when the port is full; Draw retries via the window.
+- Nits: error URL fallback, history only for new loads, RequestedURL
+  follows navigations, sharedProcessPool() private.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../UIProcess/API/haiku/NavigationClient.cpp  |  49 +++--
+ .../UIProcess/API/haiku/NavigationClient.h    |   2 +-
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp | 180 +++++++++++++++---
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |  22 ++-
+ .../UIProcess/API/haiku/public/WebPage.h      |   6 +-
+ 5 files changed, 200 insertions(+), 59 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index b1e6a4d..4383491 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -42,6 +42,7 @@
+ #include <WebCore/ResourceRequest.h>
+ #include <WebCore/ResourceResponse.h>
+ 
++#include <Autolock.h>
+ #include <Looper.h>
+ #include <Message.h>
+ #include <String.h>
+@@ -58,8 +59,14 @@ static BString toBString(const WTF::String& string)
+ 
+ void NavigationClient::didStartProvisionalNavigation(WebPageProxy&, const WebCore::ResourceRequest& request, API::Navigation*, API::Object*)
+ {
++    BString url = toBString(request.url().string());
++    {
++        BAutolock lock(m_webView->fStateLock);
++        m_webView->fRequestedURL = url;
++    }
++
+     BMessage message(LOAD_NEGOTIATING);
+-    message.AddString("url", toBString(request.url().string()));
++    message.AddString("url", url);
+     m_webView->_Notify(message);
+ }
+ 
+@@ -72,7 +79,7 @@ void NavigationClient::didReceiveServerRedirectForProvisionalNavigation(WebPageP
+     m_webView->_Notify(message);
+ }
+ 
+-void NavigationClient::didCommitNavigation(WebPageProxy& page, API::Navigation*, API::Object*)
++void NavigationClient::didCommitNavigation(WebPageProxy& page, API::Navigation* navigation, API::Object*)
+ {
+     m_webView->_UpdateCachedState();
+     BString url = toBString(page.pageLoadState().url().string());
+@@ -81,6 +88,10 @@ void NavigationClient::didCommitNavigation(WebPageProxy& page, API::Navigation*,
+     message.AddString("url", url);
+     m_webView->_Notify(message);
+ 
++    // Like WebKitLegacy, only new loads go into the history, not reloads or
++    // back/forward.
++    if (navigation && (navigation->reloadItem() || navigation->backForwardFrameLoadType()))
++        return;
+     BMessage history(UPDATE_HISTORY);
+     history.AddString("url", url);
+     m_webView->_Notify(history);
+@@ -95,32 +106,32 @@ void NavigationClient::didFinishNavigation(WebPageProxy& page, API::Navigation*,
+     m_webView->_Notify(message);
+ }
+ 
+-void NavigationClient::didFailProvisionalNavigationWithError(WebPageProxy&, FrameInfoData&&, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
++void NavigationClient::didFailProvisionalNavigationWithError(WebPageProxy& page, FrameInfoData&& frameInfo, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
+ {
+-    notifyLoadError(url, error);
++    if (frameInfo.isMainFrame)
++        notifyLoadError(page, url, error);
+ }
+ 
+-void NavigationClient::didFailNavigationWithError(WebPageProxy&, const WebKit::FrameInfoData&, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
++void NavigationClient::didFailNavigationWithError(WebPageProxy& page, const WebKit::FrameInfoData& frameInfo, API::Navigation*, const WTF::URL& url, const WebCore::ResourceError& error, API::Object*)
+ {
+-    notifyLoadError(url, error);
++    if (frameInfo.isMainFrame)
++        notifyLoadError(page, url, error);
+ }
+ 
+-void NavigationClient::notifyLoadError(const WTF::URL& url, const WebCore::ResourceError& error)
++void NavigationClient::notifyLoadError(WebPageProxy& page, const WTF::URL& url, const WebCore::ResourceError& error)
+ {
+-    // Stop is not an error for the user; WebKitLegacy reported it as "finished".
+-    if (error.isCancellation()) {
+-        BMessage message(LOAD_DOC_COMPLETED);
+-        message.AddString("url", toBString(url.string()));
+-        m_webView->_Notify(message);
+-        return;
+-    }
+-
+-    // Navigations that became downloads are not errors either.
+-    if (error.domain() == API::Error::webKitPolicyErrorDomain()
+-        && error.errorCode() == API::Error::Policy::FrameLoadInterruptedByPolicyChange)
++    // Not errors for the user, as in WebKitLegacy: cancellations (Stop, or a
++    // new navigation replacing this one; BWebView::StopLoading() reports the
++    // former) and navigations that became downloads.
++    if (error.isCancellation()
++        || (error.domain() == API::Error::webKitPolicyErrorDomain()
++            && error.errorCode() == API::Error::Policy::FrameLoadInterruptedByPolicyChange))
+         return;
+ 
+-    BString failingURL = toBString((error.failingURL().isEmpty() ? url : error.failingURL()).string());
++    WTF::URL failedURL = error.failingURL().isEmpty() ? url : error.failingURL();
++    if (failedURL.isEmpty())
++        failedURL = page.pageLoadState().activeURL();
++    BString failingURL = toBString(failedURL.string());
+ 
+     BMessage failed(LOAD_FAILED);
+     failed.AddString("url", failingURL);
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+index bef5995..993e11a 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+@@ -69,7 +69,7 @@ private:
+     void navigationResponseDidBecomeDownload(WebKit::WebPageProxy&, API::NavigationResponse&, WebKit::DownloadProxy&) override;
+     void contextMenuDidCreateDownload(WebKit::WebPageProxy&, WebKit::DownloadProxy&) override;
+ 
+-    void notifyLoadError(const WTF::URL&, const WebCore::ResourceError&);
++    void notifyLoadError(WebKit::WebPageProxy&, const WTF::URL&, const WebCore::ResourceError&);
+ 
+     BWebView* m_webView;
+ };
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index d5846fe..2b6db16 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -57,6 +57,7 @@
+ #include <wtf/MainThread.h>
+ #include <wtf/RefPtr.h>
+ #include <wtf/RunLoop.h>
++#include <wtf/Threading.h>
+ #include <wtf/text/MakeString.h>
+ #include <wtf/text/WTFString.h>
+ 
+@@ -75,6 +76,12 @@
+ using namespace WebKit;
+ using namespace WebCore;
+ 
++// Private messages. kMsgReleaseView is sent synchronously to the window after
++// the last notification; the window does not understand it, and the automatic
++// B_NO_REPLY tells us every earlier notification has been handled.
++static constexpr uint32 kMsgReleaseView = 'wvrl';
++static constexpr uint32 kMsgRepaint = 'wvrp';
++
+ BWebView::UserData::~UserData()
+ {
+ }
+@@ -88,6 +95,9 @@ BWebView::BWebView(const char* name, BPrivate::Network::BUrlContext*)
+     , fUserData(nullptr)
+     , fAutoHidePointer(false)
+     , fRefCount(1)
++    , fShutDown(false)
++    , fClosed(false)
++    , fFlushScheduled(false)
+     , fStateLock("BWebView state")
+ {
+     Ref<API::PageConfiguration> config = API::PageConfiguration::create();
+@@ -126,6 +136,9 @@ BWebView::BWebView(const char* name, const API::PageConfiguration& configuration
+     , fUserData(nullptr)
+     , fAutoHidePointer(false)
+     , fRefCount(1)
++    , fShutDown(false)
++    , fClosed(false)
++    , fFlushScheduled(false)
+     , fStateLock("BWebView state")
+ {
+     _Init(configuration);
+@@ -183,9 +196,17 @@ void BWebView::deref() const
+ 
+ void BWebView::Shutdown()
+ {
+-    // Close on the main run loop, then drop the application's reference.
+-    // Queued work still holds its own references, so the view is deleted
+-    // after it has run.
++    if (fShutDown)
++        return;
++    fShutDown = true;
++
++    // Same as WebKitLegacy: the caller holds the window lock.
++    if (Window())
++        RemoveSelf();
++
++    // Close on the main run loop, then drop the application's reference once
++    // the window has handled every notification that points at this view.
++    // Queued engine work holds its own references.
+     callOnMainRunLoop([this] {
+         if (fObserver) {
+             fPage->pageLoadState().removeObserver(*fObserver);
+@@ -196,8 +217,11 @@ void BWebView::Shutdown()
+             inspector->close();
+         if (!fPage->isClosed())
+             fPage->close();
+-        fListener = BMessenger();
+-        deref();
++
++        // Last use of this: the release may delete the view.
++        fClosed = true;
++        BMessage release(kMsgReleaseView);
++        _Send(release);
+     });
+ }
+ 
+@@ -227,19 +251,18 @@ void BWebView::AttachedToWindow()
+     // Sync WindowIsActive on attach, since WindowActivated() won't fire if the window was already active.
+     BWindow* window = Window();
+     bool active = window && window->IsActive();
+-    fPageClient->setWindowActive(active);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
+ 
+-    callOnMainRunLoop([protectedThis = RefPtr { this }, listener = BMessenger(window)] {
++    callOnMainRunLoop([protectedThis = RefPtr { this }, listener = BMessenger(window), active] {
+         protectedThis->fListener = listener;
++        protectedThis->fPageClient->setWindowActive(active);
++        protectedThis->fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
+     });
+ }
+ 
+ void BWebView::DetachedFromWindow()
+ {
+-    callOnMainRunLoop([protectedThis = RefPtr { this }] {
+-        protectedThis->fListener = BMessenger();
+-    });
++    // fListener is kept: Shutdown() needs it to know when the window is done
++    // with this view. AttachedToWindow() replaces it.
+     BView::DetachedFromWindow();
+ }
+ 
+@@ -252,11 +275,12 @@ void BWebView::MouseDown(BPoint where)
+ void BWebView::FrameResized(float newWidth, float newHeight)
+ {
+ #if USE(COORDINATED_GRAPHICS) || USE(TEXTURE_MAPPER)
+-    auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(fPage->drawingArea());
+-    if (!drawingArea)
+-        return;
+     // FrameResized gets Bounds().Width()/Height(), one less than the pixel size.
+-    drawingArea->setSize(IntSize(newWidth + 1, newHeight + 1));
++    IntSize size(newWidth + 1, newHeight + 1);
++    callOnMainRunLoop([protectedThis = RefPtr { this }, size] {
++        if (auto* drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(protectedThis->fPage->drawingArea()))
++            drawingArea->setSize(size);
++    });
+ #endif
+ }
+ 
+@@ -341,6 +365,12 @@ void BWebView::MessageReceived(BMessage* message)
+         });
+         break;
+     }
++    case kMsgRepaint: {
++        BRect rect;
++        if (message->FindRect("rect", &rect) == B_OK)
++            Invalidate(rect);
++        break;
++    }
+     default:
+         BView::MessageReceived(message);
+         break;
+@@ -351,13 +381,11 @@ void BWebView::MakeFocus(bool focused)
+ {
+     bool wasFocused = IsFocus();
+     BView::MakeFocus(focused);
+-    fPageClient->setViewFocused(focused);
+-    fPage->setFocus(focused);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::IsFocused,
+-        WebCore::ActivityState::WindowIsActive });
+ 
+     // When focus enters the WebView because of Tab (or Shift+Tab), hand focus
+     // to the first (or last) focusable element in the page
++    bool tabbedIn = false;
++    bool forward = true;
+     if (focused && !wasFocused && Looper()) {
+         BMessage* current = Looper()->CurrentMessage();
+         if (current && (current->what == B_KEY_DOWN)) {
+@@ -365,11 +393,21 @@ void BWebView::MakeFocus(bool focused)
+             if (current->FindString("bytes", &bytes) == B_OK && bytes && bytes[0] == B_TAB) {
+                 int32 modifiers = 0;
+                 current->FindInt32("modifiers", &modifiers);
+-                bool forward = (modifiers & B_SHIFT_KEY) == 0;
+-                fPage->setInitialFocus(forward, false, nullptr, [] { });
++                tabbedIn = true;
++                forward = (modifiers & B_SHIFT_KEY) == 0;
+             }
+         }
+     }
++
++    callOnMainRunLoop([protectedThis = RefPtr { this }, focused, tabbedIn, forward] {
++        auto& page = *protectedThis->fPage;
++        protectedThis->fPageClient->setViewFocused(focused);
++        page.setFocus(focused);
++        page.activityStateDidChange({ WebCore::ActivityState::IsFocused,
++            WebCore::ActivityState::WindowIsActive });
++        if (tabbedIn)
++            page.setInitialFocus(forward, false, nullptr, [] { });
++    });
+ }
+ 
+ void BWebView::Draw(BRect update)
+@@ -385,15 +423,22 @@ void BWebView::Draw(BRect update)
+     }
+ 
+     IntRect updateArea(update);
++    BMessenger self(this);
+ 
+-    callOnMainRunLoop([protectedThis = RefPtr { this }, updateArea]() {
++    callOnMainRunLoop([protectedThis = RefPtr { this }, updateArea, update, self]() {
+         // The drawing area goes away when the page closes.
+         auto drawingArea = static_cast<DrawingAreaProxyCoordinatedGraphics*>(protectedThis->fPage->drawingArea());
+         if (!drawingArea)
+             return;
+-        // Guard against the view being detached while a paint was in flight.
+-        if (!protectedThis->LockLooper())
++        // Never block the engine on a busy window (e.g. one in BAlert::Go()):
++        // ask the window to draw again once it is free. Fails harmlessly if
++        // the view was detached meanwhile.
++        if (protectedThis->LockLooperWithTimeout(10000) != B_OK) {
++            BMessage repaint(kMsgRepaint);
++            repaint.AddRect("rect", update);
++            self.SendMessage(&repaint, (BHandler*)nullptr, 0);
+             return;
++        }
+         WebCore::Region unpainted;
+ 
+         // TODO: Is it possible to make this not require being called from the
+@@ -408,8 +453,10 @@ void BWebView::Draw(BRect update)
+ void BWebView::WindowActivated(bool active)
+ {
+     // Called when window becomes active/inactive
+-    fPageClient->setWindowActive(active);
+-    fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
++    callOnMainRunLoop([protectedThis = RefPtr { this }, active] {
++        protectedThis->fPageClient->setWindowActive(active);
++        protectedThis->fPage->activityStateDidChange({ WebCore::ActivityState::WindowIsActive });
++    });
+ }
+ 
+ BSize BWebView::MinSize()
+@@ -510,7 +557,16 @@ void BWebView::GoForward()
+ void BWebView::StopLoading()
+ {
+     callOnMainRunLoop([protectedThis = RefPtr { this }] {
+-        protectedThis->fPage->stopLoading();
++        auto& page = *protectedThis->fPage;
++        bool wasLoading = page.pageLoadState().isLoading();
++        page.stopLoading();
++        // WebKitLegacy reported a stopped load as finished; the engine itself
++        // reports it as a cancellation, which is not passed on.
++        if (wasLoading) {
++            BMessage message(LOAD_DOC_COMPLETED);
++            message.AddString("url", page.pageLoadState().url().string().utf8().data());
++            protectedThis->_Notify(message);
++        }
+     });
+ }
+ 
+@@ -598,17 +654,23 @@ BWebView::UserData* BWebView::GetUserData() const
+ 
+ void BWebView::cut()
+ {
+-    fPage->executeEditCommand("Cut"_s);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->executeEditCommand("Cut"_s);
++    });
+ }
+ 
+ void BWebView::copy()
+ {
+-    fPage->executeEditCommand("Copy"_s);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->executeEditCommand("Copy"_s);
++    });
+ }
+ 
+ void BWebView::paste()
+ {
+-    fPage->executeEditCommand("Paste"_s);
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->executeEditCommand("Paste"_s);
++    });
+ }
+ 
+ void BWebView::setInspectorHostView(BView* host)
+@@ -675,8 +737,64 @@ void BWebView::hideFindUI()
+ void BWebView::_Notify(BMessage& message)
+ {
+     ASSERT(isMainRunLoop());
++    if (fClosed)
++        return;
+     message.AddPointer("view", this);
+-    fListener.SendMessage(&message);
++    _Send(message);
++}
++
++// Notifications are never dropped while the window exists and never block
++// the engine: when the window's port is full they wait in
++// fPendingNotifications, in order, and are retried shortly.
++void BWebView::_Send(BMessage& message)
++{
++    if (fPendingNotifications.IsEmpty() && _TrySend(message))
++        return;
++
++    fPendingNotifications.AddMessage(new BMessage(message));
++    _ScheduleFlush();
++}
++
++bool BWebView::_TrySend(BMessage& message)
++{
++    if (message.what == kMsgReleaseView) {
++        if (!fListener.IsValid()) {
++            deref();
++            return true;
++        }
++        // Blocks a helper thread, not the engine, until the window has
++        // handled everything sent before (its port is FIFO), or is gone.
++        Thread::create("BWebView release"_s, [this, window = fListener] {
++            BMessage release(kMsgReleaseView);
++            BMessage reply;
++            window.SendMessage(&release, &reply);
++            callOnMainRunLoop([this] { deref(); });
++        })->detach();
++        return true;
++    }
++
++    status_t status = fListener.SendMessage(&message, (BHandler*)nullptr, 0);
++    // Any other error means the window is gone; nobody is left to tell.
++    return status != B_WOULD_BLOCK && status != B_TIMED_OUT;
++}
++
++void BWebView::_ScheduleFlush()
++{
++    if (fFlushScheduled)
++        return;
++    fFlushScheduled = true;
++    RunLoop::mainSingleton().dispatchAfter(50_ms, [protectedThis = RefPtr { this }] {
++        auto& view = *protectedThis;
++        view.fFlushScheduled = false;
++        while (BMessage* message = view.fPendingNotifications.FindMessage((int32)0)) {
++            if (!view._TrySend(*message)) {
++                view._ScheduleFlush();
++                return;
++            }
++            view.fPendingNotifications.RemoveMessage(message);
++            delete message;
++        }
++    });
+ }
+ 
+ void BWebView::_UpdateCachedState()
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index cf945a0..95f8445 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -31,6 +31,7 @@
+ // include Haiku headers: applications compile it outside the WebKit tree.
+ 
+ #include <Locker.h>
++#include <MessageQueue.h>
+ #include <Messenger.h>
+ #include <String.h>
+ #include <View.h>
+@@ -66,9 +67,8 @@ class NavigationClient;
+  * Methods may be called from the window thread. Calls into the engine are
+  * forwarded to the BApplication thread, which runs the WebKit main loop.
+  *
+- * Lifetime: a BWebView is not deleted with \c delete. Remove it from its
+- * parent, then call Shutdown(); the view deletes itself once the engine has
+- * let go of it.
++ * Lifetime: a BWebView is not deleted with \c delete. Call Shutdown(); the
++ * view deletes itself once the engine and the window are done with it.
+  */
+ class __attribute__ ((visibility ("default"))) BWebView : public BView {
+ public:
+@@ -100,8 +100,10 @@ public:
+ 	/*!
+ 	 * \brief Closes the page and releases the application's reference.
+ 	 *
+-	 * The view must already be removed from its parent. It is deleted on the
+-	 * BApplication thread once no queued engine work refers to it.
++	 * Removes the view from its parent if it still has one; the caller must
++	 * hold the window lock. The view is deleted on the BApplication thread
++	 * after the window has handled every notification sent before, and once
++	 * no queued engine work refers to it. Further calls do nothing.
+ 	 */
+ 			void				Shutdown();
+ 
+@@ -209,6 +211,9 @@ private:
+ 			void				_Notify(BMessage& message);
+ 			void				_UpdateCachedState();
+ 			void				_SendNavigationCapabilities();
++			void				_Send(BMessage& message);
++			bool				_TrySend(BMessage& message);
++			void				_ScheduleFlush();
+ 
+ private:
+ 			WebKit::WebPageProxy* fPage;
+@@ -218,6 +223,13 @@ private:
+ 			UserData*			fUserData;
+ 			bool				fAutoHidePointer;
+ 	mutable	int32				fRefCount;
++	// Window thread: Shutdown() was called.
++			bool				fShutDown;
++	// BApplication thread: page closed, notifications are dropped.
++			bool				fClosed;
++			bool				fFlushScheduled;
++	// Notifications the window's full port could not take yet, in order.
++			BMessageQueue		fPendingNotifications;
+ 
+ 	// Target of notifications; BApplication thread only.
+ 			BMessenger			fListener;
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index fbeab1f..b246ccd 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -97,12 +97,12 @@ public:
+ 	/*! \brief Not implemented yet; sends nothing. */
+ 			void				SendPageSource();
+ 
+-	/*! \brief WebKit internal: the process pool shared by all views. */
+-	static	WebKit::WebProcessPool& sharedProcessPool();
+-
+ private:
+ 	friend class BWebView;
+ 
++	// The process pool shared by all views.
++	static	WebKit::WebProcessPool& sharedProcessPool();
++
+ 								BWebPage(BWebView* webView);
+ 								~BWebPage();
+ 
+-- 
+2.54.0 (Apple Git-157)
+
