@@ -12,7 +12,7 @@ COPYRIGHT="1998-2026 Apple Inc., Google Inc., Sony, Samsung, Igalia, et al"
 LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
-REVISION="5"
+REVISION="6"
 # Branch haiku-webkit2 at 90e4d4e60b5dd8b3161e8f16e6c827a05b261ead (2026-10-12),
 # upstream WebKit 626.1.6. The tarball is a local `git archive` of only
 # CMakeLists.txt, Configurations, README.markdown, Source and Tools (the layout
@@ -122,6 +122,17 @@ BUILD()
 INSTALL()
 {
 	ninja -C WebKitBuild/Release install
+	# WebKit takes a local file's type from its BEOS:TYPE attribute
+	# (MIMETypeRegistry::mimeTypeForPath). Packaging's mimeset sniffs Main.html as
+	# text/plain, which leaves the Web Inspector blank, so type the frontend first
+	# (mimeset keeps existing types).
+	local inspectorDir="$webkit2Dir/data/WebKit/inspector"
+	local ext type
+	for ext in html:text/html js:text/javascript css:text/css svg:image/svg+xml; do
+		type=${ext#*:}
+		find "$inspectorDir" -type f -name "*.${ext%%:*}" \
+			-exec addattr -t mime BEOS:TYPE "$type" {} +
+	done
 	# MiniBrowser has no install rule (Tools/MiniBrowser/haiku/CMakeLists.txt).
 	cp WebKitBuild/Release/bin/MiniBrowser "$webkit2Dir/bin/"
 	addAppDeskbarSymlink "$webkit2Dir/bin/MiniBrowser"

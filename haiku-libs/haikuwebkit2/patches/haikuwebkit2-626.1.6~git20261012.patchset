@@ -1,7 +1,7 @@
 From b00657e6b96e74e34e0cf0a844c44e1db0cd33bc Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Mon, 16 Nov 2026 19:10:30 -0500
-Subject: [PATCH 01/17] JavaScriptCore: add Haiku ARM64 to MachineContext.h
+Subject: [PATCH 01/24] JavaScriptCore: add Haiku ARM64 to MachineContext.h
 
 The OS(HAIKU) branches only handled x86_64 and hit
 "#error Unknown Architecture" on arm64. Map Haiku's arm64 struct vregs
@@ -76,7 +76,7 @@ index fd988cc36e..9457829563 100644
 From 4ce76e6cd622b5b4ad582aea11c906e5af2f7899 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:25 -0500
-Subject: [PATCH 02/17] WebCore: smooth scaled images on Haiku unless
+Subject: [PATCH 02/24] WebCore: smooth scaled images on Haiku unless
  DoNotInterpolate
 
 drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
@@ -111,7 +111,7 @@ index fe2585e4de..7034f5c571 100644
 From 27a7038aee34b6da798227da23d0640b4947cfb7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:29 -0500
-Subject: [PATCH 03/17] WebKit: size the Haiku WebView from inclusive BRect
+Subject: [PATCH 03/24] WebKit: size the Haiku WebView from inclusive BRect
  bounds
 
 BRect is inclusive, so a view N pixels wide has right - left == N - 1,
@@ -171,7 +171,7 @@ index 11cf222e13..9ab35a4d31 100644
 From d34410ffd3959016a50c3ce59d6e93d2a09cef55 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:09:57 -0500
-Subject: [PATCH 04/17] MiniBrowser: no spacing between the window's layout
+Subject: [PATCH 04/24] MiniBrowser: no spacing between the window's layout
  rows
 
 The top-level vertical BGroupLayoutBuilder used the default item
@@ -203,7 +203,7 @@ index 44c7e8ccfe..5fe51b527a 100644
 From 1e262d8888be2790fa5e936a272b5323ea4b7ffe Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:10:00 -0500
-Subject: [PATCH 05/17] WebKit: apply WebProcess.rdef so WebProcess stays out
+Subject: [PATCH 05/24] WebKit: apply WebProcess.rdef so WebProcess stays out
  of the Deskbar
 
 WebProcess is a BApplication, and without resources it is a normal
@@ -253,7 +253,7 @@ index 025a751929..64e28e7c2c 100644
 From 1a4105d0f707e894e878f927b29303b23834bb9f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:38:31 -0500
-Subject: [PATCH 06/17] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
+Subject: [PATCH 06/24] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
  BWebPage, ...) over WebKit2, step 1
 
 Merge WebViewBase into a public BWebView : BView with the legacy
@@ -4001,7 +4001,7 @@ index 5fe51b527a..5a2234ce8f 100644
 From 4e25f76e00506c9690742e445fc521839d055975 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:53:53 -0500
-Subject: [PATCH 07/17] [Haiku] WK2: report Stop as a finished load, as
+Subject: [PATCH 07/24] [Haiku] WK2: report Stop as a finished load, as
  WebKitLegacy did
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -4042,7 +4042,7 @@ index 147cfcd285..b1e6a4d840 100644
 From ba957d9af45a8935cdbf4dc117ede88ddd23fd2b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 20:09:31 -0500
-Subject: [PATCH 08/17] [Haiku] WK2 API: review fixes for step 1
+Subject: [PATCH 08/24] [Haiku] WK2 API: review fixes for step 1
 
 - Report load failures of the main frame only; subframe errors were shown
   as page errors.
@@ -4589,7 +4589,7 @@ index fbeab1f586..b246ccdb7d 100644
 From 69c50795300536afb0ed525c392315df1ce3604b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 01:47:53 -0500
-Subject: [PATCH 09/17] [Haiku] WebKit2 API: new windows and tabs (UIClient)
+Subject: [PATCH 09/24] [Haiku] WebKit2 API: new windows and tabs (UIClient)
 
 - UIClientHaiku: createNewPage builds a BWebView from the page
   configuration and hands it to the opener's window as NEW_PAGE_CREATED
@@ -5373,7 +5373,7 @@ index b246ccdb7d..dc4187f08e 100644
 From d93df641e806a65a465dd85b462e9cbac51534e7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:23:03 -0500
-Subject: [PATCH 10/17] [Haiku] WebKit2 API: BWebDownload with legacy semantics
+Subject: [PATCH 10/24] [Haiku] WebKit2 API: BWebDownload with legacy semantics
 
 - BWebDownload is a be_app handler over a DownloadClientHaiku (one per
   DownloadProxy); Start(dir), Cancel(), HasMovedTo(), Path(), sizes and
@@ -6113,7 +6113,7 @@ index dc4187f08e..ea1647c526 100644
 From 3f53b8e7081a75f677f519b28bebe9e089f0dc19 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:42:38 -0500
-Subject: [PATCH 11/17] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
+Subject: [PATCH 11/24] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
  storage path
 
 - One WebPreferences shared by every BWebView; BWebSettings::Apply()
@@ -6510,7 +6510,7 @@ index ea1647c526..785c315c84 100644
 From 2381a4f45faabbe21c5d6782fb327ed852ae5d8f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:17:06 -0500
-Subject: [PATCH 12/17] [Haiku] WebKit2 API: editing capabilities, page source,
+Subject: [PATCH 12/24] [Haiku] WebKit2 API: editing capabilities, page source,
  MHTML, pointer hiding
 
 - BWebPage::GetContentsAsMHTML() keeps the legacy synchronous signature:
@@ -6817,7 +6817,7 @@ index 785c315c84..51de21a6c2 100644
 From 9a38d13d7ee46f84108e5d5495798385e4c1543d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:13:28 -0500
-Subject: [PATCH 13/17] [Haiku] Fix software filters, canvas alpha and native
+Subject: [PATCH 13/24] [Haiku] Fix software filters, canvas alpha and native
  blend modes
 
 - ImageBufferHaiku: B_RGBA32 bitmaps hold straight alpha; read and
@@ -7037,7 +7037,7 @@ index 439e1b7572..70ade980d1 100644
 From 56a358ea8b8cceecf3981c356a4c4720a45ef75f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:31:13 -0500
-Subject: [PATCH 14/17] [Haiku] Software transparency layers and blend modes
+Subject: [PATCH 14/24] [Haiku] Software transparency layers and blend modes
 
 - Transparency layers are offscreen B_RGBA32 bitmaps composited by
   WebKit instead of BView::BeginLayer. app_server records a layer as a
@@ -7817,7 +7817,7 @@ index 0000000000..c68c702df5
 From 8dcaf9feb20f5956c90ec8427a943e7532bbe64c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:47:03 -0500
-Subject: [PATCH 15/17] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
+Subject: [PATCH 15/24] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
  on arm64
 
 - ARM64Assembler: use the Linux cacheFlush path (__builtin___clear_cache)
@@ -7897,7 +7897,7 @@ index d7c44d0041..f29283feb8 100644
 From 000d19d13290902c8849b86e93db044f2b2bfde6 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:48:19 -0500
-Subject: [PATCH 16/17] [Haiku] WebKit2 API: HTTP authentication and TLS
+Subject: [PATCH 16/24] [Haiku] WebKit2 API: HTTP authentication and TLS
  certificate errors
 
 NavigationClient handles authentication challenges with the legacy
@@ -8265,7 +8265,7 @@ index 40395ae682..8cd6e25b16 100644
 From 86749647e5392e11a8b7b7dd002cca97853f27a7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 09:23:31 -0500
-Subject: [PATCH 17/17] [Haiku] curl: proxy authentication for HTTPS and wrong
+Subject: [PATCH 17/24] [Haiku] curl: proxy authentication for HTTPS and wrong
  passwords
 
 - A 407 to CONNECT ends with CURLE_COULDNT_CONNECT in libcurl 8.23;
@@ -8339,6 +8339,2172 @@ index e460c398a1..0f7b9b4cfb 100644
  
              auto requestCredential = m_curlRequest ? Credential(m_curlRequest->user(), m_curlRequest->password(), CredentialPersistence::None) : Credential();
              restartWithCredential(challenge.protectionSpace(), requestCredential);
+-- 
+2.54.0 (Apple Git-157)
+
+
+From d8260c25e74fd46e1a28b1a730e0d8441f93942f Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 12:56:07 -0500
+Subject: [PATCH 18/24] [Haiku] WebKit2 API: BWebCookieStore (list and delete
+ cookies)
+
+Static, asynchronous facade over the shared data store's
+HTTPCookieStore for WebPositive's cookie window. Also fix CookieJarDB
+comparing a wall-clock expiry against MonotonicTime, which kept cookies
+that sites deleted with Max-Age=0.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/network/curl/CookieJarDB.cpp     |  3 +-
+ Source/WebKit/PlatformHaiku.cmake             |  2 +
+ .../UIProcess/API/haiku/WebCookieStore.cpp    | 74 +++++++++++++++++++
+ .../UIProcess/API/haiku/WebCookieStore.h      | 59 +++++++++++++++
+ .../UIProcess/API/haiku/public/WebPage.h      |  1 +
+ 5 files changed, 137 insertions(+), 2 deletions(-)
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
+
+diff --git a/Source/WebCore/platform/network/curl/CookieJarDB.cpp b/Source/WebCore/platform/network/curl/CookieJarDB.cpp
+index d49c4431f7..684f47f9f3 100644
+--- a/Source/WebCore/platform/network/curl/CookieJarDB.cpp
++++ b/Source/WebCore/platform/network/curl/CookieJarDB.cpp
+@@ -34,7 +34,6 @@
+ #include <wtf/DateMath.h>
+ #include <wtf/FileHandle.h>
+ #include <wtf/FileSystem.h>
+-#include <wtf/MonotonicTime.h>
+ #include <wtf/TZoneMallocInlines.h>
+ #include <wtf/URL.h>
+ #include <wtf/Vector.h>
+@@ -520,7 +519,7 @@ bool CookieJarDB::canAcceptCookie(const Cookie& cookie, const URL& firstParty, c
+ bool CookieJarDB::setCookie(const Cookie& cookie)
+ {
+     auto expires = cookie.expires.value_or(0.0);
+-    if (!cookie.session && MonotonicTime::fromRawSeconds(expires / msPerSecond) <= MonotonicTime::now())
++    if (!cookie.session && WallTime::fromRawSeconds(expires / msPerSecond) <= WallTime::now())
+         return deleteCookieInternal(cookie.name, cookie.domain, cookie.path);
+ 
+     auto& statement = preparedStatement(SET_COOKIE_SQL);
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index 4e434b95ef..55997a2968 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -16,6 +16,7 @@ set_source_files_properties(UIProcess/API/haiku/WebKitInfo.cpp PROPERTIES
+ # Installed into their own directory: develop/headers already holds the
+ # WebKitLegacy headers of the same names.
+ set(WebKit_HAIKU_API_HEADERS
++    UIProcess/API/haiku/WebCookieStore.h
+     UIProcess/API/haiku/WebDownload.h
+     UIProcess/API/haiku/WebKitInfo.h
+     UIProcess/API/haiku/WebSettings.h
+@@ -60,6 +61,7 @@ list(APPEND WebKit_SOURCES
+     UIProcess/API/haiku/UIClientHaiku.cpp
+     UIProcess/API/haiku/WebColorPickerHaiku.cpp
+     UIProcess/API/haiku/WebDateTimePickerHaiku.cpp
++    UIProcess/API/haiku/WebCookieStore.cpp
+     UIProcess/API/haiku/WebDownload.cpp
+     UIProcess/API/haiku/WebKitInfo.cpp
+     UIProcess/API/haiku/WebPage.cpp
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
+new file mode 100644
+index 0000000000..c89e261122
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
+@@ -0,0 +1,74 @@
++/*
++ * Copyright 2026 RenkuOS contributors.
++ * Distributed under the terms of the MIT License.
++ */
++
++#include "config.h"
++#include "WebCookieStore.h"
++
++#include "APIHTTPCookieStore.h"
++#include "WebsiteDataStore.h"
++#include "public/WebPage.h"
++#include <WebCore/Cookie.h>
++#include <wtf/MainThread.h>
++#include <wtf/WallTime.h>
++#include <wtf/text/MakeString.h>
++
++#include <Message.h>
++#include <Messenger.h>
++
++using namespace WebKit;
++
++void BWebCookieStore::GetCookies(const BMessenger& target, const BMessage& reply)
++{
++    callOnMainRunLoop([target, reply = BMessage(reply)] () mutable {
++        BWebPage::sharedDataStore().cookieStore().cookies([target, reply = WTF::move(reply)] (Vector<WebCore::Cookie>&& cookies) mutable {
++            // The curl store keeps expired cookies until a request for their
++            // host purges them.
++            double now = WallTime::now().secondsSinceEpoch().milliseconds();
++            for (auto& cookie : cookies) {
++                bool session = cookie.session || !cookie.expires;
++                if (!session && *cookie.expires <= now)
++                    continue;
++
++                BMessage item;
++                item.AddString("name", cookie.name.utf8().data());
++                item.AddString("value", cookie.value.utf8().data());
++                item.AddString("domain", cookie.domain.utf8().data());
++                item.AddString("path", cookie.path.utf8().data());
++                item.AddInt64("expires", session ? -1 : static_cast<int64>(*cookie.expires / 1000));
++                item.AddBool("secure", cookie.secure);
++                item.AddBool("http only", cookie.httpOnly);
++                reply.AddMessage("cookie", &item);
++            }
++            target.SendMessage(&reply);
++        });
++    });
++}
++
++void BWebCookieStore::DeleteCookie(const BString& domain, const BString& path, const BString& name)
++{
++    callOnMainRunLoop([domain, path, name] {
++        WebCore::Cookie cookie;
++        cookie.domain = String::fromUTF8(domain.String());
++        cookie.path = String::fromUTF8(path.String());
++        cookie.name = String::fromUTF8(name.String());
++        BWebPage::sharedDataStore().cookieStore().deleteCookie(cookie, [] { });
++    });
++}
++
++void BWebCookieStore::DeleteCookiesForDomain(const BString& domain)
++{
++    callOnMainRunLoop([domain] {
++        String host = String::fromUTF8(domain.String());
++        // Domain cookies are stored with a leading '.', host-only ones without.
++        BWebPage::sharedDataStore().cookieStore().deleteCookiesForHostnames({ host, makeString('.', host) }, [] { });
++    });
++}
++
++void BWebCookieStore::DeleteAllCookies()
++{
++    callOnMainRunLoop([] {
++        BWebPage::sharedDataStore().cookieStore().deleteAllCookies([] { });
++    });
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
+new file mode 100644
+index 0000000000..d37629fbd9
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
+@@ -0,0 +1,59 @@
++/*
++ * Copyright 2026 RenkuOS contributors.
++ * Distributed under the terms of the MIT License.
++ */
++#ifndef _WEB_COOKIE_STORE_H_
++#define _WEB_COOKIE_STORE_H_
++
++#include <String.h>
++
++class BMessage;
++class BMessenger;
++
++/*!
++ * \brief The cookies of the data store every BWebView shares.
++ *
++ * The cookies live in the NetworkProcess (in cookie.jar.db under the
++ * BWebSettings::SetPersistentStoragePath() directory). Every call returns at
++ * once and may be made from any thread; the work runs on the BApplication
++ * thread. Calls reach the NetworkProcess in the order they were made, so
++ * GetCookies() after a delete sees the deletion.
++ */
++class __attribute__ ((visibility ("default"))) BWebCookieStore {
++public:
++	/*!
++	 * \brief Sends every unexpired cookie to \a target.
++	 *
++	 * The reply is a copy of \a reply with one "cookie" BMessage per cookie:
++	 * - "name", "value", "domain", "path" (string). A "domain" starting with
++	 *   '.' is a domain cookie, valid for subdomains too; otherwise the
++	 *   cookie is host-only.
++	 * - "expires" (int64): seconds since the epoch, or -1 for a session
++	 *   cookie.
++	 * - "secure", "http only" (bool).
++	 */
++	static	void				GetCookies(const BMessenger& target,
++									const BMessage& reply);
++
++	/*!
++	 * \brief Deletes one cookie, given as GetCookies() reported it.
++	 */
++	static	void				DeleteCookie(const BString& domain,
++									const BString& path, const BString& name);
++
++	/*!
++	 * \brief Deletes the host-only and domain cookies of \a domain.
++	 *
++	 * \param domain A host name without a leading '.'. Cookies of its
++	 *        subdomains are kept.
++	 */
++	static	void				DeleteCookiesForDomain(const BString& domain);
++
++	/*! \brief Deletes every cookie. */
++	static	void				DeleteAllCookies();
++
++private:
++								BWebCookieStore();
++};
++
++#endif // _WEB_COOKIE_STORE_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index 51de21a6c2..8f424be253 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -121,6 +121,7 @@ private:
+ 	friend class BWebView;
+ 	friend class UIClientHaiku;
+ 	friend class BWebSettings;
++	friend class BWebCookieStore;
+ 
+ 	// The process pool, preferences and data store shared by all views
+ 	// (BApplication thread only).
+-- 
+2.54.0 (Apple Git-157)
+
+
+From bf2599a89d456956718aa50176621e0debd42fe7 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 15:07:45 -0500
+Subject: [PATCH 19/24] [Haiku] WebKit2 API: select popups, tooltips, context
+ menu tabs, fullscreen
+
+- WebPopupMenuProxyHaiku: async BPopUpMenu under the control, keyboard
+  and mouse picks, cancel on hide/close; reports exactly once.
+- Tooltips from toolTipChanged on the view.
+- "Open Link in New Tab" goes through NEW_WINDOW_REQUESTED like a
+  middle click; Copy Image puts a BBitmap archive on the clipboard.
+- Element fullscreen: ENTER/EXIT_FULLSCREEN notifications and
+  BWebView::exitFullScreen().
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/haiku/PasteboardHaiku.cpp        |  30 ++-
+ Source/WebKit/PlatformHaiku.cmake             |   1 +
+ .../API/haiku/PageClientImplHaiku.cpp         |  43 ++--
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp |  21 ++
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |   6 +
+ .../WebKit/UIProcess/API/haiku/WebViewBase.h  |  12 +-
+ .../UIProcess/API/haiku/WebViewConstants.h    |   7 +-
+ .../haiku/WebContextMenuProxyHaiku.cpp        |  12 +-
+ .../haiku/WebPopupMenuProxyHaiku.cpp          | 211 ++++++++++++++++++
+ .../UIProcess/haiku/WebPopupMenuProxyHaiku.h  |  84 +++++++
+ Tools/MiniBrowser/haiku/BrowserApp.cpp        |   2 +-
+ Tools/MiniBrowser/haiku/BrowserWindow.cpp     |   5 +
+ 12 files changed, 400 insertions(+), 34 deletions(-)
+ create mode 100644 Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.cpp
+ create mode 100644 Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.h
+
+diff --git a/Source/WebCore/platform/haiku/PasteboardHaiku.cpp b/Source/WebCore/platform/haiku/PasteboardHaiku.cpp
+index 13a59744fb..67846ee9b0 100644
+--- a/Source/WebCore/platform/haiku/PasteboardHaiku.cpp
++++ b/Source/WebCore/platform/haiku/PasteboardHaiku.cpp
+@@ -38,9 +38,12 @@
+ #include "SimpleRange.h"
+ #include "TextResourceDecoder.h"
+ #include "markup.h"
++#include "Image.h"
++#include "NativeImage.h"
+ 
+ #include <support/Locker.h>
+ #include <app/Clipboard.h>
++#include <Bitmap.h>
+ #include <Message.h>
+ #include <String.h>
+ #include <wtf/text/CString.h>
+@@ -166,9 +169,32 @@ void Pasteboard::writePlainText(const String& text, SmartReplaceOption smartRepl
+ }
+ 
+ 
+-void WebCore::Pasteboard::write(WebCore::PasteboardImage const&)
++void WebCore::Pasteboard::write(WebCore::PasteboardImage const& pasteboardImage)
+ {
+-    notImplemented();
++    RefPtr nativeImage = pasteboardImage.image ? pasteboardImage.image->currentNativeImage() : nullptr;
++    PlatformImagePtr bitmap = nativeImage ? nativeImage->platformImage() : nullptr;
++    BMessage archive;
++    if (!bitmap || bitmap->Archive(&archive) != B_OK)
++        return;
++    // Readers check for a plain BBitmap archive; BitmapRef adds no data.
++    archive.ReplaceString("class", "BBitmap");
++
++    AutoClipboardLocker locker(be_clipboard);
++    if (!locker.isLocked())
++        return;
++
++    be_clipboard->Clear();
++    BMessage* data = be_clipboard->Data();
++    if (!data)
++        return;
++
++    // An archived BBitmap under "image/bitmap" is what Haiku applications
++    // (ShowImage, WonderBrush) exchange; the image URL goes along as text.
++    data->AddMessage("image/bitmap", &archive);
++    BString url(pasteboardImage.url.url.string());
++    if (url.Length())
++        data->AddData("text/plain", B_MIME_TYPE, url.String(), url.Length());
++    be_clipboard->Commit();
+ }
+ 
+ void Pasteboard::write(const PasteboardBuffer&)
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index 55997a2968..d620d1c43f 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -72,6 +72,7 @@ list(APPEND WebKit_SOURCES
+     UIProcess/haiku/TextCheckerHaiku.cpp
+     UIProcess/haiku/WebContextMenuProxyHaiku.cpp
+     UIProcess/haiku/WebPageProxyHaiku.cpp
++    UIProcess/haiku/WebPopupMenuProxyHaiku.cpp
+     UIProcess/haiku/WebProcessPoolHaiku.cpp
+     UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+     UIProcess/Launcher/haiku/ProcessLauncherHaiku.cpp
+diff --git a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
+index 8a1446d4bb..e948494c88 100644
+--- a/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/PageClientImplHaiku.cpp
+@@ -36,6 +36,7 @@
+ #include "WebColorPickerHaiku.h"
+ #include "WebDataListSuggestionsDropdown.h"
+ #include "WebDateTimePickerHaiku.h"
++#include "WebPopupMenuProxyHaiku.h"
+ #include "WebViewBase.h"
+ #include "WebViewConstants.h"
+ 
+@@ -187,7 +188,11 @@ void PageClientImpl::didRelaunchProcess()
+ 
+ void PageClientImpl::toolTipChanged(const String&, const String& newToolTip)
+ {
+-    //fWebView.setToolTip(newToolTip);
++    // The tip belongs to the window thread; never wait for a busy window.
++    // shortcut: dropped if the window's port is full, fine for a hover hint.
++    BMessage message(kMsgWebViewSetToolTip);
++    message.AddString("text", newToolTip.utf8().data());
++    BMessenger(&fWebView).SendMessage(&message, static_cast<BHandler*>(nullptr), 0);
+ }
+ 
+ void PageClientImpl::setCursor(const WebCore::Cursor& cursor)
+@@ -280,9 +285,7 @@ void PageClientImpl::takeFocus(WebCore::FocusDirection direction)
+ 
+ RefPtr<WebPopupMenuProxy> PageClientImpl::createPopupMenuProxy(WebPageProxy& page)
+ {
+-    notImplemented();
+-    //return WebPopupMenuProxyWin::create(&fWebView, page);
+-    return nullptr;
++    return WebPopupMenuProxyHaiku::create(fWebView, page.popupMenuClient());
+ }
+ 
+ #if ENABLE(CONTEXT_MENUS)
+@@ -448,7 +451,12 @@ void PageClientImpl::setFullScreenClientForTesting(std::unique_ptr<WebFullScreen
+ 
+ void PageClientImpl::closeFullScreenManager()
+ {
+-    notImplemented();
++    // The page closed or its process went away while fullscreen.
++    if (!m_isFullScreen)
++        return;
++    m_isFullScreen = false;
++    BMessage message(EXIT_FULLSCREEN);
++    fWebView._Notify(message);
+ }
+ 
+ bool PageClientImpl::isFullScreen()
+@@ -456,33 +464,26 @@ bool PageClientImpl::isFullScreen()
+     return m_isFullScreen;
+ }
+ 
++// The window does the transition when it gets the notification; WebKit only
++// needs to know the request was accepted.
+ void PageClientImpl::enterFullScreen(WebCore::FloatSize, CompletionHandler<void(bool)>&& completionHandler)
+ {
+     if (m_isFullScreen)
+         return completionHandler(false);
+ 
+-    BWindow* window = fWebView.Window();
+-    if (!window)
+-        return completionHandler(false);
+-
+     m_isFullScreen = true;
+-    BMessage message(kMsgWebViewEnterFullScreen);
+-    window->PostMessage(&message);
++    BMessage message(ENTER_FULLSCREEN);
++    fWebView._Notify(message);
+     completionHandler(true);
+ }
+ 
+ void PageClientImpl::exitFullScreen(CompletionHandler<void()>&& completionHandler)
+ {
+-    if (!m_isFullScreen)
+-        return completionHandler();
+-
+-    BWindow* window = fWebView.Window();
+-    if (!window)
+-        return completionHandler();
+-
+-    m_isFullScreen = false;
+-    BMessage message(kMsgWebViewExitFullScreen);
+-    window->PostMessage(&message);
++    if (m_isFullScreen) {
++        m_isFullScreen = false;
++        BMessage message(EXIT_FULLSCREEN);
++        fWebView._Notify(message);
++    }
+     completionHandler();
+ }
+ 
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 9be02bfaa8..7b824f4d95 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -406,6 +406,17 @@ void BWebView::MessageReceived(BMessage* message)
+             Invalidate(rect);
+         break;
+     }
++    case WebKit::kMsgWebViewSetToolTip: {
++        // As WebKitLegacy: BView ignores a new tip while one is shown, so
++        // hide it first.
++        HideToolTip();
++        const char* text = message->GetString("text", "");
++        if (*text)
++            SetToolTip(text);
++        else
++            SetToolTip(static_cast<BToolTip*>(nullptr));
++        break;
++    }
+     default:
+         BView::MessageReceived(message);
+         break;
+@@ -767,6 +778,16 @@ void BWebView::hideFindUI()
+     });
+ }
+ 
++void BWebView::exitFullScreen()
++{
++#if ENABLE(FULLSCREEN_API)
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        if (auto* manager = protectedThis->fPage->fullScreenManager())
++            manager->requestExitFullScreen();
++    });
++#endif
++}
++
+ // #pragma mark - Notifications (main run loop)
+ 
+ void BWebView::_Notify(BMessage& message)
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index 494300f6f4..79af6396a0 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -51,6 +51,7 @@ class BUrlContext;
+ namespace WebKit {
+ class PageClientImpl;
+ class PageLoadStateObserver;
++class WebContextMenuProxyHaiku;
+ class WebPageProxy;
+ }
+ 
+@@ -204,6 +205,9 @@ public:
+ 									bool isNewSearch);
+ 			void				hideFindUI();
+ 
++	/*! \brief Asks the page to leave HTML fullscreen (EXIT_FULLSCREEN). */
++			void				exitFullScreen();
++
+ 	/*! \brief Reference counting for RefPtr<BWebView> inside WebKit. */
+ 			void				ref() const;
+ 			void				deref() const;
+@@ -212,7 +216,9 @@ private:
+ 	friend class BWebPage;
+ 	friend class NavigationClient;
+ 	friend class UIClientHaiku;
++	friend class WebKit::PageClientImpl;
+ 	friend class WebKit::PageLoadStateObserver;
++	friend class WebKit::WebContextMenuProxyHaiku;
+ 
+ 	virtual						~BWebView();
+ 
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
+index 949cfdc7d7..18c5a063af 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewBase.h
+@@ -28,15 +28,19 @@
+ // BWebView (WebView.h). The alias keeps the port internals unchanged.
+ 
+ #include "WebView.h"
++#include "WebViewConstants.h"
+ 
+ #include <SupportDefs.h>
+ 
+ namespace WebKit {
+ 
+-// Posted to the containing BWindow when web content requests HTML5 fullscreen ;
+-// the embedder is responsible for the actual window transition.
+-static constexpr uint32 kMsgWebViewEnterFullScreen = 'wFSe';
+-static constexpr uint32 kMsgWebViewExitFullScreen  = 'wFSx';
++// Old names of the public ENTER_FULLSCREEN / EXIT_FULLSCREEN notifications.
++static constexpr uint32 kMsgWebViewEnterFullScreen = ENTER_FULLSCREEN;
++static constexpr uint32 kMsgWebViewExitFullScreen  = EXIT_FULLSCREEN;
++
++// Sent to the BWebView itself: the tool tip of the element under the pointer
++// ("text", empty for none).
++static constexpr uint32 kMsgWebViewSetToolTip = 'wvtt';
+ 
+ using WebViewBase = ::BWebView;
+ 
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+index fbb1ad1055..1583e041d6 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+@@ -98,5 +98,10 @@ enum {
+     ZOOM_REQUESTED = 'zmrq',
+     DID_UPDATE_FIND_MATCHES = 'dufm',
+     PAGE_TAB_OUT = 'ptof',
+-    CONTEXT_MENU_OPEN_LINK_NEW_TAB = 'colt'
++    // The page entered or left HTML fullscreen (Element.requestFullscreen(),
++    // exitFullscreen(), Esc). The window shows the view alone on the whole
++    // screen, or restores itself; BWebView::exitFullScreen() asks the page
++    // to leave.
++    ENTER_FULLSCREEN = 'wFSe',
++    EXIT_FULLSCREEN = 'wFSx'
+ };
+diff --git a/Source/WebKit/UIProcess/haiku/WebContextMenuProxyHaiku.cpp b/Source/WebKit/UIProcess/haiku/WebContextMenuProxyHaiku.cpp
+index 0d86649713..235bad3571 100644
+--- a/Source/WebKit/UIProcess/haiku/WebContextMenuProxyHaiku.cpp
++++ b/Source/WebKit/UIProcess/haiku/WebContextMenuProxyHaiku.cpp
+@@ -34,7 +34,6 @@
+ 
+ #include <WebCore/ContextMenuItem.h>
+ 
+-#include <Application.h>
+ #include <Handler.h>
+ #include <Looper.h>
+ #include <Menu.h>
+@@ -253,12 +252,15 @@ void WebContextMenuProxyHaiku::handleItemSelected(const WebContextMenuItemData&
+ 
+     if (itemData.action() == kActionOpenLinkInNewTab) {
+         String url = m_openInNewTabLinkURL;
+-        callOnMainRunLoop([protectedThis, url = std::move(url)]() {
+-            if (url.isEmpty() || !be_app)
++        callOnMainRunLoop([view = RefPtr { &m_view }, url = std::move(url)]() {
++            if (url.isEmpty())
+                 return;
+-            BMessage message(CONTEXT_MENU_OPEN_LINK_NEW_TAB);
++            // What a middle click on the link asks for (NavigationClient):
++            // a new tab, opened in the background.
++            BMessage message(NEW_WINDOW_REQUESTED);
+             message.AddString("url", url.utf8().data());
+-            be_app->PostMessage(&message);
++            message.AddBool("primary", false);
++            view->_Notify(message);
+         });
+         return;
+     }
+diff --git a/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.cpp b/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.cpp
+new file mode 100644
+index 0000000000..2e2ee43089
+--- /dev/null
++++ b/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.cpp
+@@ -0,0 +1,211 @@
++/*
++ * Copyright (C) 2026 RenkuOS. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "WebPopupMenuProxyHaiku.h"
++
++#include "WebPopupItem.h"
++
++#include <WebCore/IntRect.h>
++#include <wtf/MainThread.h>
++
++#include <InterfaceDefs.h>
++#include <MenuItem.h>
++#include <OS.h>
++#include <PopUpMenu.h>
++#include <Window.h>
++
++namespace WebKit {
++
++namespace {
++
++using Tracking = WebPopupMenuProxyHaiku::Tracking;
++
++// Lives on its own tracking thread and deletes itself when tracking ends.
++// The proxy stays alive until trackingDone() has run (m_selfWhileOpen), and
++// every call below reaches it through the main run loop in order, so the raw
++// pointer is safe there.
++class SelectPopUpMenu final : public BPopUpMenu {
++public:
++    SelectPopUpMenu(WebPopupMenuProxyHaiku& proxy, Ref<Tracking>&& tracking)
++        : BPopUpMenu("select popup", true, false)
++        , m_proxy(&proxy)
++        , m_tracking(WTF::move(tracking))
++    {
++        SetAsyncAutoDestruct(true);
++        SetTrackingHook(&wantsToQuit, m_tracking.ptr());
++    }
++
++    bool isCancelled() const { return m_tracking->cancelled; }
++    WebPopupMenuProxyHaiku* proxy() const { return m_proxy; }
++
++    void AttachedToWindow() override
++    {
++        BPopUpMenu::AttachedToWindow();
++        Locker locker { m_tracking->lock };
++        m_tracking->menuWindow = BMessenger(static_cast<BHandler*>(nullptr), Window());
++    }
++
++    // The tracking thread deletes the menu only after it has invoked the
++    // chosen item (BPopUpMenu::_thread_entry), so trackingDone() is queued
++    // after itemChosen(). DetachedFromWindow() is too early: keyboard picks
++    // hide the menu window before the item is invoked.
++    ~SelectPopUpMenu()
++    {
++        callOnMainRunLoop([proxy = m_proxy] {
++            proxy->trackingDone();
++        });
++    }
++
++private:
++    static bool wantsToQuit(BMenu*, void* state)
++    {
++        return static_cast<Tracking*>(state)->cancelled;
++    }
++
++    WebPopupMenuProxyHaiku* m_proxy;
++    Ref<Tracking> m_tracking;
++};
++
++class SelectMenuItem final : public BMenuItem {
++public:
++    SelectMenuItem(const char* label, int32_t index)
++        : BMenuItem(label, nullptr)
++        , m_index(index)
++    {
++    }
++
++    // Runs on the tracking thread.
++    status_t Invoke(BMessage* = nullptr) override
++    {
++        auto* menu = static_cast<SelectPopUpMenu*>(Menu());
++        // A menu closed by hidePopupMenu() may still return the item under
++        // the pointer; that is not a choice.
++        if (menu->isCancelled())
++            return B_OK;
++        callOnMainRunLoop([proxy = menu->proxy(), index = m_index] {
++            proxy->itemChosen(index);
++        });
++        return B_OK;
++    }
++
++private:
++    int32_t m_index;
++};
++
++} // namespace
++
++WebPopupMenuProxyHaiku::WebPopupMenuProxyHaiku(WebViewBase& view, WebPopupMenuProxy::Client& client)
++    : WebPopupMenuProxy(client)
++    , m_view(view)
++{
++}
++
++void WebPopupMenuProxyHaiku::showPopupMenu(const WebCore::IntRect& rect, WebCore::TextDirection, double, const Vector<WebPopupItem>& items, const PlatformPopupMenuData&, int32_t selectedIndex)
++{
++    ASSERT(!m_selfWhileOpen);
++
++    Ref tracking = adoptRef(*new Tracking);
++    auto* menu = new SelectPopUpMenu(*this, tracking.copyRef());
++    for (size_t i = 0; i < items.size(); ++i) {
++        const auto& item = items[i];
++        if (item.m_type == WebPopupItem::Type::Separator) {
++            menu->AddSeparatorItem();
++            continue;
++        }
++        auto* menuItem = new SelectMenuItem(item.m_text.utf8().data(), static_cast<int32_t>(i));
++        // Group labels (<optgroup>) are shown but cannot be picked.
++        menuItem->SetEnabled(item.m_isEnabled && !item.m_isLabel);
++        menuItem->SetMarked(static_cast<int32_t>(i) == selectedIndex);
++        menu->AddItem(menuItem);
++    }
++
++    // rect is in view coordinates; the menu opens just below the control,
++    // and releasing the button over the control leaves it open.
++    BRect control(rect.x(), rect.y(), rect.maxX() - 1, rect.maxY() - 1);
++    bool inWindow = false;
++    if (m_view.LockLooper()) {
++        inWindow = m_view.Window() != nullptr;
++        if (inWindow)
++            control = m_view.ConvertToScreen(control);
++        m_view.UnlockLooper();
++    }
++
++    m_tracking = WTF::move(tracking);
++    m_chosenIndex = -1;
++    m_selfWhileOpen = this;
++    if (!inWindow) {
++        // The destructor reports the cancel through trackingDone().
++        delete menu;
++        return;
++    }
++    menu->Go(BPoint(control.left, control.bottom + 1), true, true, control, true);
++}
++
++void WebPopupMenuProxyHaiku::hidePopupMenu()
++{
++    // The tracking thread sees the flag and closes the menu; trackingDone()
++    // follows. WebPageProxy invalidates us right after, so nothing is reported.
++    if (!m_tracking)
++        return;
++    m_tracking->cancelled = true;
++
++    // BMenu checks the tracking hook only after the mouse moves, so also
++    // press Esc in the menu window; a closed window just drops it.
++    BMessenger menuWindow;
++    {
++        Locker locker { m_tracking->lock };
++        menuWindow = m_tracking->menuWindow;
++    }
++    BMessage escape(B_KEY_DOWN);
++    escape.AddInt64("when", system_time());
++    escape.AddInt32("modifiers", 0);
++    escape.AddInt32("key", 1);
++    escape.AddInt32("raw_char", B_ESCAPE);
++    escape.AddInt8("byte", B_ESCAPE);
++    escape.AddString("bytes", "\x1b");
++    menuWindow.SendMessage(&escape, static_cast<BHandler*>(nullptr), 0);
++}
++
++void WebPopupMenuProxyHaiku::cancelTracking()
++{
++    // The page is closing and drops us without invalidate(); the client must
++    // not hear from us after this.
++    invalidate();
++    hidePopupMenu();
++}
++
++void WebPopupMenuProxyHaiku::trackingDone()
++{
++    ASSERT(isMainRunLoop());
++    RefPtr protectedThis = std::exchange(m_selfWhileOpen, nullptr);
++    if (!protectedThis)
++        return;
++    m_tracking = nullptr;
++    if (CheckedPtr client = this->client())
++        client->valueChangedForPopupMenu(this, m_chosenIndex);
++}
++
++} // namespace WebKit
+diff --git a/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.h b/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.h
+new file mode 100644
+index 0000000000..dd9002a641
+--- /dev/null
++++ b/Source/WebKit/UIProcess/haiku/WebPopupMenuProxyHaiku.h
+@@ -0,0 +1,84 @@
++/*
++ * Copyright (C) 2026 RenkuOS. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#pragma once
++
++#include "WebPopupMenuProxy.h"
++#include "WebViewBase.h"
++
++#include <Messenger.h>
++#include <atomic>
++#include <wtf/Lock.h>
++#include <wtf/RefPtr.h>
++#include <wtf/ThreadSafeRefCounted.h>
++
++namespace WebKit {
++
++/*!
++ * \brief The drop-down list of a <select>, shown as an asynchronous
++ *        BPopUpMenu under the control.
++ *
++ * WebPageProxy makes one proxy per showPopupMenu(). Everything here runs on
++ * the main run loop; the menu tracks on its own thread and reports back
++ * through callOnMainRunLoop(). The client hears exactly one
++ * valueChangedForPopupMenu() (-1 when nothing was picked) unless the page
++ * invalidated the proxy first.
++ */
++class WebPopupMenuProxyHaiku final : public WebPopupMenuProxy {
++public:
++    static Ref<WebPopupMenuProxyHaiku> create(WebViewBase& view, WebPopupMenuProxy::Client& client)
++    {
++        return adoptRef(*new WebPopupMenuProxyHaiku(view, client));
++    }
++
++    void showPopupMenu(const WebCore::IntRect&, WebCore::TextDirection, double pageScaleFactor, const Vector<WebPopupItem>&, const PlatformPopupMenuData&, int32_t selectedIndex) override;
++    void hidePopupMenu() override;
++    void cancelTracking() override;
++
++    // Called on the main run loop by the menu.
++    void itemChosen(int32_t index) { m_chosenIndex = index; }
++    void trackingDone();
++
++    // Shared by the proxy and the menu: the menu may outlive the proxy's
++    // interest in it, and the proxy must not touch a menu that deleted itself.
++    struct Tracking : ThreadSafeRefCounted<Tracking> {
++        std::atomic<bool> cancelled { false };
++        Lock lock;
++        // The menu window, set once it is shown; hidePopupMenu() wakes it.
++        BMessenger menuWindow WTF_GUARDED_BY_LOCK(lock);
++    };
++
++private:
++    WebPopupMenuProxyHaiku(WebViewBase&, WebPopupMenuProxy::Client&);
++
++    WebViewBase& m_view;
++    // Shared with the menu's tracking thread; set to close the menu.
++    RefPtr<Tracking> m_tracking;
++    // Keeps this alive until the menu has closed and reported.
++    RefPtr<WebPopupMenuProxyHaiku> m_selfWhileOpen;
++    int32_t m_chosenIndex { -1 };
++};
++
++} // namespace WebKit
+diff --git a/Tools/MiniBrowser/haiku/BrowserApp.cpp b/Tools/MiniBrowser/haiku/BrowserApp.cpp
+index fcc06fc95a..f8d51efb71 100644
+--- a/Tools/MiniBrowser/haiku/BrowserApp.cpp
++++ b/Tools/MiniBrowser/haiku/BrowserApp.cpp
+@@ -74,7 +74,7 @@ void BrowserApp::MessageReceived(BMessage *message)
+ 			fWindow->PostMessage(&addTabMsg);
+ 			break;
+ 		}
+-		case CONTEXT_MENU_OPEN_LINK_NEW_TAB:
++		case NEW_WINDOW_REQUESTED:
+ 		{
+ 			const char* url = nullptr;
+ 			if (message->FindString("url", &url) != B_OK || !url || !url[0])
+diff --git a/Tools/MiniBrowser/haiku/BrowserWindow.cpp b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+index 5a2234ce8f..88faa4c4bb 100644
+--- a/Tools/MiniBrowser/haiku/BrowserWindow.cpp
++++ b/Tools/MiniBrowser/haiku/BrowserWindow.cpp
+@@ -807,6 +807,11 @@ void BrowserWindow::MessageReceived(BMessage* message)
+ 			ExitFullscreen();
+ 			break;
+ 
++		case NEW_WINDOW_REQUESTED:
++			// A link to open in a new tab (middle click, context menu).
++			be_app->PostMessage(message);
++			break;
++
+ 		case B_SIMPLE_DATA:
+ 		case B_REFS_RECEIVED:
+ 		{
+-- 
+2.54.0 (Apple Git-157)
+
+
+From c627de380619b038ce3c382b499bcdd89b266181 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 17:12:19 -0500
+Subject: [PATCH 20/24] [Haiku] Enable Permissions API so Screen Wake Lock
+ doesn't kill the WebProcess
+
+WakeLock::request always queries PermissionController, which sends
+WebPermissionControllerProxy::Query. That message is EnabledBy
+PermissionsAPIEnabled, which was off on Haiku, so the UI process marked it
+invalid and terminated the WebProcess, then the reload repeated it.
+Enable the Permissions API like the other WebKit2 ports.
+
+Known gap: SleepDisabler is still the generic no-op, so a granted lock
+does not inhibit the screen blanker.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
+index 70376209f3..a8e24b17c3 100644
+--- a/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
++++ b/Source/WTF/Scripts/Preferences/UnifiedWebPreferences.yaml
+@@ -6848,7 +6848,7 @@ PermissionsAPIEnabled:
+     WebKitLegacy:
+       default: false
+     WebKit:
+-      "PLATFORM(COCOA) || PLATFORM(GTK) || PLATFORM(WPE) || PLATFORM(WIN)" : true
++      "PLATFORM(COCOA) || PLATFORM(GTK) || PLATFORM(WPE) || PLATFORM(WIN) || PLATFORM(HAIKU)" : true
+       default: false
+     WebCore:
+       default: false
+-- 
+2.54.0 (Apple Git-157)
+
+
+From db352c45fb8f22261d45f9e09857e57c43f20a77 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 16:20:47 -0500
+Subject: [PATCH 21/24] [Haiku] JSC: disable DFG JIT by default
+
+libroot malloc does not scale across threads and WebKit on Haiku uses the
+system malloc, so concurrent DFG compiles slow both the worklist threads
+and the main thread. Speedometer 3.1 scores roughly 2x higher with the DFG
+off. LLInt and Baseline JIT stay on; JSC_useDFGJIT=1 restores the old
+behaviour. Revisit once malloc scales.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/JavaScriptCore/runtime/Options.h     | 10 ++++++++++
+ Source/JavaScriptCore/runtime/OptionsList.h |  2 +-
+ 2 files changed, 11 insertions(+), 1 deletion(-)
+
+diff --git a/Source/JavaScriptCore/runtime/Options.h b/Source/JavaScriptCore/runtime/Options.h
+index af21611565..6bfa1d776b 100644
+--- a/Source/JavaScriptCore/runtime/Options.h
++++ b/Source/JavaScriptCore/runtime/Options.h
+@@ -175,6 +175,16 @@ private:
+     static unsigned computeNumberOfWorkerThreads(int maxNumberOfWorkerThreads, int minimum = 1);
+     static int32_t computePriorityDeltaOfWorkerThreads(int32_t twoCorePriorityDelta, int32_t multiCorePriorityDelta);
+     static constexpr bool jitEnabledByDefault() { return isAddress64Bit(); }
++    // Haiku: libroot malloc doesn't scale across threads, so concurrent DFG compiles
++    // slow everything down ~2x (RenkuOS-Swift notes/14). Re-enable once malloc scales.
++    static constexpr bool dfgEnabledByDefault()
++    {
++#if OS(HAIKU)
++        return false;
++#else
++        return jitEnabledByDefault();
++#endif
++    }
+     static constexpr bool ipintEnabledByDefault() { return isARM64() || isARM64E() || isX86_64(); }
+     static double defaultQuickDFGTierUpThresholdFactor()
+     {
+diff --git a/Source/JavaScriptCore/runtime/OptionsList.h b/Source/JavaScriptCore/runtime/OptionsList.h
+index bd9c6f2b00..1934c5ff60 100644
+--- a/Source/JavaScriptCore/runtime/OptionsList.h
++++ b/Source/JavaScriptCore/runtime/OptionsList.h
+@@ -84,7 +84,7 @@ bool hasCapacityToUseLargeGigacage();
+     v(Bool, useLLInt,  true, Normal, "allows the LLINT to be used if true"_s) \
+     v(Bool, useJIT, jitEnabledByDefault(), Normal, "allows the executable pages to be allocated for JIT and thunks if true"_s) \
+     v(Bool, useBaselineJIT, true, Normal, "allows the baseline JIT to be used if true"_s) \
+-    v(Bool, useDFGJIT, jitEnabledByDefault(), Normal, "allows the DFG JIT to be used if true"_s) \
++    v(Bool, useDFGJIT, dfgEnabledByDefault(), Normal, "allows the DFG JIT to be used if true"_s) \
+     v(Bool, useRegExpJIT, jitEnabledByDefault(), Normal, "allows the RegExp JIT to be used if true"_s) \
+     v(Bool, useDOMJIT, jitEnabledByDefault(), Normal, "allows the DOMJIT to be used if true"_s) \
+     \
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 658d5f09cf252e0a1eb954b04b562b8d73611fa7 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 19:41:13 -0500
+Subject: [PATCH 22/24] [Haiku] BWebView: report visibility on Show()/Hide()
+
+A page created while its view is hidden (a background tab) starts with
+painting suspended, and nothing ever resumed it, so showing the tab left
+the previous view's pixels on screen (e.g. after closing the current tab).
+Tell WebKit about IsVisible changes so painting resumes and suspends.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp | 18 ++++++++++++++++++
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |  2 ++
+ 2 files changed, 20 insertions(+)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 7b824f4d95..00eb475885 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -505,6 +505,24 @@ void BWebView::WindowActivated(bool active)
+     });
+ }
+ 
++// A tab hidden by the browser (BCardLayout) must suspend painting, and resume
++// it when shown again: WebKit only learns of visibility through IsVisible.
++void BWebView::Show()
++{
++    BView::Show();
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->activityStateDidChange({ WebCore::ActivityState::IsVisible });
++    });
++}
++
++void BWebView::Hide()
++{
++    BView::Hide();
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        protectedThis->fPage->activityStateDidChange({ WebCore::ActivityState::IsVisible });
++    });
++}
++
+ BSize BWebView::MinSize()
+ {
+     return BLayoutUtils::ComposeSize(ExplicitMinSize(), BSize(100, 100));
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index 79af6396a0..a96e5cbda6 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -120,10 +120,12 @@ public:
+ 	virtual	void				DetachedFromWindow();
+ 	virtual	void				Draw(BRect updateRect);
+ 	virtual	void				FrameResized(float width, float height);
++	virtual	void				Hide();
+ 	virtual	void				MessageReceived(BMessage* message);
+ 	virtual	void				MakeFocus(bool focused = true);
+ 	virtual	void				MouseDown(BPoint where);
+ 	virtual	void				Pulse();
++	virtual	void				Show();
+ 	virtual	void				WindowActivated(bool active);
+ 	virtual	BSize				MinSize();
+ 	virtual	BSize				MaxSize();
+-- 
+2.54.0 (Apple Git-157)
+
+
+From c495cd38d0325743a00f8fbfebba1d453ed7a35d Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 4 Dec 2026 19:59:54 -0500
+Subject: [PATCH 23/24] [Haiku] WebKit2 API: JavaScript dialogs, beforeunload,
+ console and favicons
+
+- alert/confirm/prompt and the beforeunload prompt as SHOW_JS_* /
+  SHOW_BEFORE_UNLOAD_CONFIRM, answered by the window without blocking the
+  main run loop (NavigationClient::askWindow, now shared).
+- BWebView::RequestClose() runs beforeunload before a tab closes.
+- Haiku-only AddMessageToConsole IPC -> API::UIClient -> ADD_CONSOLE_MESSAGE,
+  same keys as WebKitLegacy.
+- IconLoadingClientHaiku: picks, decodes and scales the favicon to 16x16
+  and sends ICON_RECEIVED; small per-URL cache.
+
+file:// favicons are not reported: WebCore's LinkIconCollector skips them.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/PlatformHaiku.cmake             |   1 +
+ Source/WebKit/UIProcess/API/APIUIClient.h     |   3 +
+ .../API/haiku/IconLoadingClientHaiku.cpp      | 200 ++++++++++++++++++
+ .../API/haiku/IconLoadingClientHaiku.h        |  53 +++++
+ .../UIProcess/API/haiku/NavigationClient.cpp  |  14 +-
+ .../UIProcess/API/haiku/NavigationClient.h    |   6 +-
+ .../UIProcess/API/haiku/UIClientHaiku.cpp     |  64 ++++++
+ .../UIProcess/API/haiku/UIClientHaiku.h       |  13 +-
+ Source/WebKit/UIProcess/API/haiku/WebView.cpp |  20 ++
+ Source/WebKit/UIProcess/API/haiku/WebView.h   |  15 ++
+ .../UIProcess/API/haiku/WebViewConstants.h    |   3 +
+ .../WebKit/UIProcess/API/haiku/WebWindow.cpp  | 155 +++++++++++++-
+ Source/WebKit/UIProcess/API/haiku/WebWindow.h |   8 +-
+ Source/WebKit/UIProcess/WebPageProxy.h        |   3 +
+ .../WebKit/UIProcess/WebPageProxy.messages.in |   3 +
+ .../UIProcess/haiku/WebPageProxyHaiku.cpp     |   9 +
+ .../WebCoreSupport/WebChromeClient.cpp        |   4 +
+ 17 files changed, 560 insertions(+), 14 deletions(-)
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.cpp
+ create mode 100644 Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.h
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index d620d1c43f..e790b04faf 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -56,6 +56,7 @@ list(APPEND WebKit_SOURCES
+     UIProcess/LegacySessionStateCodingNone.cpp
+     UIProcess/API/haiku/DownloadClientHaiku.cpp
+     UIProcess/API/haiku/FindClientHaiku.cpp
++    UIProcess/API/haiku/IconLoadingClientHaiku.cpp
+     UIProcess/API/haiku/NavigationClient.cpp
+     UIProcess/API/haiku/PageClientImplHaiku.cpp
+     UIProcess/API/haiku/UIClientHaiku.cpp
+diff --git a/Source/WebKit/UIProcess/API/APIUIClient.h b/Source/WebKit/UIProcess/API/APIUIClient.h
+index 7b2cdaf7af..ddecf59c38 100644
+--- a/Source/WebKit/UIProcess/API/APIUIClient.h
++++ b/Source/WebKit/UIProcess/API/APIUIClient.h
+@@ -159,6 +159,9 @@ public:
+     virtual void decidePolicyForNotificationPermissionRequest(WebKit::WebPageProxy&, SecurityOrigin&, CompletionHandler<void(bool allowed)>&& completionHandler) { completionHandler(false); }
+     virtual void requestStorageAccessConfirm(WebKit::WebPageProxy&, WebKit::WebFrameProxy*, const WebCore::RegistrableDomain& requestingDomain, const WebCore::RegistrableDomain& currentDomain, std::optional<WebCore::OrganizationStorageAccessPromptQuirk>&&, CompletionHandler<void(bool)>&& completionHandler) { completionHandler(true); }
+     virtual void addMessageToConsoleForTesting(WebKit::WebPageProxy&, WTF::String&&) { }
++#if PLATFORM(HAIKU)
++    virtual void addMessageToConsole(WebKit::WebPageProxy&, WTF::String&& /* message */, unsigned /* lineNumber */, unsigned /* columnNumber */, WTF::String&& /* sourceID */) { }
++#endif
+ 
+     // Printing.
+     virtual float headerHeight(WebKit::WebPageProxy&, WebKit::WebFrameProxy&) { return 0; }
+diff --git a/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.cpp
+new file mode 100644
+index 0000000000..08181ab389
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.cpp
+@@ -0,0 +1,200 @@
++/*
++ * Copyright (C) 2026 Haiku, Inc. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++
++#include "config.h"
++#include "IconLoadingClientHaiku.h"
++
++#include "APIData.h"
++#include "WebView.h"
++#include "WebViewConstants.h"
++#include <WebCore/BitmapImage.h>
++#include <WebCore/NativeImage.h>
++#include <WebCore/SharedBuffer.h>
++#include <wtf/NeverDestroyed.h>
++
++#include <Bitmap.h>
++#include <Message.h>
++#include <View.h>
++
++#include <algorithm>
++#include <limits>
++#include <memory>
++
++using namespace WebCore;
++using namespace WebKit;
++
++// Larger icons are not decoded: the page controls them, and they are decoded
++// on the main run loop.
++static constexpr size_t kMaxIconBytes = 1024 * 1024;
++static constexpr float kMaxIconSide = 1024;
++static constexpr unsigned kMaxIconFrames = 16;
++// The size WebKitLegacy's icon database gave BWebWindow::IconReceived().
++static constexpr unsigned kIconSize = 16;
++static constexpr unsigned kMaxCachedIcons = 128;
++
++// Main run loop only. Archived 16x16 icons by icon URL.
++static HashMap<String, std::unique_ptr<BMessage>>& iconCache()
++{
++    static NeverDestroyed<HashMap<String, std::unique_ptr<BMessage>>> cache;
++    return cache;
++}
++
++static bool isSVG(const LinkIcon& icon)
++{
++    // WebCore's image decoders have no SVG.
++    return equalLettersIgnoringASCIICase(icon.mimeType, "image/svg+xml"_s)
++        || icon.url.path().endsWithIgnoringASCIICase(".svg"_s);
++}
++
++// Lower is better: the smallest icon of at least kIconSize, then icons of
++// unknown size (favicon.ico usually has several), then smaller ones.
++static unsigned rank(const LinkIcon& icon)
++{
++    if (!icon.size)
++        return std::numeric_limits<unsigned>::max() / 2;
++    if (*icon.size >= kIconSize)
++        return *icon.size;
++    return std::numeric_limits<unsigned>::max() - *icon.size;
++}
++
++void IconLoadingClientHaiku::getLoadDecisionForIcons(const HashMap<CallbackID, LinkIcon>& icons, CompletionHandler<void(HashSet<CallbackID>&&)>&& completionHandler)
++{
++    std::optional<CallbackID> best;
++    const LinkIcon* bestIcon = nullptr;
++    for (const auto& [identifier, icon] : icons) {
++        if (icon.type != LinkIconType::Favicon || isSVG(icon))
++            continue;
++        if (!bestIcon || rank(icon) < rank(*bestIcon)) {
++            best = identifier;
++            bestIcon = &icon;
++        }
++    }
++
++    if (!best) {
++        sendIcon(nullptr);
++        completionHandler({ });
++        return;
++    }
++
++    if (auto* cached = iconCache().get(bestIcon->url.string())) {
++        sendIcon(cached);
++        completionHandler({ });
++        return;
++    }
++
++    completionHandler({ *best });
++}
++
++// The frame closest to kIconSize: favicon.ico files hold several sizes.
++static RefPtr<NativeImage> bestFrame(BitmapImage& image)
++{
++    RefPtr<NativeImage> best;
++    unsigned frameCount = std::min(image.frameCount(), kMaxIconFrames);
++    for (unsigned i = 0; i < frameCount; i++) {
++        RefPtr frame = image.nativeImageAtIndex(i);
++        if (!frame)
++            continue;
++        unsigned side = std::max(frame->size().width(), frame->size().height());
++        if (!best) {
++            best = frame;
++            continue;
++        }
++        unsigned bestSide = std::max(best->size().width(), best->size().height());
++        if ((side >= kIconSize && (side < bestSide || bestSide < kIconSize)) || (bestSide < kIconSize && side > bestSide))
++            best = frame;
++    }
++    return best;
++}
++
++// Decodes \a data and scales it to kIconSize. Returns the archived BBitmap,
++// or null if \a data is not an image WebCore can decode.
++static std::unique_ptr<BMessage> decodeIcon(std::span<const uint8_t> data)
++{
++    if (data.empty() || data.size() > kMaxIconBytes)
++        return nullptr;
++
++    Ref image = BitmapImage::create();
++    if (image->setData(SharedBuffer::create(data), true) < EncodedDataStatus::SizeAvailable)
++        return nullptr;
++    FloatSize size = image->size();
++    if (size.isEmpty() || size.width() > kMaxIconSide || size.height() > kMaxIconSide)
++        return nullptr;
++
++    RefPtr frame = bestFrame(image.get());
++    if (!frame || !frame->platformImage())
++        return nullptr;
++    BBitmap* source = frame->platformImage().get();
++
++    BRect bounds(0, 0, kIconSize - 1, kIconSize - 1);
++    BBitmap scaled(bounds, B_BITMAP_ACCEPTS_VIEWS, B_RGBA32);
++    if (scaled.InitCheck() != B_OK)
++        return nullptr;
++    memset(scaled.Bits(), 0, scaled.BitsLength());
++    BView view(bounds, "icon", B_FOLLOW_NONE, 0);
++    scaled.AddChild(&view);
++    if (scaled.Lock()) {
++        // Composite onto transparent pixels, so the result keeps the
++        // icon's alpha.
++        view.SetDrawingMode(B_OP_ALPHA);
++        view.SetBlendingMode(B_PIXEL_ALPHA, B_ALPHA_COMPOSITE);
++        view.DrawBitmap(source, source->Bounds(), bounds, B_FILTER_BITMAP_BILINEAR);
++        view.Sync();
++        scaled.RemoveChild(&view);
++        scaled.Unlock();
++    } else
++        scaled.RemoveChild(&view);
++
++    // A plain copy: an archived B_BITMAP_ACCEPTS_VIEWS bitmap would make the
++    // window create an offscreen server window when it unarchives it.
++    BBitmap icon(bounds, B_RGBA32);
++    if (icon.InitCheck() != B_OK || icon.ImportBits(&scaled) != B_OK)
++        return nullptr;
++    auto archive = std::make_unique<BMessage>();
++    if (icon.Archive(archive.get()) != B_OK)
++        return nullptr;
++    return archive;
++}
++
++void IconLoadingClientHaiku::iconLoaded(const CallbackID&, const LinkIcon& icon, API::Data* data)
++{
++    auto archive = data ? decodeIcon(data->span()) : nullptr;
++    sendIcon(archive.get());
++    if (!archive)
++        return;
++
++    // shortcut: drops the whole cache when full; use an LRU if browsing
++    // sessions with many sites make icons reload noticeably.
++    if (iconCache().size() >= kMaxCachedIcons)
++        iconCache().clear();
++    iconCache().set(icon.url.string(), WTF::move(archive));
++}
++
++void IconLoadingClientHaiku::sendIcon(const BMessage* archive)
++{
++    BMessage message(ICON_RECEIVED);
++    if (archive)
++        message.AddMessage("icon", archive);
++    m_webView->_Notify(message);
++}
+diff --git a/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.h b/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.h
+new file mode 100644
+index 0000000000..d6e04a9c74
+--- /dev/null
++++ b/Source/WebKit/UIProcess/API/haiku/IconLoadingClientHaiku.h
+@@ -0,0 +1,53 @@
++/*
++ * Copyright (C) 2026 Haiku, Inc. All rights reserved.
++ *
++ * Redistribution and use in source and binary forms, with or without
++ * modification, are permitted provided that the following conditions
++ * are met:
++ * 1. Redistributions of source code must retain the above copyright
++ *    notice, this list of conditions and the following disclaimer.
++ * 2. Redistributions in binary form must reproduce the above copyright
++ *    notice, this list of conditions and the following disclaimer in the
++ *    documentation and/or other materials provided with the distribution.
++ *
++ * THIS SOFTWARE IS PROVIDED BY APPLE INC. AND ITS CONTRIBUTORS ``AS IS''
++ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO,
++ * THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR
++ * PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL APPLE INC. OR ITS CONTRIBUTORS
++ * BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
++ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
++ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
++ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
++ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
++ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF
++ * THE POSSIBILITY OF SUCH DAMAGE.
++ */
++#pragma once
++
++#include "APIIconLoadingClient.h"
++
++class BMessage;
++class BWebView;
++
++// Favicons for BWebWindow::IconReceived(). Loads one favicon per page (the
++// one closest to 16 pixels), decodes it with WebCore's image decoders and
++// sends it, scaled to 16x16, to the window as ICON_RECEIVED with the
++// archived BBitmap in "icon" (no "icon": the page has none). Decoded icons
++// are kept per icon URL for the life of the process. Runs on the main run
++// loop.
++class IconLoadingClientHaiku final : public API::IconLoadingClient {
++    WTF_DEPRECATED_MAKE_FAST_ALLOCATED(IconLoadingClientHaiku);
++public:
++    explicit IconLoadingClientHaiku(BWebView* webView)
++        : m_webView(webView)
++    {
++    }
++
++private:
++    void getLoadDecisionForIcons(const HashMap<WebKit::CallbackID, WebCore::LinkIcon>&, CompletionHandler<void(HashSet<WebKit::CallbackID>&&)>&&) override;
++    void iconLoaded(const WebKit::CallbackID&, const WebCore::LinkIcon&, API::Data*) override;
++
++    void sendIcon(const BMessage* archive);
++
++    BWebView* m_webView;
++};
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index b183e5a786..fb0d53aaf7 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -260,7 +260,7 @@ void NavigationClient::didReceiveAuthenticationChallenge(WebPageProxy&, Authenti
+     message.AddString("password", toBString(proposed.password()));
+     message.AddUInt32("failureCount", challenge.core().previousFailureCount());
+ 
+-    askWindow(message, [challenge = Ref { challenge }](BMessage& reply) {
++    askWindow(m_webView, message, [challenge = Ref { challenge }](BMessage& reply) {
+         // A cancelled panel, or an empty user and password, continue without
+         // a credential: curl shows the server's own 401/407 page. (Cancel
+         // would end in a "Load request cancelled" alert: Haiku's
+@@ -355,7 +355,7 @@ void NavigationClient::didReceiveServerTrustChallenge(AuthenticationChallengePro
+     message.AddString("text", toBString(text.toString()));
+     message.AddString("url", toBString(url.string()));
+ 
+-    askWindow(message, [host, certificate](BMessage& reply) {
++    askWindow(m_webView, message, [host, certificate](BMessage& reply) {
+         bool trust = false;
+         reply.FindBool("continue", &trust);
+         if (trust)
+@@ -368,16 +368,16 @@ void NavigationClient::didReceiveServerTrustChallenge(AuthenticationChallengePro
+ // Sends \a message to the window and calls \a handler with the reply on the
+ // main run loop. A helper thread waits for the reply, so the window's hook
+ // may run a modal panel while the engine goes on. Without a window the reply
+-// is empty (B_NO_REPLY).
+-void NavigationClient::askWindow(BMessage& message, Function<void(BMessage&)>&& handler)
++// is empty (B_NO_REPLY), so the handler always runs.
++void NavigationClient::askWindow(BWebView* webView, BMessage& message, Function<void(BMessage&)>&& handler)
+ {
+-    if (m_webView->fClosed || !m_webView->fHasListener) {
++    if (webView->fClosed || !webView->fHasListener) {
+         BMessage noReply(B_NO_REPLY);
+         handler(noReply);
+         return;
+     }
+-    message.AddPointer("view", m_webView);
+-    Thread::create("BWebView ask window"_s, [window = m_webView->fListener, message, view = RefPtr { m_webView }, handler = WTF::move(handler)]() mutable {
++    message.AddPointer("view", webView);
++    Thread::create("BWebView ask window"_s, [window = webView->fListener, message, view = RefPtr { webView }, handler = WTF::move(handler)]() mutable {
+         BMessage reply;
+         if (window.SendMessage(&message, &reply) != B_OK)
+             reply.what = B_NO_REPLY;
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+index fd534a1559..dfafe6e48e 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.h
+@@ -57,6 +57,11 @@ public:
+     {
+     }
+ 
++    // Sends \a message to \a webView's window and calls the handler with the
++    // reply on the main run loop, without blocking it. Also used by
++    // UIClientHaiku for the JavaScript dialogs.
++    static void askWindow(BWebView*, BMessage&, Function<void(BMessage&)>&&);
++
+ private:
+     void didStartProvisionalNavigation(WebKit::WebPageProxy&, const WebCore::ResourceRequest&, API::Navigation*, API::Object*) override;
+     void didFailProvisionalNavigationWithError(WebKit::WebPageProxy&, WebKit::FrameInfoData&&, API::Navigation*, const WTF::URL&, const WebCore::ResourceError&, API::Object*) override;
+@@ -77,7 +82,6 @@ private:
+     void notifyLoadError(WebKit::WebPageProxy&, const WTF::URL&, const WebCore::ResourceError&);
+ 
+     void didReceiveServerTrustChallenge(WebKit::AuthenticationChallengeProxy&);
+-    void askWindow(BMessage&, Function<void(BMessage&)>&&);
+ 
+     BWebView* m_webView;
+ };
+diff --git a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
+index ca63102714..10cddf360c 100644
+--- a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.cpp
+@@ -27,6 +27,8 @@
+ #include "UIClientHaiku.h"
+ 
+ #include "APIPageConfiguration.h"
++#include "FrameInfoData.h"
++#include "NavigationClient.h"
+ #include "WebHitTestResultData.h"
+ #include "WebPageProxy.h"
+ #include "WebView.h"
+@@ -163,6 +165,68 @@ void UIClientHaiku::windowFrame(WebPageProxy&, Function<void(WebCore::FloatRect)
+     completionHandler(WebCore::FloatRect(m_windowFrame));
+ }
+ 
++// #pragma mark - JavaScript dialogs
++
++// The window shows the dialogs (BWebWindow::MessageReceived) and replies with
++// "result". When it cannot answer (no window, window gone) the page gets what
++// a dismissed dialog gives: confirm() false, prompt() null, and the page is
++// left (nobody is there to keep it).
++
++void UIClientHaiku::runJavaScriptAlert(WebPageProxy&, const String& text, WebFrameProxy*, FrameInfoData&&, Function<void()>&& completionHandler)
++{
++    BMessage message(SHOW_JS_ALERT);
++    message.AddString("text", BString(text.utf8().data()));
++    NavigationClient::askWindow(m_webView, message, [completionHandler = WTF::move(completionHandler)](BMessage&) {
++        completionHandler();
++    });
++}
++
++void UIClientHaiku::runJavaScriptConfirm(WebPageProxy&, const String& text, WebFrameProxy*, FrameInfoData&&, Function<void(bool)>&& completionHandler)
++{
++    BMessage message(SHOW_JS_CONFIRM);
++    message.AddString("text", BString(text.utf8().data()));
++    NavigationClient::askWindow(m_webView, message, [completionHandler = WTF::move(completionHandler)](BMessage& reply) {
++        completionHandler(reply.GetBool("result", false));
++    });
++}
++
++void UIClientHaiku::runJavaScriptPrompt(WebPageProxy&, const String& text, const String& defaultValue, WebFrameProxy*, FrameInfoData&&, Function<void(const String&)>&& completionHandler)
++{
++    BMessage message(SHOW_JS_PROMPT);
++    message.AddString("text", BString(text.utf8().data()));
++    message.AddString("default", BString(defaultValue.utf8().data()));
++    NavigationClient::askWindow(m_webView, message, [completionHandler = WTF::move(completionHandler)](BMessage& reply) {
++        // No "result" is Cancel, which prompt() returns as null.
++        BString result;
++        if (reply.FindString("result", &result) != B_OK) {
++            completionHandler(String());
++            return;
++        }
++        completionHandler(String::fromUTF8(result.String()));
++    });
++}
++
++void UIClientHaiku::runBeforeUnloadConfirmPanel(WebPageProxy&, String&&, WebFrameProxy*, FrameInfoData&&, Function<void(bool)>&& completionHandler)
++{
++    // The page's own text is not shown, as in other browsers: it could
++    // pretend to be from the browser.
++    BMessage message(SHOW_BEFORE_UNLOAD_CONFIRM);
++    NavigationClient::askWindow(m_webView, message, [completionHandler = WTF::move(completionHandler)](BMessage& reply) {
++        completionHandler(reply.GetBool("result", true));
++    });
++}
++
++void UIClientHaiku::addMessageToConsole(WebPageProxy&, String&& text, unsigned lineNumber, unsigned columnNumber, String&& sourceID)
++{
++    // Same keys as WebKitLegacy's BWebPage::addMessageToConsole().
++    BMessage message(ADD_CONSOLE_MESSAGE);
++    message.AddString("source", BString(sourceID.utf8().data()));
++    message.AddInt32("line", lineNumber);
++    message.AddInt32("column", columnNumber);
++    message.AddString("string", BString(text.utf8().data()));
++    m_webView->_Notify(message);
++}
++
+ void UIClientHaiku::notifyFlag(uint32 what, bool flag)
+ {
+     BMessage message(what);
+diff --git a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
+index ae67a5d490..a2465e6b12 100644
+--- a/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
++++ b/Source/WebKit/UIProcess/API/haiku/UIClientHaiku.h
+@@ -37,7 +37,10 @@ struct WindowFeatures;
+ // Window requests of a page (window.open, window.close, resizeTo, bars,
+ // link hover) as the WebKitLegacy notifications NEW_PAGE_CREATED,
+ // CLOSE_WINDOW_REQUESTED, RESIZING_REQUESTED, *_VISIBILITY, SET_RESIZABLE
+-// and SET_STATUS_TEXT. Runs on the main run loop.
++// and SET_STATUS_TEXT; JavaScript dialogs and the beforeunload prompt as
++// SHOW_JS_ALERT, SHOW_JS_CONFIRM, SHOW_JS_PROMPT and
++// SHOW_BEFORE_UNLOAD_CONFIRM, answered by the window; console messages as
++// ADD_CONSOLE_MESSAGE. Runs on the main run loop.
+ class UIClientHaiku final : public API::UIClient {
+     WTF_DEPRECATED_MAKE_FAST_ALLOCATED(UIClientHaiku);
+ public:
+@@ -66,6 +69,14 @@ private:
+     void setWindowFrame(WebKit::WebPageProxy&, const WebCore::FloatRect&) override;
+     void windowFrame(WebKit::WebPageProxy&, Function<void(WebCore::FloatRect)>&&) override;
+ 
++    void runJavaScriptAlert(WebKit::WebPageProxy&, const WTF::String&, WebKit::WebFrameProxy*, WebKit::FrameInfoData&&, Function<void()>&&) override;
++    void runJavaScriptConfirm(WebKit::WebPageProxy&, const WTF::String&, WebKit::WebFrameProxy*, WebKit::FrameInfoData&&, Function<void(bool)>&&) override;
++    void runJavaScriptPrompt(WebKit::WebPageProxy&, const WTF::String&, const WTF::String&, WebKit::WebFrameProxy*, WebKit::FrameInfoData&&, Function<void(const WTF::String&)>&&) override;
++    bool canRunBeforeUnloadConfirmPanel() const override { return true; }
++    void runBeforeUnloadConfirmPanel(WebKit::WebPageProxy&, WTF::String&&, WebKit::WebFrameProxy*, WebKit::FrameInfoData&&, Function<void(bool)>&&) override;
++
++    void addMessageToConsole(WebKit::WebPageProxy&, WTF::String&& message, unsigned lineNumber, unsigned columnNumber, WTF::String&& sourceID) override;
++
+     void notifyFlag(uint32 what, bool flag);
+ 
+     BWebView* m_webView;
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.cpp b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+index 00eb475885..e18489f459 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.cpp
+@@ -32,6 +32,7 @@
+ #include "APIUserStyleSheet.h"
+ #include "DrawingAreaProxy.h"
+ #include "FindClientHaiku.h"
++#include "IconLoadingClientHaiku.h"
+ #include "NativeWebKeyboardEvent.h"
+ #include "NativeWebMouseEvent.h"
+ #include "NativeWebWheelEvent.h"
+@@ -185,6 +186,7 @@ void BWebView::_InstallClients()
+     fPage->setNavigationClient(makeUniqueRef<NavigationClient>(this));
+     fPage->setFindClient(makeUnique<FindClientHaiku>(this));
+     fPage->setUIClient(makeUnique<UIClientHaiku>(this));
++    fPage->setIconLoadingClient(makeUnique<IconLoadingClientHaiku>(this));
+ 
+     fObserver = &adoptRef(*new PageLoadStateObserver(this)).leakRef();
+     fPage->pageLoadState().addObserver(*fObserver);
+@@ -216,6 +218,24 @@ void BWebView::Shutdown()
+     });
+ }
+ 
++void BWebView::RequestClose()
++{
++    if (fShutDown)
++        return;
++
++    callOnMainRunLoop([protectedThis = RefPtr { this }] {
++        auto& view = *protectedThis;
++        if (view.fClosed)
++            return;
++        // tryClose() reports a page that may close through UIClient::close()
++        // (CLOSE_WINDOW_REQUESTED), unless it can tell right away.
++        if (view.fPage->tryClose()) {
++            BMessage message(CLOSE_WINDOW_REQUESTED);
++            view._Notify(message);
++        }
++    });
++}
++
+ // Closes the page, then drops the application's reference once the window
+ // has handled every notification that points at this view. Queued engine
+ // work holds its own references.
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebView.h b/Source/WebKit/UIProcess/API/haiku/WebView.h
+index a96e5cbda6..ec555fd922 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebView.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebView.h
+@@ -55,6 +55,7 @@ class WebContextMenuProxyHaiku;
+ class WebPageProxy;
+ }
+ 
++class IconLoadingClientHaiku;
+ class NavigationClient;
+ class UIClientHaiku;
+ 
+@@ -115,6 +116,19 @@ public:
+ 	 */
+ 			void				Shutdown();
+ 
++	/*!
++	 * \brief Asks the page whether it may close, as a browser does before it
++	 *        closes a tab.
++	 *
++	 * Runs the page's beforeunload handlers, which may ask the user whether
++	 * to leave (BWebWindow shows that alert). If the page may close, the
++	 * window gets CLOSE_WINDOW_REQUESTED, the same as for a script's
++	 * window.close(), and BWebWindow::CloseWindowRequested() should then
++	 * call Shutdown(). Otherwise nothing happens. A page that does not
++	 * answer quickly is closed anyway. WebKit2 extension.
++	 */
++			void				RequestClose();
++
+ 	// BView hooks
+ 	virtual	void				AttachedToWindow();
+ 	virtual	void				DetachedFromWindow();
+@@ -216,6 +230,7 @@ public:
+ 
+ private:
+ 	friend class BWebPage;
++	friend class IconLoadingClientHaiku;
+ 	friend class NavigationClient;
+ 	friend class UIClientHaiku;
+ 	friend class WebKit::PageClientImpl;
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+index 1583e041d6..e8620dab50 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebViewConstants.h
+@@ -75,6 +75,9 @@ enum {
+     ADD_CONSOLE_MESSAGE =                               408,
+     SHOW_JS_ALERT =                                     409,
+     SHOW_JS_CONFIRM =                                   410,
++    // WebKit2 additions in the same range, handled inside BWebWindow.
++    SHOW_JS_PROMPT =                                    411,
++    SHOW_BEFORE_UNLOAD_CONFIRM =                        412,
+ };
+ 
+ enum {
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+index be302205d3..29e9a96fe8 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.cpp
+@@ -41,11 +41,118 @@
+ #include <GridLayoutBuilder.h>
+ #include <GroupLayout.h>
+ #include <GroupLayoutBuilder.h>
++#include <LayoutBuilder.h>
+ #include <StringView.h>
+ #include <TextControl.h>
++#include <TextView.h>
+ 
+ #include <stdio.h>
+ 
++namespace {
++
++static constexpr uint32 kMsgPromptOK = 'jpok';
++
++// The page's dialogs block only the page's window, not the whole application
++// (BAlert's default feel). \a parent is the calling window.
++int32 goModalTo(BAlert* alert, BWindow* parent)
++{
++    alert->SetFeel(B_MODAL_SUBSET_WINDOW_FEEL);
++    alert->AddToSubset(parent);
++    return alert->Go();
++}
++
++// window.prompt(): the page's text, a text field and Cancel/OK, modal to the
++// page's window. Go() blocks that window's thread like BAlert::Go(), and
++// keeps the window drawn meanwhile.
++class PromptPanel : public BWindow {
++public:
++    PromptPanel(BWindow* parent, const BString& text, const BString& defaultValue)
++        : BWindow(BRect(0, 0, 10, 10), "JavaScript", B_MODAL_WINDOW_LOOK, B_MODAL_SUBSET_WINDOW_FEEL,
++            B_ASYNCHRONOUS_CONTROLS | B_NOT_RESIZABLE | B_NOT_ZOOMABLE | B_CLOSE_ON_ESCAPE | B_AUTO_UPDATE_SIZE_LIMITS)
++        , fParent(parent)
++        , fDone(create_sem(0, "prompt panel"))
++        , fAccepted(false)
++    {
++        float width = be_plain_font->StringWidth("M") * 30;
++        BTextView* label = new BTextView("text");
++        label->SetText(text.String());
++        label->MakeEditable(false);
++        label->MakeSelectable(false);
++        label->SetWordWrap(true);
++        label->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
++        label->SetExplicitMinSize(BSize(width, B_SIZE_UNSET));
++
++        fTextControl = new BTextControl("value", nullptr, defaultValue.String(), nullptr);
++        BButton* okButton = new BButton("OK", new BMessage(kMsgPromptOK));
++        BButton* cancelButton = new BButton("Cancel", new BMessage(B_QUIT_REQUESTED));
++
++        BLayoutBuilder::Group<>(this, B_VERTICAL)
++            .SetInsets(B_USE_WINDOW_SPACING)
++            .Add(label)
++            .Add(fTextControl)
++            .AddGroup(B_HORIZONTAL)
++                .AddGlue()
++                .Add(cancelButton)
++                .Add(okButton)
++            .End();
++
++        SetDefaultButton(okButton);
++        fTextControl->MakeFocus(true);
++        fTextControl->TextView()->SelectAll();
++    }
++
++    ~PromptPanel()
++    {
++        delete_sem(fDone);
++    }
++
++    // Shows the panel until OK or Cancel, then quits it. Returns false for
++    // Cancel, else the text in \a result.
++    bool Go(BString& result)
++    {
++        AddToSubset(fParent);
++        CenterIn(fParent->Frame());
++        Show();
++        status_t status;
++        do {
++            status = acquire_sem_etc(fDone, 1, B_RELATIVE_TIMEOUT, 50000);
++            if (status == B_TIMED_OUT)
++                fParent->UpdateIfNeeded();
++        } while (status == B_TIMED_OUT || status == B_INTERRUPTED);
++
++        Lock();
++        bool accepted = fAccepted;
++        result = fTextControl->Text();
++        Quit();
++        return accepted;
++    }
++
++    void MessageReceived(BMessage* message) override
++    {
++        if (message->what == kMsgPromptOK) {
++            fAccepted = true;
++            release_sem(fDone);
++            return;
++        }
++        BWindow::MessageReceived(message);
++    }
++
++    // Cancel, Escape and the close button.
++    bool QuitRequested() override
++    {
++        release_sem(fDone);
++        return false;
++    }
++
++private:
++    BWindow* fParent;
++    BTextControl* fTextControl;
++    sem_id fDone;
++    bool fAccepted;
++};
++
++} // namespace
++
+ BWebWindow::BWebWindow(BRect frame, const char* title, window_look look,
+         window_feel feel, uint32 flags, uint32 workspace)
+     : BWindow(frame, title, look, feel, flags, workspace)
+@@ -178,6 +285,19 @@ void BWebWindow::MessageReceived(BMessage* message)
+             TitleChanged(title, _WebViewForMessage(message));
+         break;
+     }
++    case ICON_RECEIVED: {
++        // "icon" is the page's favicon at 16x16; none means it has none.
++        BMessage archive;
++        if (message->FindMessage("icon", &archive) == B_OK) {
++            BBitmap icon(&archive);
++            if (icon.InitCheck() == B_OK) {
++                IconReceived(&icon, _WebViewForMessage(message));
++                break;
++            }
++        }
++        IconReceived(NULL, _WebViewForMessage(message));
++        break;
++    }
+     case RESIZING_REQUESTED: {
+         BRect rect;
+         if (message->FindRect("rect", &rect) == B_OK)
+@@ -201,16 +321,45 @@ void BWebWindow::MessageReceived(BMessage* message)
+         break;
+     }
+     case SHOW_JS_ALERT: {
++        // The engine waits for the reply, which BMessage sends when the
++        // message is deleted, after the alert.
+         BString text = message->FindString("text");
+         BAlert* alert = new BAlert("JavaScript", text, "OK");
+-        alert->Go();
++        alert->SetShortcut(0, B_ESCAPE);
++        goModalTo(alert, this);
+         break;
+     }
+     case SHOW_JS_CONFIRM: {
+         BString text = message->FindString("text");
+-        BAlert* alert = new BAlert("JavaScript", text, "Yes", "No");
++        BAlert* alert = new BAlert("JavaScript", text, "Cancel", "OK");
++        alert->SetShortcut(0, B_ESCAPE);
++        BMessage reply;
++        reply.AddBool("result", goModalTo(alert, this) == 1);
++        message->SendReply(&reply);
++        break;
++    }
++    case SHOW_JS_PROMPT: {
++        // No "result" in the reply is Cancel (prompt() returns null).
++        BString result;
++        PromptPanel* panel = new PromptPanel(this, message->FindString("text"),
++            message->FindString("default"));
++        BMessage reply;
++        if (panel->Go(result))
++            reply.AddString("result", result);
++        message->SendReply(&reply);
++        break;
++    }
++    case SHOW_BEFORE_UNLOAD_CONFIRM: {
++        // The page asks before it is left (beforeunload). Its own text is
++        // not shown: it could pretend to come from the browser.
++        BAlert* alert = new BAlert("Leave page?",
++            "This page is asking you to confirm that you want to leave. "
++            "Changes you made may not be saved.",
++            "Stay on page", "Leave page", NULL, B_WIDTH_AS_USUAL,
++            B_WARNING_ALERT);
++        alert->SetShortcut(0, B_ESCAPE);
+         BMessage reply;
+-        reply.AddBool("result", !alert->Go());
++        reply.AddBool("result", goModalTo(alert, this) == 1);
+         message->SendReply(&reply);
+         break;
+     }
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebWindow.h b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+index 8cd6e25b16..a29ec1e4dd 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebWindow.h
++++ b/Source/WebKit/UIProcess/API/haiku/WebWindow.h
+@@ -39,8 +39,12 @@ class BWebView;
+  * \brief A BWindow that decodes the notifications of its BWebViews
+  *        (WebViewConstants.h) and calls the hooks below.
+  *
+- * Same API as the WebKitLegacy class. Not all hooks are driven by WebKit2
+- * yet: IconReceived is never called.
++ * Same API as the WebKitLegacy class.
++ *
++ * JavaScript alert(), confirm() and prompt(), and the beforeunload "leave
++ * this page?" question, are shown here, modal to this window only; the page
++ * waits for the answer. IconReceived() gets the page's favicon at 16x16, or
++ * NULL when the page has none.
+  *
+  * AuthenticationChallenge() and the certificate-error alert (SSL_CERT_ERROR)
+  * may block the window thread, for example with a modal panel; the engine
+diff --git a/Source/WebKit/UIProcess/WebPageProxy.h b/Source/WebKit/UIProcess/WebPageProxy.h
+index 4ea66eca9f..abf52afbef 100644
+--- a/Source/WebKit/UIProcess/WebPageProxy.h
++++ b/Source/WebKit/UIProcess/WebPageProxy.h
+@@ -3701,6 +3701,9 @@ private:
+     void layerTreeAsTextForTesting(WebCore::FrameIdentifier, uint64_t baseIndent, OptionSet<WebCore::LayerTreeAsTextOptions>, CompletionHandler<void(String&&)>&&);
+     void dispatchCrossOriginBeforeUnloadCheckForFrame(WebCore::FrameIdentifier, WebCore::SecurityOriginData&&);
+     void addMessageToConsoleForTesting(String&&);
++#if PLATFORM(HAIKU)
++    void addMessageToConsole(String&& message, uint32_t lineNumber, uint32_t columnNumber, String&& sourceID);
++#endif
+     void frameTextForTesting(WebCore::FrameIdentifier, CompletionHandler<void(String&&)>&&);
+     void bindRemoteAccessibilityFrames(int processIdentifier, WebCore::FrameIdentifier, WebCore::AccessibilityRemoteToken dataToken, CompletionHandler<void(WebCore::AccessibilityRemoteToken, int)>&&);
+     void updateRemoteFrameOffsetInMainFrame(WebCore::FrameIdentifier, WebCore::IntPoint);
+diff --git a/Source/WebKit/UIProcess/WebPageProxy.messages.in b/Source/WebKit/UIProcess/WebPageProxy.messages.in
+index 47bd843135..768d90c7f1 100644
+--- a/Source/WebKit/UIProcess/WebPageProxy.messages.in
++++ b/Source/WebKit/UIProcess/WebPageProxy.messages.in
+@@ -665,6 +665,9 @@ messages -> WebPageProxy {
+     [EnabledBy=SiteIsolationEnabled] LayerTreeAsTextForTesting(WebCore::FrameIdentifier identifier, uint64_t baseIndent, OptionSet<WebCore::LayerTreeAsTextOptions> options) -> (String layerTreeDump) Synchronous
+     [EnabledBy=SiteIsolationEnabled] DispatchCrossOriginBeforeUnloadCheckForFrame(WebCore::FrameIdentifier frameID, WebCore::SecurityOriginData navigatingFrameOrigin)
+     AddMessageToConsoleForTesting(String message) AllowedWhenWaitingForSyncReply
++#if PLATFORM(HAIKU)
++    AddMessageToConsole(String message, uint32_t lineNumber, uint32_t columnNumber, String sourceID)
++#endif
+     [EnabledBy=SiteIsolationEnabled] BindRemoteAccessibilityFrames(int processIdentifier, WebCore::FrameIdentifier frameID, struct WebCore::AccessibilityRemoteToken dataToken) -> (struct WebCore::AccessibilityRemoteToken token, int processIdentifier) Synchronous
+     [EnabledBy=SiteIsolationEnabled] UpdateRemoteFrameOffsetInMainFrame(WebCore::FrameIdentifier frameID, WebCore::IntPoint offset)
+ #if ENABLE(ACCESSIBILITY_LOCAL_FRAME)
+diff --git a/Source/WebKit/UIProcess/haiku/WebPageProxyHaiku.cpp b/Source/WebKit/UIProcess/haiku/WebPageProxyHaiku.cpp
+index 06d0a54b5b..3452a720fc 100644
+--- a/Source/WebKit/UIProcess/haiku/WebPageProxyHaiku.cpp
++++ b/Source/WebKit/UIProcess/haiku/WebPageProxyHaiku.cpp
+@@ -27,6 +27,8 @@
+ #include "WebKitVersion.h"
+ #include "WebPageProxy.h"
+ 
++#include "APIUIClient.h"
++
+ #include <WebCore/NotImplemented.h>
+ #include <WebCore/UserAgent.h>
+ 
+@@ -62,4 +64,11 @@ void WebPageProxy::didUpdateEditorState(const EditorState&, const EditorState&)
+ {
+ }
+ 
++// Every console message of the page (console.*, uncaught exceptions, engine
++// warnings), for the application's console.
++void WebPageProxy::addMessageToConsole(String&& message, uint32_t lineNumber, uint32_t columnNumber, String&& sourceID)
++{
++    m_uiClient->addMessageToConsole(*this, WTF::move(message), lineNumber, columnNumber, WTF::move(sourceID));
++}
++
+ }
+diff --git a/Source/WebKit/WebProcess/WebCoreSupport/WebChromeClient.cpp b/Source/WebKit/WebProcess/WebCoreSupport/WebChromeClient.cpp
+index 9caff4bbf1..bb27895f1e 100644
+--- a/Source/WebKit/WebProcess/WebCoreSupport/WebChromeClient.cpp
++++ b/Source/WebKit/WebProcess/WebCoreSupport/WebChromeClient.cpp
+@@ -515,6 +515,10 @@ void WebChromeClient::addMessageToConsole(MessageSource source, MessageLevel lev
+     page->injectedBundleUIClient().willAddMessageToConsole(page.get(), source, level, message, lineNumber, columnNumber, sourceID);
+ #endif
+ 
++#if PLATFORM(HAIKU)
++    page->send(Messages::WebPageProxy::AddMessageToConsole(message.length() > String::MaxLength / 2 ? "Out of memory"_s : message, lineNumber, columnNumber, sourceID));
++#endif
++
+     if (!page->shouldSendConsoleLogsToUIProcessForTesting())
+         return;
+     page->send(Messages::WebPageProxy::AddMessageToConsoleForTesting(message.length() > String::MaxLength / 2 ? "Out of memory"_s : message), IPC::SendOption::DispatchMessageEvenWhenWaitingForSyncReply);
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 1598b420c6b6bf1b2e0d3fdf6ee881f19b716b16 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 09:35:45 -0500
+Subject: [PATCH 24/24] [Haiku] Ship the Web Inspector frontend and find it
+ next to libWebKit
+
+- Build WebInspectorUI with WebKit and install it to
+  <prefix>/data/WebKit/inspector; look it up relative to libWebKit's image
+  (env override kept) instead of the app binary or never-set macros.
+- Give the inspector directory static assumed read access: the async
+  grant from assumeReadAccessToBaseURL() could lose the race with the
+  Main.html load and hit the RELEASE_ASSERT in
+  maybeInitializeSandboxExtensionHandle (crash on first open).
+- Fix the em dash in the inspector window title.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/PlatformHaiku.cmake             |  9 +++
+ .../Shared/haiku/WebInspectorResourcesHaiku.h | 61 ++++++-------------
+ .../haiku/WebInspectorUIProxyHaiku.cpp        | 18 +++++-
+ Source/WebKit/UIProcess/WebProcessProxy.cpp   |  2 +-
+ Source/cmake/OptionsHaiku.cmake               |  6 --
+ 5 files changed, 45 insertions(+), 51 deletions(-)
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index e790b04faf..5fdb474322 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -27,6 +27,15 @@ set(WebKit_HAIKU_API_HEADERS
+ )
+ install(FILES ${WebKit_HAIKU_API_HEADERS} DESTINATION "${CMAKE_INSTALL_PREFIX}/develop/headers/WebKit2")
+ 
++# Web Inspector frontend: built with WebKit and installed where
++# inspectorBaseDirectory() (Shared/haiku/WebInspectorResourcesHaiku.h) finds it,
++# <prefix>/data/WebKit/inspector next to <prefix>/lib/libWebKit.so.
++if (ENABLE_WEBINSPECTORUI)
++    list(APPEND WebKit_DEPENDENCIES WebInspectorUI)
++    install(DIRECTORY "${WebInspectorUI_DERIVED_SOURCES_DIR}/InspectorResources/WebInspectorUI/"
++        DESTINATION "${CMAKE_INSTALL_PREFIX}/${DATA_INSTALL_DIR}/inspector")
++endif ()
++
+ 
+ list(APPEND WebKit_SOURCES
+     NetworkProcess/NetworkDataTaskDataURL.cpp
+diff --git a/Source/WebKit/Shared/haiku/WebInspectorResourcesHaiku.h b/Source/WebKit/Shared/haiku/WebInspectorResourcesHaiku.h
+index 64beef5460..e9a6526e0b 100644
+--- a/Source/WebKit/Shared/haiku/WebInspectorResourcesHaiku.h
++++ b/Source/WebKit/Shared/haiku/WebInspectorResourcesHaiku.h
+@@ -29,17 +29,13 @@
+ #include <wtf/text/MakeString.h>
+ #include <wtf/text/WTFString.h>
+ #include <Path.h>
+-#include <image.h>
+-
+-#ifndef WEB_INSPECTOR_DIR
+-#define WEB_INSPECTOR_DIR "/boot/system/data/WebKit/inspector"
+-#endif
+-#ifndef WEB_INSPECTOR_INSTALL_DIR
+-#define WEB_INSPECTOR_INSTALL_DIR WEB_INSPECTOR_DIR
+-#endif
++#include <PathFinder.h>
+ 
+ namespace WebKit {
+ 
++// Finds the Web Inspector frontend (the directory holding Main.html).
++// Only libWebKit sources include this header, so the address of this function
++// identifies libWebKit's image, as in ProcessExecutablePathHaiku.cpp.
+ inline String inspectorBaseDirectory()
+ {
+     auto hasMainHtml = [](const String& path) {
+@@ -52,43 +48,22 @@ inline String inspectorBaseDirectory()
+             return path;
+     }
+ 
+-    auto installed = String::fromLatin1(WEB_INSPECTOR_INSTALL_DIR);
+-    if (hasMainHtml(installed))
+-        return installed;
+-
+-    auto built = String::fromLatin1(WEB_INSPECTOR_DIR);
+-    if (hasMainHtml(built))
+-        return built;
+-
+-    // Runtime discovery relative to the running binary
+-    image_info info;
+-    int32 cookie = 0;
+-    while (get_next_image_info(0, &cookie, &info) == B_OK) {
+-        if (info.type != B_APP_IMAGE)
+-            continue;
+-        BPath parent(info.name);
+-        if (parent.GetParent(&parent) != B_OK)
+-            break;
+-        if (parent.GetParent(&parent) != B_OK)
+-            break;
+-
+-        // Build tree layout: WebKitBuild/<config>/bin/... -> WebKitBuild/<config>/
+-        auto derived = makeString(String::fromUTF8(parent.Path()),
+-            "/WebInspectorUI/DerivedSources/InspectorResources/WebInspectorUI"_s);
+-        if (hasMainHtml(derived))
+-            return derived;
+-
+-        // Non-packaged install layout: <prefix>/bin/... -> <prefix>/, matching
+-        // the same "data/WebKit/inspector" convention as WEB_INSPECTOR_INSTALL_DIR.
+-        auto nonPackaged = makeString(String::fromUTF8(parent.Path()),
+-            "/data/WebKit/inspector"_s);
+-        if (hasMainHtml(nonPackaged))
+-            return nonPackaged;
+-
+-        break;
++    // <root>/lib/libWebKit.so -> <root>
++    BPath root;
++    BPathFinder pathFinder(reinterpret_cast<const void*>(&inspectorBaseDirectory));
++    if (pathFinder.FindPath(B_FIND_PATH_IMAGE_PATH, root) == B_OK) {
++        root.GetParent(&root);
++        root.GetParent(&root);
+     }
++    auto rootPath = String::fromUTF8(root.Path());
++
++    // Build tree layout: WebKitBuild/<config>/lib/libWebKit.so
++    auto derived = makeString(rootPath, "/WebInspectorUI/DerivedSources/InspectorResources/WebInspectorUI"_s);
++    if (hasMainHtml(derived))
++        return derived;
+ 
+-    return String::fromLatin1(WEB_INSPECTOR_DIR);
++    // Installed layout (package or prefix), see install() in PlatformHaiku.cmake.
++    return makeString(rootPath, "/data/WebKit/inspector"_s);
+ }
+ 
+ } // namespace WebKit
+diff --git a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+index 75e8ed76e7..aefe402240 100644
+--- a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
++++ b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+@@ -38,6 +38,7 @@
+ #include "WebPageProxy.h"
+ #include "WebPreferences.h"
+ #include "WebProcessPool.h"
++#include "WebProcessProxy.h"
+ #include "WebViewBase.h"
+ #include "WebViewConstants.h"
+ #include <WebCore/CertificateInfo.h>
+@@ -52,10 +53,12 @@
+ #include <Window.h>
+ 
+ #include <wtf/FileSystem.h>
++#include <wtf/NeverDestroyed.h>
+ #include <wtf/Ref.h>
+ #include <wtf/RunLoop.h>
+ #include <wtf/text/MakeString.h>
+ #include <wtf/text/WTFString.h>
++#include <wtf/unicode/CharacterNames.h>
+ 
+ namespace WebKit {
+ 
+@@ -358,7 +361,7 @@ void WebInspectorUIProxy::platformInspectedURLChanged(const String& url)
+     m_inspectedURLString = url;
+     if (!m_inspectorHaikuWindow)
+         return;
+-    auto title = makeString("Web Inspector \xE2\x80\x94 "_s, url);
++    auto title = makeString("Web Inspector "_s, emDash, ' ', url);
+     if (m_inspectorHaikuWindow->Lock()) {
+         m_inspectorHaikuWindow->SetTitle(title.utf8().data());
+         m_inspectorHaikuWindow->Unlock();
+@@ -466,4 +469,17 @@ DebuggableInfoData WebInspectorUIProxy::infoForLocalDebuggable()
+     return data;
+ }
+ 
++// The frontend loads Main.html over file:// right after platformCreateFrontendPage().
++// The access granted there by assumeReadAccessToBaseURL() completes asynchronously
++// (a network process round trip), so the load could reach
++// WebPageProxy::maybeInitializeSandboxExtensionHandle() first and hit its
++// "inspector resources have assumed access" RELEASE_ASSERT. Make the access static.
++const MemoryCompactLookupOnlyRobinHoodHashSet<String>& WebProcessProxy::platformPathsWithAssumedReadAccess()
++{
++    static NeverDestroyed<MemoryCompactLookupOnlyRobinHoodHashSet<String>> paths(std::initializer_list<String> {
++        makeString(inspectorBaseDirectory(), '/')
++    });
++    return paths;
++}
++
+ } // namespace WebKit
+diff --git a/Source/WebKit/UIProcess/WebProcessProxy.cpp b/Source/WebKit/UIProcess/WebProcessProxy.cpp
+index 263aa08905..410b0d13b7 100644
+--- a/Source/WebKit/UIProcess/WebProcessProxy.cpp
++++ b/Source/WebKit/UIProcess/WebProcessProxy.cpp
+@@ -2548,7 +2548,7 @@ void WebProcessProxy::updateBackgroundResponsivenessTimer()
+     m_backgroundResponsivenessTimer->updateState();
+ }
+ 
+-#if !PLATFORM(COCOA)
++#if !PLATFORM(COCOA) && !PLATFORM(HAIKU)
+ const MemoryCompactLookupOnlyRobinHoodHashSet<String>& WebProcessProxy::platformPathsWithAssumedReadAccess()
+ {
+     static NeverDestroyed<MemoryCompactLookupOnlyRobinHoodHashSet<String>> platformPathsWithAssumedReadAccess;
+diff --git a/Source/cmake/OptionsHaiku.cmake b/Source/cmake/OptionsHaiku.cmake
+index 1051c141ab..d5b8c50da0 100644
+--- a/Source/cmake/OptionsHaiku.cmake
++++ b/Source/cmake/OptionsHaiku.cmake
+@@ -167,12 +167,6 @@ else ()
+     SET_AND_EXPOSE_TO_BUILD(USE_OPENGL FALSE)
+ endif ()
+ 
+-if (ENABLE_INSPECTOR)
+-    set(WEB_INSPECTOR_DIR "${DATA_INSTALL_DIR}/inspector")
+-    add_definitions(-DWEB_INSPECTOR_DIR=\"${CMAKE_BINARY_DIR}/${WEB_INSPECTOR_DIR}\")
+-    add_definitions(-DWEB_INSPECTOR_INSTALL_DIR=\"${CMAKE_INSTALL_PREFIX}/${WEB_INSPECTOR_DIR}\")
+-endif ()
+-
+ # Packaging data
+ if(CMAKE_HAIKU_SECONDARY_ARCH)
+     # Building for secondary architecture, setup the suffix
 -- 
 2.54.0 (Apple Git-157)
 
