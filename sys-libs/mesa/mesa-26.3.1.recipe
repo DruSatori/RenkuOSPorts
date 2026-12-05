@@ -6,7 +6,7 @@ Vulkan rendering to RenkuOS applications."
 HOMEPAGE="https://www.mesa3d.org/"
 COPYRIGHT="1999-2026 Brian Paul"
 LICENSE="MIT"
-REVISION="5"
+REVISION="6"
 SOURCE_URI="https://archive.mesa3d.org/mesa-${portVersion}.tar.xz"
 CHECKSUM_SHA256="4e4e438eac7b840a9383988cbb7c08dad8041da544b9319fc26d319fa7348961"
 PATCHES="mesa-$portVersion.patchset"
@@ -43,7 +43,9 @@ REQUIRES_devel="
 
 SUMMARY_eglvnd="The Mesa glvnd rendering drivers"
 DESCRIPTION_eglvnd="This glvnd rendering driver package provides \
-software pipe rendering (with LLVM-boosted performance)."
+software pipe rendering (with LLVM-boosted performance) and, on x86_64, \
+hardware rendering with radeonsi on AMD GPUs that RenkuOS's radeon_hd \
+render node supports (Stoney so far)."
 
 PROVIDES_eglvnd="
 	mesa${secondaryArchSuffix}_eglvnd = $portVersion
@@ -104,13 +106,18 @@ BUILD()
 
 	mkdir -p build
 
-	# In the future, all we need to do is enable other gallium
-	# drivers so libEGL_mesa contains other drivers in addition
-	# to llvm swpipe.
+	# radeonsi on RenkuOS's radeon_hd render node, x86_64 only. It
+	# compiles shaders with ACO; LLVM stays for llvmpipe and lavapipe.
+	local galliumDrivers=llvmpipe amdOptions=
+	if [ "$effectiveTargetArchitecture" = x86_64 ]; then
+		galliumDrivers=llvmpipe,radeonsi
+		amdOptions="-Damdgpu-haiku=true -Damd-use-llvm=false"
+	fi
+
 	meson build \
 		-Degl=enabled -Dglvnd=enabled -Dglx=disabled -Dplatforms=haiku \
 		-Dgallium-rusticl=false \
-		-Dgallium-drivers=llvmpipe \
+		-Dgallium-drivers=$galliumDrivers $amdOptions \
 		-Dvulkan-drivers=swrast \
 		-Dvulkan-icd-dir=$addOnsDir/vulkan/icd.d \
 		--buildtype=debugoptimized \
