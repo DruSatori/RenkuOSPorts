@@ -12,7 +12,7 @@ COPYRIGHT="1998-2026 Apple Inc., Google Inc., Sony, Samsung, Igalia, et al"
 LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
-REVISION="8"
+REVISION="9"
 # Branch haiku-webkit2 at 90e4d4e60b5dd8b3161e8f16e6c827a05b261ead (2026-10-12),
 # upstream WebKit 626.1.6. The tarball is a local `git archive` of only
 # CMakeLists.txt, Configurations, README.markdown, Source and Tools (the layout
