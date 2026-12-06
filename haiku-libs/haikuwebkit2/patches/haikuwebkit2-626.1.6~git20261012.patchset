@@ -1,7 +1,7 @@
 From b00657e6b96e74e34e0cf0a844c44e1db0cd33bc Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Mon, 16 Nov 2026 19:10:30 -0500
-Subject: [PATCH 01/40] JavaScriptCore: add Haiku ARM64 to MachineContext.h
+Subject: [PATCH 01/43] JavaScriptCore: add Haiku ARM64 to MachineContext.h
 
 The OS(HAIKU) branches only handled x86_64 and hit
 "#error Unknown Architecture" on arm64. Map Haiku's arm64 struct vregs
@@ -76,7 +76,7 @@ index fd988cc36e..9457829563 100644
 From 4ce76e6cd622b5b4ad582aea11c906e5af2f7899 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:25 -0500
-Subject: [PATCH 02/40] WebCore: smooth scaled images on Haiku unless
+Subject: [PATCH 02/43] WebCore: smooth scaled images on Haiku unless
  DoNotInterpolate
 
 drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
@@ -111,7 +111,7 @@ index fe2585e4de..7034f5c571 100644
 From 27a7038aee34b6da798227da23d0640b4947cfb7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:29 -0500
-Subject: [PATCH 03/40] WebKit: size the Haiku WebView from inclusive BRect
+Subject: [PATCH 03/43] WebKit: size the Haiku WebView from inclusive BRect
  bounds
 
 BRect is inclusive, so a view N pixels wide has right - left == N - 1,
@@ -171,7 +171,7 @@ index 11cf222e13..9ab35a4d31 100644
 From d34410ffd3959016a50c3ce59d6e93d2a09cef55 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:09:57 -0500
-Subject: [PATCH 04/40] MiniBrowser: no spacing between the window's layout
+Subject: [PATCH 04/43] MiniBrowser: no spacing between the window's layout
  rows
 
 The top-level vertical BGroupLayoutBuilder used the default item
@@ -203,7 +203,7 @@ index 44c7e8ccfe..5fe51b527a 100644
 From 1e262d8888be2790fa5e936a272b5323ea4b7ffe Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:10:00 -0500
-Subject: [PATCH 05/40] WebKit: apply WebProcess.rdef so WebProcess stays out
+Subject: [PATCH 05/43] WebKit: apply WebProcess.rdef so WebProcess stays out
  of the Deskbar
 
 WebProcess is a BApplication, and without resources it is a normal
@@ -253,7 +253,7 @@ index 025a751929..64e28e7c2c 100644
 From 1a4105d0f707e894e878f927b29303b23834bb9f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:38:31 -0500
-Subject: [PATCH 06/40] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
+Subject: [PATCH 06/43] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
  BWebPage, ...) over WebKit2, step 1
 
 Merge WebViewBase into a public BWebView : BView with the legacy
@@ -4001,7 +4001,7 @@ index 5fe51b527a..5a2234ce8f 100644
 From 4e25f76e00506c9690742e445fc521839d055975 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:53:53 -0500
-Subject: [PATCH 07/40] [Haiku] WK2: report Stop as a finished load, as
+Subject: [PATCH 07/43] [Haiku] WK2: report Stop as a finished load, as
  WebKitLegacy did
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -4042,7 +4042,7 @@ index 147cfcd285..b1e6a4d840 100644
 From ba957d9af45a8935cdbf4dc117ede88ddd23fd2b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 20:09:31 -0500
-Subject: [PATCH 08/40] [Haiku] WK2 API: review fixes for step 1
+Subject: [PATCH 08/43] [Haiku] WK2 API: review fixes for step 1
 
 - Report load failures of the main frame only; subframe errors were shown
   as page errors.
@@ -4589,7 +4589,7 @@ index fbeab1f586..b246ccdb7d 100644
 From 69c50795300536afb0ed525c392315df1ce3604b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 01:47:53 -0500
-Subject: [PATCH 09/40] [Haiku] WebKit2 API: new windows and tabs (UIClient)
+Subject: [PATCH 09/43] [Haiku] WebKit2 API: new windows and tabs (UIClient)
 
 - UIClientHaiku: createNewPage builds a BWebView from the page
   configuration and hands it to the opener's window as NEW_PAGE_CREATED
@@ -5373,7 +5373,7 @@ index b246ccdb7d..dc4187f08e 100644
 From d93df641e806a65a465dd85b462e9cbac51534e7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:23:03 -0500
-Subject: [PATCH 10/40] [Haiku] WebKit2 API: BWebDownload with legacy semantics
+Subject: [PATCH 10/43] [Haiku] WebKit2 API: BWebDownload with legacy semantics
 
 - BWebDownload is a be_app handler over a DownloadClientHaiku (one per
   DownloadProxy); Start(dir), Cancel(), HasMovedTo(), Path(), sizes and
@@ -6113,7 +6113,7 @@ index dc4187f08e..ea1647c526 100644
 From 3f53b8e7081a75f677f519b28bebe9e089f0dc19 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:42:38 -0500
-Subject: [PATCH 11/40] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
+Subject: [PATCH 11/43] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
  storage path
 
 - One WebPreferences shared by every BWebView; BWebSettings::Apply()
@@ -6510,7 +6510,7 @@ index ea1647c526..785c315c84 100644
 From 2381a4f45faabbe21c5d6782fb327ed852ae5d8f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:17:06 -0500
-Subject: [PATCH 12/40] [Haiku] WebKit2 API: editing capabilities, page source,
+Subject: [PATCH 12/43] [Haiku] WebKit2 API: editing capabilities, page source,
  MHTML, pointer hiding
 
 - BWebPage::GetContentsAsMHTML() keeps the legacy synchronous signature:
@@ -6817,7 +6817,7 @@ index 785c315c84..51de21a6c2 100644
 From 9a38d13d7ee46f84108e5d5495798385e4c1543d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:13:28 -0500
-Subject: [PATCH 13/40] [Haiku] Fix software filters, canvas alpha and native
+Subject: [PATCH 13/43] [Haiku] Fix software filters, canvas alpha and native
  blend modes
 
 - ImageBufferHaiku: B_RGBA32 bitmaps hold straight alpha; read and
@@ -7037,7 +7037,7 @@ index 439e1b7572..70ade980d1 100644
 From 56a358ea8b8cceecf3981c356a4c4720a45ef75f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:31:13 -0500
-Subject: [PATCH 14/40] [Haiku] Software transparency layers and blend modes
+Subject: [PATCH 14/43] [Haiku] Software transparency layers and blend modes
 
 - Transparency layers are offscreen B_RGBA32 bitmaps composited by
   WebKit instead of BView::BeginLayer. app_server records a layer as a
@@ -7817,7 +7817,7 @@ index 0000000000..c68c702df5
 From 8dcaf9feb20f5956c90ec8427a943e7532bbe64c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:47:03 -0500
-Subject: [PATCH 15/40] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
+Subject: [PATCH 15/43] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
  on arm64
 
 - ARM64Assembler: use the Linux cacheFlush path (__builtin___clear_cache)
@@ -7897,7 +7897,7 @@ index d7c44d0041..f29283feb8 100644
 From 000d19d13290902c8849b86e93db044f2b2bfde6 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:48:19 -0500
-Subject: [PATCH 16/40] [Haiku] WebKit2 API: HTTP authentication and TLS
+Subject: [PATCH 16/43] [Haiku] WebKit2 API: HTTP authentication and TLS
  certificate errors
 
 NavigationClient handles authentication challenges with the legacy
@@ -8265,7 +8265,7 @@ index 40395ae682..8cd6e25b16 100644
 From 86749647e5392e11a8b7b7dd002cca97853f27a7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 09:23:31 -0500
-Subject: [PATCH 17/40] [Haiku] curl: proxy authentication for HTTPS and wrong
+Subject: [PATCH 17/43] [Haiku] curl: proxy authentication for HTTPS and wrong
  passwords
 
 - A 407 to CONNECT ends with CURLE_COULDNT_CONNECT in libcurl 8.23;
@@ -8346,7 +8346,7 @@ index e460c398a1..0f7b9b4cfb 100644
 From d8260c25e74fd46e1a28b1a730e0d8441f93942f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 12:56:07 -0500
-Subject: [PATCH 18/40] [Haiku] WebKit2 API: BWebCookieStore (list and delete
+Subject: [PATCH 18/43] [Haiku] WebKit2 API: BWebCookieStore (list and delete
  cookies)
 
 Static, asynchronous facade over the shared data store's
@@ -8570,7 +8570,7 @@ index 51de21a6c2..8f424be253 100644
 From bf2599a89d456956718aa50176621e0debd42fe7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 15:07:45 -0500
-Subject: [PATCH 19/40] [Haiku] WebKit2 API: select popups, tooltips, context
+Subject: [PATCH 19/43] [Haiku] WebKit2 API: select popups, tooltips, context
  menu tabs, fullscreen
 
 - WebPopupMenuProxyHaiku: async BPopUpMenu under the control, keyboard
@@ -9246,7 +9246,7 @@ index 5a2234ce8f..88faa4c4bb 100644
 From c627de380619b038ce3c382b499bcdd89b266181 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 17:12:19 -0500
-Subject: [PATCH 20/40] [Haiku] Enable Permissions API so Screen Wake Lock
+Subject: [PATCH 20/43] [Haiku] Enable Permissions API so Screen Wake Lock
  doesn't kill the WebProcess
 
 WakeLock::request always queries PermissionController, which sends
@@ -9283,7 +9283,7 @@ index 70376209f3..a8e24b17c3 100644
 From db352c45fb8f22261d45f9e09857e57c43f20a77 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 16:20:47 -0500
-Subject: [PATCH 21/40] [Haiku] JSC: disable DFG JIT by default
+Subject: [PATCH 21/43] [Haiku] JSC: disable DFG JIT by default
 
 libroot malloc does not scale across threads and WebKit on Haiku uses the
 system malloc, so concurrent DFG compiles slow both the worklist threads
@@ -9338,7 +9338,7 @@ index bd9c6f2b00..1934c5ff60 100644
 From 658d5f09cf252e0a1eb954b04b562b8d73611fa7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 19:41:13 -0500
-Subject: [PATCH 22/40] [Haiku] BWebView: report visibility on Show()/Hide()
+Subject: [PATCH 22/43] [Haiku] BWebView: report visibility on Show()/Hide()
 
 A page created while its view is hidden (a background tab) starts with
 painting suspended, and nothing ever resumed it, so showing the tab left
@@ -9404,7 +9404,7 @@ index 79af6396a0..a96e5cbda6 100644
 From c495cd38d0325743a00f8fbfebba1d453ed7a35d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 19:59:54 -0500
-Subject: [PATCH 23/40] [Haiku] WebKit2 API: JavaScript dialogs, beforeunload,
+Subject: [PATCH 23/43] [Haiku] WebKit2 API: JavaScript dialogs, beforeunload,
  console and favicons
 
 - alert/confirm/prompt and the beforeunload prompt as SHOW_JS_* /
@@ -10298,7 +10298,7 @@ index 9caff4bbf1..bb27895f1e 100644
 From 1598b420c6b6bf1b2e0d3fdf6ee881f19b716b16 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 09:35:45 -0500
-Subject: [PATCH 24/40] [Haiku] Ship the Web Inspector frontend and find it
+Subject: [PATCH 24/43] [Haiku] Ship the Web Inspector frontend and find it
  next to libWebKit
 
 - Build WebInspectorUI with WebKit and install it to
@@ -10512,7 +10512,7 @@ index 1051c141ab..d5b8c50da0 100644
 From ee640d2d1d203df0ede89699448ea5d5706a8712 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 13:43:13 -0500
-Subject: [PATCH 25/40] [Haiku] Prefer a known extension over a generic
+Subject: [PATCH 25/43] [Haiku] Prefer a known extension over a generic
  BEOS:TYPE
 
 mimeTypeForPath returned the BEOS:TYPE attribute unconditionally, so a
@@ -10595,7 +10595,7 @@ index caba9ba4cb..871c851c65 100644
 From a5f97fedce024c123e6696e83bcb88b6a5f31535 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 13:43:23 -0500
-Subject: [PATCH 26/40] [Haiku] WebKit2 API: remove BWebCookieStore
+Subject: [PATCH 26/43] [Haiku] WebKit2 API: remove BWebCookieStore
 
 The only client was WebPositive's cookie window, which is gone: listing
 every site's cookies to the app is a cross-site exposure we don't want
@@ -10796,7 +10796,7 @@ index 8f424be253..51de21a6c2 100644
 From a72df2153c27eb2af55da578d2927ec79dc26da1 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 13:46:19 -0500
-Subject: [PATCH 27/40] [Haiku] curl: accept host-only cookies on public-suffix
+Subject: [PATCH 27/43] [Haiku] curl: accept host-only cookies on public-suffix
  hosts
 
 CookieJarDB rejected every cookie whose domain is a public suffix,
@@ -10868,7 +10868,7 @@ index 6438f1ca6a..3278097a16 100644
 From 7ca26cf01e62a2abb35656e8d86e29f737a9dde4 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 13:57:30 -0500
-Subject: [PATCH 28/40] [Haiku] Keep website data in per-app settings and cache
+Subject: [PATCH 28/43] [Haiku] Keep website data in per-app settings and cache
  directories
 
 Data stores created without base directories (the engine default, used
@@ -11010,7 +11010,7 @@ index 6f01191166..e00b9b8f65 100644
 From 46a4fe9be918e5b717fffa5bac3b9f2e225007b7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 13:57:33 -0500
-Subject: [PATCH 29/40] [Haiku] Web Inspector: use the inspected page's data
+Subject: [PATCH 29/43] [Haiku] Web Inspector: use the inspected page's data
  store
 
 The inspector page had no data store, so opening it created the
@@ -11047,7 +11047,7 @@ index aefe402240..ec21bb256d 100644
 From f5b70bcf38c44acf78be44e1d063accaaf373a01 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 20:37:28 -0500
-Subject: [PATCH 30/40] [Haiku] Answer canPlayType "probably" only for codecs
+Subject: [PATCH 30/43] [Haiku] Answer canPlayType "probably" only for codecs
  the Media Kit decodes
 
 supportsType returned IsSupported for any non-empty codecs string, so
@@ -11149,7 +11149,7 @@ index 5125b9c4d2..1b5d43d972 100644
 From db249fcd3840ffcb6cdd8f8f55f039272724429c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 20:38:59 -0500
-Subject: [PATCH 31/40] [Haiku] Open local media files directly instead of
+Subject: [PATCH 31/43] [Haiku] Open local media files directly instead of
  through the URL streamer
 
 BMediaFile(BUrl) streams file:// URLs through http_streamer's BAdapterIO.
@@ -11216,7 +11216,7 @@ index 1b5d43d972..cc7d913e3f 100644
 From c332203163b416ccca5dafbf1271477338dc3bf1 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 20:39:14 -0500
-Subject: [PATCH 32/40] [Haiku] Return a settled promise from seekToTarget
+Subject: [PATCH 32/43] [Haiku] Return a settled promise from seekToTarget
 
 seekToTarget is declared to return Ref<MediaTimePromise> but fell off the
 end without a return, which is undefined behaviour on every seek. Resolve
@@ -11269,7 +11269,7 @@ index cc7d913e3f..c040f29c37 100644
 From bbbda36f29e5862a428aa6abc8086a175c0d818a Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 18:18:01 -0500
-Subject: [PATCH 33/40] [curl] Pin a restarted load to the certificate the user
+Subject: [PATCH 33/43] [curl] Pin a restarted load to the certificate the user
  accepted
 
 When the user accepts an untrusted certificate, the load restarts with
@@ -11463,7 +11463,7 @@ index 0f7b9b4cfb..5a3b5f3f08 100644
 From 4d30d7c4ece00502e11c45ad7f56a45a3c920e1c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:30:24 -0500
-Subject: [PATCH 34/40] [Haiku] RunLoop timers without BMessageRunner
+Subject: [PATCH 34/43] [Haiku] RunLoop timers without BMessageRunner
 
 Each BMessageRunner create, delete and GetInfo is a synchronous round
 trip to the registrar, which all apps share: 75 us for create+delete,
@@ -11838,7 +11838,7 @@ index 1ddb49fceb..eb3a523030 100644
 From fdaa7954b708900e99f0d6c9c5c9009c27023018 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 23:42:31 -0500
-Subject: [PATCH 35/40] [Haiku] Give the WebProcess more malloc pools via
+Subject: [PATCH 35/43] [Haiku] Give the WebProcess more malloc pools via
  MALLOC_OPTIONS
 
 JSC's compiler threads contend on libroot's malloc pools. Launch the
@@ -11882,7 +11882,7 @@ index 95d82bafe1..c99a150eee 100644
 From bcb488f926bd16cb55504e6ed35675dacf45d870 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:40:09 -0500
-Subject: [PATCH 36/40] [Haiku] GraphicsContext: keep the CTM and clip bounds
+Subject: [PATCH 36/43] [Haiku] GraphicsContext: keep the CTM and clip bounds
  on the WebCore side
 
 getCTM, clipBounds, pushLayer and SoftwareBlendScope read the transform
@@ -12219,7 +12219,7 @@ index 6402881864..e8105cc778 100644
 From 173f264c36a6cf356cacfdd5b52fdae2c28045b9 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:40:58 -0500
-Subject: [PATCH 37/40] [Haiku] GraphicsContext: fill opaque source-over rects
+Subject: [PATCH 37/43] [Haiku] GraphicsContext: fill opaque source-over rects
  with FillRect
 
 Every fillRect drew a 6x6 bitmap tiled over the rect with
@@ -12444,7 +12444,7 @@ index e8105cc778..8c6d6ccc67 100644
 From ddfacb2de45d2731c6751a99a54444483bff36bd Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:41:45 -0500
-Subject: [PATCH 38/40] [Haiku] Sync with app_server only when drawing is
+Subject: [PATCH 38/43] [Haiku] Sync with app_server only when drawing is
  pending
 
 ImageBuffer called BView::Sync, an app_server round trip, before every
@@ -12734,7 +12734,7 @@ index 7485ec9d45..1464383faa 100644
 From 672179f6a68932c9b1932173b61c57673ca725e4 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:47:21 -0500
-Subject: [PATCH 39/40] [Haiku] Make view-accepting bitmaps only where
+Subject: [PATCH 39/43] [Haiku] Make view-accepting bitmaps only where
  something draws
 
 A BBitmap created with B_BITMAP_ACCEPTS_VIEWS makes app_server create an
@@ -13069,7 +13069,7 @@ index 1464383faa..a18304a766 100644
 From d8b1b072b3bf436b7e83ae402d087055b9ef30b3 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 15:48:26 -0500
-Subject: [PATCH 40/40] [Haiku] Reuse the update bitmap across frames
+Subject: [PATCH 40/43] [Haiku] Reuse the update bitmap across frames
 
 Every frame the web process made a new ShareableBitmap for the update
 (shm_open, ftruncate, mmap and unlink on a RAM file system, then zero
@@ -13231,6 +13231,566 @@ index 9b920209ef..8001ccf2d2 100644
      bool m_alwaysUseCompositing { false };
      bool m_supportsAsyncScrolling { true };
      bool m_shouldSendEnterAcceleratedCompositingMode { false };
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 52cfd11c9d06016269d0c395089f354aedd27fb6 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sun, 6 Dec 2026 10:12:09 -0500
+Subject: [PATCH 41/43] [Haiku] Download only main-frame responses, never from
+ file: URLs
+
+Every response that could not be shown became a download, in any frame:
+hidden ad and tracker frames (204s, empty bodies, octet-stream) saved
+files to the Desktop, and a missing local start page (a file: URL with no
+type, so octet-stream) started a download that then aborted.
+
+Like Safari's and WebKitGTK's defaults, a subframe response that cannot
+be shown is ignored, and a file: URL is never downloaded (WebKitLegacy on
+Haiku did the same).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../UIProcess/API/haiku/NavigationClient.cpp       | 14 +++++++++-----
+ 1 file changed, 9 insertions(+), 5 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+index fb0d53aaf7..46a3920b5e 100644
+--- a/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/NavigationClient.cpp
+@@ -194,15 +194,19 @@ void NavigationClient::decidePolicyForNavigationAction(WebPageProxy&, Ref<API::N
+ 
+ void NavigationClient::decidePolicyForNavigationResponse(WebPageProxy&, Ref<API::NavigationResponse>&& navigationResponse, Ref<WebFramePolicyListenerProxy>&& listener)
+ {
+-    if (navigationResponse->response().isAttachment()) {
+-        listener->download();
++    if (!navigationResponse->response().isAttachment() && navigationResponse->canShowMIMEType()) {
++        listener->use();
+         return;
+     }
+ 
+-    if (navigationResponse->canShowMIMEType())
+-        listener->use();
+-    else
++    // Only a main-frame navigation becomes a download: a hidden ad or
++    // tracker frame's response is dropped, as in Safari and WebKitGTK. A
++    // local file is never copied to the downloads folder (WebKitLegacy
++    // did the same); a missing one arrives as application/octet-stream.
++    if (navigationResponse->frame().isMainFrame() && !navigationResponse->response().url().protocolIsFile())
+         listener->download();
++    else
++        listener->ignore();
+ }
+ 
+ void NavigationClient::navigationActionDidBecomeDownload(WebPageProxy&, API::NavigationAction&, DownloadProxy& download)
+-- 
+2.54.0 (Apple Git-157)
+
+
+From ac1ee86285777808f7185eabf7ce2542ab7a0653 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sun, 6 Dec 2026 10:39:23 -0500
+Subject: [PATCH 42/43] [Haiku] Area-average images drawn at less than half
+ their size
+
+app_server's bilinear filter reads 2x2 source pixels per destination
+pixel, so an image drawn below half its size aliased badly (against
+Chrome, RMS error 48.6 at 0.33x and 88.2 at 0.2x on a zone plate). Like a
+mipmap level, a reduced copy averages 2^n blocks (alpha-weighted, the
+pixels being unpremultiplied) and bilinear does the rest (2.9 and 1.35).
+
+Copies are cached by source bitmap and level, at most 32 MiB and 256
+entries, main thread only, and only for decoded images. Scroll frame
+rate on an image-heavy page is unchanged.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../graphics/haiku/GraphicsContextHaiku.cpp   | 118 +++++++++++++++++-
+ 1 file changed, 117 insertions(+), 1 deletion(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+index 464c59e9e5..c2f1a517b3 100644
+--- a/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/GraphicsContextHaiku.cpp
+@@ -149,6 +149,110 @@ static void returnLayerBitmap(std::unique_ptr<BBitmap> bitmap)
+         pool.append(std::move(bitmap));
+ }
+ 
++// app_server's bilinear filter reads 2x2 source pixels per destination pixel, so an image drawn at
++// less than half its size aliases (moire, jagged edges). Like a mipmap level, a reduced copy averages
++// 2^levelX x 2^levelY blocks (weighted by alpha, the pixels being unpremultiplied) and leaves bilinear
++// at most a 2x reduction.
++static RefPtr<BitmapRef> boxReducedBitmap(BBitmap& source, int levelX, int levelY)
++{
++    int width = source.Bounds().IntegerWidth() + 1;
++    int height = source.Bounds().IntegerHeight() + 1;
++    int reducedWidth = (width + (1 << levelX) - 1) >> levelX;
++    int reducedHeight = (height + (1 << levelY) - 1) >> levelY;
++    RefPtr<BitmapRef> reduced = adoptRef(new BitmapRef(BRect(0, 0, reducedWidth - 1, reducedHeight - 1), 0, B_RGBA32));
++    if (!reduced->IsValid())
++        return nullptr;
++
++    // Per destination pixel of one row: sums of color * alpha (3), alpha and pixel count.
++    Vector<uint64_t> sums(reducedWidth * 5);
++    const uint8* sourceBits = static_cast<const uint8*>(source.Bits());
++    uint8* reducedRow = static_cast<uint8*>(reduced->Bits());
++    for (int y0 = 0; y0 < height; y0 += 1 << levelY, reducedRow += reduced->BytesPerRow()) {
++        sums.fill(0);
++        for (int y = y0; y < std::min(height, y0 + (1 << levelY)); y++) {
++            const uint8* pixel = sourceBits + y * source.BytesPerRow();
++            for (int x = 0; x < width; x++, pixel += 4) {
++                uint64_t* sum = &sums[(x >> levelX) * 5];
++                sum[0] += pixel[0] * pixel[3];
++                sum[1] += pixel[1] * pixel[3];
++                sum[2] += pixel[2] * pixel[3];
++                sum[3] += pixel[3];
++                sum[4]++;
++            }
++        }
++        for (int x = 0; x < reducedWidth; x++) {
++            const uint64_t* sum = &sums[x * 5];
++            uint8* pixel = reducedRow + x * 4;
++            for (int c = 0; c < 3; c++)
++                pixel[c] = sum[3] ? (sum[c] + sum[3] / 2) / sum[3] : 0;
++            pixel[3] = (sum[3] + sum[4] / 2) / sum[4];
++        }
++    }
++    return reduced;
++}
++
++// Reduced copies by source bitmap and level, most recently used last. An entry keeps its source alive,
++// so a source's address cannot be reused while it is cached; it is dropped once the cache holds the only
++// reference to the source, and the oldest go past reducedCacheBytes or reducedCacheEntries (lookups scan
++// the list). Main thread only.
++// shortcut: dead sources are only dropped on the next reduced draw, so they can outlive their image until
++// then; add a memory-pressure hook if that shows up.
++struct ReducedImage {
++    RefPtr<BitmapRef> source;
++    RefPtr<BitmapRef> reduced;
++    int levelX;
++    int levelY;
++};
++static constexpr size_t reducedCacheBytes = 32 * 1024 * 1024;
++static constexpr size_t reducedCacheEntries = 256;
++static Vector<ReducedImage>& reducedImages()
++{
++    static NeverDestroyed<Vector<ReducedImage>> cache;
++    return cache;
++}
++
++static int reductionLevel(float scale)
++{
++    // Halvings that leave a scale of 0.5 or more; none at 0.5 itself, where bilinear averages 2x2 exactly.
++    return scale > 0 && scale < 0.5f ? std::min(15, static_cast<int>(std::floor(std::log2(1 / scale)))) : 0;
++}
++
++// A copy of image reduced for drawing at scaleX x scaleY of its size, or nullptr to draw image itself.
++// Only bitmaps that own pixels nothing draws into are reduced: decoded images (ImageBuffer targets
++// accept views, shared-memory bitmaps carry onDestroy).
++static RefPtr<BitmapRef> reducedBitmapFor(BitmapRef& image, float scaleX, float scaleY, int& levelX, int& levelY)
++{
++    levelX = reductionLevel(scaleX);
++    levelY = reductionLevel(scaleY);
++    if ((!levelX && !levelY) || !isMainThread() || image.ColorSpace() != B_RGBA32
++        || (image.Flags() & B_BITMAP_ACCEPTS_VIEWS) || image.onDestroy)
++        return nullptr;
++
++    auto& cache = reducedImages();
++    cache.removeAllMatching([&](auto& entry) { return entry.source->hasOneRef(); });
++    for (size_t i = 0; i < cache.size(); i++) {
++        if (cache[i].source.get() != &image || cache[i].levelX != levelX || cache[i].levelY != levelY)
++            continue;
++        auto entry = std::move(cache[i]);
++        cache.removeAt(i);
++        cache.append(std::move(entry));
++        return cache.last().reduced;
++    }
++
++    RefPtr<BitmapRef> reduced = boxReducedBitmap(image, levelX, levelY);
++    if (!reduced || static_cast<size_t>(reduced->BitsLength()) > reducedCacheBytes)
++        return reduced;
++    size_t bytes = reduced->BitsLength();
++    for (auto& entry : cache)
++        bytes += entry.reduced->BitsLength();
++    while (!cache.isEmpty() && (bytes > reducedCacheBytes || cache.size() >= reducedCacheEntries)) {
++        bytes -= cache.first().reduced->BitsLength();
++        cache.removeAt(0);
++    }
++    cache.append({ &image, reduced, levelX, levelY });
++    return reduced;
++}
++
+ // Draws one primitive with a blend mode app_server lacks (background-blend-mode, canvas
+ // globalCompositeOperation): the primitive goes into a layer the size of its device bounds, which
+ // popLayer then blends onto the destination. Does nothing for normal blending or inside another scope.
+@@ -239,7 +343,19 @@ void GraphicsContextHaiku::drawNativeImage(const NativeImage& image, const Float
+ {
+     HGTRACE(("drawNativeImage:  src([%f:%f] [%f:%f])\n", srcRect.x(), srcRect.y(), srcRect.width(), srcRect.height()));
+     HGTRACE(("                 dest([%f:%f] [%f:%f])\n", destRect.x(), destRect.y(), destRect.width(), destRect.height()));
+-    drawBitmap(image.platformImage().get(), destRect, srcRect, options);
++    RefPtr<BitmapRef> bitmap = image.platformImage();
++    if (bitmap && options.interpolationQuality() != InterpolationQuality::DoNotInterpolate && !srcRect.isEmpty()) {
++        AffineTransform ctm = viewTransform();
++        int levelX, levelY;
++        if (auto reduced = reducedBitmapFor(*bitmap, destRect.width() * ctm.xScale() / srcRect.width(),
++                destRect.height() * ctm.yScale() / srcRect.height(), levelX, levelY)) {
++            FloatRect reducedSource = srcRect;
++            reducedSource.scale(1.0f / (1 << levelX), 1.0f / (1 << levelY));
++            drawBitmap(reduced.get(), destRect, reducedSource, options);
++            return;
++        }
++    }
++    drawBitmap(bitmap.get(), destRect, srcRect, options);
+ }
+ 
+ void GraphicsContextHaiku::drawBitmap(BBitmap* image, const FloatRect& destRect, const FloatRect& srcRect, const ImagePaintingOptions& options)
+-- 
+2.54.0 (Apple Git-157)
+
+
+From eee8dbd0173f00daa604fdb8046807f03db7d677 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sun, 6 Dec 2026 11:33:39 -0500
+Subject: [PATCH 43/43] [Haiku] Media: mute/volume via sample gain, ended/loop,
+ seekable range, filtered frames
+
+- Apply volume (0 when muted) to decoded samples in the BSoundPlayer
+  callback instead of BSoundPlayer::SetVolume(), whose mixer gain never
+  reaches silence; implement setMuted().
+- At end of stream keep the tracks, output silence and report the end, so
+  duration stays valid and loop/seek can resume. Do not read past the end:
+  the ffmpeg decoders then return spurious errors (WebProcess crashes).
+- Cache the duration when the tracks are identified: BMediaTrack::Duration()
+  takes the reader lock, which blocks the main thread during network waits.
+- maxTimeSeekable() is the duration, not the current time.
+- Give the video thread its own lock so audio callbacks never wait on a
+  video decode; video-only streams report their end from the clock.
+- Draw frames with bilinear filtering.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../haiku/MediaPlayerPrivateHaiku.cpp         | 148 ++++++++++++++----
+ .../graphics/haiku/MediaPlayerPrivateHaiku.h  |  11 +-
+ 2 files changed, 123 insertions(+), 36 deletions(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+index c040f29c37..1722f67171 100644
+--- a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+@@ -91,6 +91,10 @@ MediaPlayerPrivate::MediaPlayerPrivate(MediaPlayer& player)
+     , m_readyState(MediaPlayer::ReadyState::HaveNothing)
+     , m_volume(1.0)
+     , m_currentTime(0.f)
++    , m_duration(-1)
++    , m_muted(false)
++    , m_audioEnded(false)
++    , m_videoEnded(false)
+     , m_paused(true)
+     , m_abort(false)
+     , m_loadingThread(-1)
+@@ -157,6 +161,7 @@ void MediaPlayerPrivate::cancelLoad()
+     m_mediaFile = nullptr;
+     m_audioTrack = nullptr;
+     m_videoTrack = nullptr;
++    m_duration = -1;
+     m_mediaLock.Unlock();
+ }
+ 
+@@ -166,34 +171,84 @@ void MediaPlayerPrivate::prepareToPlay()
+     // TODO should we seek the tracks to 0? reset m_currentTime? other things?
+ }
+ 
++template<typename T>
++static void scaleSamples(void* buffer, size_t size, float gain, float bias = 0)
++{
++    T* samples = static_cast<T*>(buffer);
++    for (size_t i = 0; i < size / sizeof(T); i++)
++        samples[i] = static_cast<T>((samples[i] - bias) * gain + bias);
++}
++
++/**
++ * @brief Applies the element's volume (0 when muted) to one buffer of decoded samples.
++ *
++ * Done here rather than with BSoundPlayer::SetVolume(), which sets this player's input gain in the
++ * system mixer: that gain bottoms out at the mixer's minimum (not silence), and the mixer slider
++ * belongs to the user.
++ */
++static void applyGain(void* buffer, size_t size, uint32 format, float gain)
++{
++    if (gain >= 1.f)
++        return;
++    switch (format) {
++    case media_raw_audio_format::B_AUDIO_FLOAT:
++        scaleSamples<float>(buffer, size, gain);
++        break;
++    case media_raw_audio_format::B_AUDIO_DOUBLE:
++        scaleSamples<double>(buffer, size, gain);
++        break;
++    case media_raw_audio_format::B_AUDIO_INT:
++        scaleSamples<int32>(buffer, size, gain);
++        break;
++    case media_raw_audio_format::B_AUDIO_SHORT:
++        scaleSamples<int16>(buffer, size, gain);
++        break;
++    case media_raw_audio_format::B_AUDIO_CHAR:
++        scaleSamples<int8>(buffer, size, gain);
++        break;
++    case media_raw_audio_format::B_AUDIO_UCHAR:
++        scaleSamples<uint8>(buffer, size, gain, 128);
++        break;
++    }
++}
++
+ void MediaPlayerPrivate::playCallback(void* cookie, void* buffer,
+-    size_t /*size*/, const media_raw_audio_format& /*format*/)
++    size_t size, const media_raw_audio_format& format)
+ {
+     MediaPlayerPrivate* player = (MediaPlayerPrivate*)cookie;
+ 
+     if (!player->m_mediaLock.Lock())
+         return;
+ 
+-    if (player->m_audioTrack) {
++    if (player->m_audioTrack && !player->m_audioEnded) {
+         player->m_currentTime = player->m_audioTrack->CurrentTime() / 1000000.f;
+ 
+         int64 size64;
+-        if (player->m_audioTrack->ReadFrames(buffer, &size64) != B_OK)
+-        {
+-            player->m_currentTime = player->m_audioTrack->Duration() / 1000000.f;
+-            player->m_soundPlayer->Stop(false);
+-
+-            callOnMainThread([p = WeakPtr(player)] {
+-                if (p)
+-                    p->m_player.timeChanged();
+-            });
+-
+-            player->m_audioTrack = nullptr;
++        if (player->m_audioTrack->ReadFrames(buffer, &size64) == B_OK)
++            applyGain(buffer, size, format.format, player->m_muted ? 0.f : player->m_volume);
++        else {
++            // End of stream: keep the track and the sound player, so that duration stays valid and a seek
++            // (loop, or the user) resumes from the new position. Do not read again until then: the ffmpeg
++            // decoders return spurious B_NO_MEMORY errors when read past the end.
++            player->m_audioEnded = true;
++            player->m_currentTime = player->m_duration / 1000000.f;
++            player->reportEnded();
+         }
+     }
++    if (player->m_audioTrack && player->m_audioEnded)
++        memset(buffer, format.format == media_raw_audio_format::B_AUDIO_UCHAR ? 128 : 0, size);
+     player->m_mediaLock.Unlock();
+ }
+ 
++/** @brief Tells the element that the end of the stream was reached. */
++void MediaPlayerPrivate::reportEnded()
++{
++    callOnMainThread([p = WeakPtr(this)] {
++        if (p)
++            p->m_player.timeChanged();
++    });
++}
++
+ 
+ status_t MediaPlayerPrivate::loadingThread(void* cookie)
+ {
+@@ -242,12 +297,14 @@ status_t MediaPlayerPrivate::videoThread(void* cookie)
+             continue;
+         }
+ 
+-        if (!player->m_mediaLock.Lock())
++        // Not m_mediaLock: playCallback() must not wait for a video frame to decode.
++        if (!player->m_videoLock.Lock())
+             continue;
+ 
+         if (player->m_videoTrack) {
+-            // Detect seek or external time update
+-            if (std::abs(player->m_currentTime - lastObservedTime) > 0.5f) {
++            // Without audio only this thread and seekToTarget() write m_currentTime, so a change is a seek.
++            // At the end the clock holds still until one.
++            if (player->m_currentTime != lastObservedTime || player->m_videoEnded) {
+                 startTime = system_time();
+                 startMediaTime = (bigtime_t)(player->m_currentTime * 1000000);
+             }
+@@ -255,16 +312,24 @@ status_t MediaPlayerPrivate::videoThread(void* cookie)
+             bigtime_t videoTime = player->m_videoTrack->CurrentTime();
+             bigtime_t audioTime;
+ 
+-            if (player->m_audioTrack) {
++            // With an audio track, playCallback() owns m_currentTime; the video only follows it.
++            if (player->m_audioTrack)
+                 audioTime = player->m_audioTrack->CurrentTime();
+-            } else {
+-                audioTime = startMediaTime + (system_time() - startTime);
++            else {
++                audioTime = startMediaTime + (player->m_videoEnded ? 0 : system_time() - startTime);
++                // The last frame ends at the duration, so no read fails at the end: report it from the clock.
++                bool atEnd = player->m_duration > 0 && audioTime >= player->m_duration;
++                if (atEnd)
++                    audioTime = player->m_duration;
++                player->m_currentTime = audioTime / 1000000.f;
++                if (atEnd && !player->m_videoEnded) {
++                    player->m_videoEnded = true;
++                    player->reportEnded();
++                }
+             }
+-
+-            player->m_currentTime = audioTime / 1000000.f;
+             lastObservedTime = player->m_currentTime;
+ 
+-            if (videoTime < audioTime) {
++            if (videoTime < audioTime && !player->m_videoEnded) {
+                 int64 count;
+                 if (player->m_videoTrack->ReadFrames(player->m_frameBuffer->Bits(), &count) == B_OK) {
+                     callOnMainThread([player = WeakPtr(player)] {
+@@ -272,13 +337,19 @@ status_t MediaPlayerPrivate::videoThread(void* cookie)
+                             player->m_player.repaint();
+                     });
+                 } else {
+-                    player->m_videoTrack = nullptr;
++                    // End of stream: keep the track so a seek can resume it, and stop reading until then.
++                    player->m_videoEnded = true;
++                    if (!player->m_audioTrack) {
++                        if (player->m_duration > 0)
++                            player->m_currentTime = player->m_duration / 1000000.f;
++                        player->reportEnded();
++                    }
+                 }
+             } else {
+                 snooze(5000);
+             }
+         }
+-        player->m_mediaLock.Unlock();
++        player->m_videoLock.Unlock();
+         snooze(1000);
+     }
+ 
+@@ -328,10 +399,9 @@ void MediaPlayerPrivate::setPageIsVisible(bool)
+ 
+ WTF::MediaTime MediaPlayerPrivate::duration() const
+ {
+-    // TODO handle the case where there is a video, but no audio track.
+-    if (!m_audioTrack)
+-        return WTF::MediaTime();
+-    return WTF::MediaTime::createWithDouble(m_audioTrack->Duration() / 1000000.f);
++    if (m_duration < 0)
++        return WTF::MediaTime::invalidTime();
++    return WTF::MediaTime::createWithDouble(m_duration / 1000000.f);
+ }
+ 
+ WTF::MediaTime MediaPlayerPrivate::currentTime() const
+@@ -342,7 +412,8 @@ WTF::MediaTime MediaPlayerPrivate::currentTime() const
+ Ref<MediaTimePromise> MediaPlayerPrivate::seekToTarget(const SeekTarget& time)
+ {
+     BAutolock locker(m_mediaLock);
+-    if (!locker.IsLocked())
++    BAutolock videoLocker(m_videoLock);
++    if (!locker.IsLocked() || !videoLocker.IsLocked())
+         return MediaTimePromise::createAndReject(PlatformMediaError::Cancelled);
+ 
+     bigtime_t newTime = (bigtime_t)(time.time.toDouble() * 1000000);
+@@ -352,6 +423,8 @@ Ref<MediaTimePromise> MediaPlayerPrivate::seekToTarget(const SeekTarget& time)
+         m_audioTrack->SeekToTime(&newTime);
+ 
+     m_currentTime = newTime / 1000000.f;
++    m_audioEnded = false;
++    m_videoEnded = false;
+ 
+     if (m_paused && m_videoTrack && m_frameBuffer) {
+         int64 count;
+@@ -374,9 +447,12 @@ bool MediaPlayerPrivate::paused() const
+ 
+ void MediaPlayerPrivate::setVolume(float volume)
+ {
+-    m_volume = volume;
+-    if (m_soundPlayer)
+-        m_soundPlayer->SetVolume(volume);
++    m_volume = volume; // applied by playCallback()
++}
++
++void MediaPlayerPrivate::setMuted(bool muted)
++{
++    m_muted = muted; // applied by playCallback()
+ }
+ 
+ MediaPlayer::NetworkState MediaPlayerPrivate::networkState() const
+@@ -411,7 +487,8 @@ void MediaPlayerPrivate::paint(GraphicsContext& context, const FloatRect& r)
+     if (m_frameBuffer) {
+         BView* target = context.platformContext();
+         target->SetDrawingMode(B_OP_COPY);
+-        target->DrawBitmap(m_frameBuffer, r);
++        // Frames are scaled to the element's box: filter them, or scaling is nearest-neighbour.
++        target->DrawBitmap(m_frameBuffer, m_frameBuffer->Bounds(), r, B_FILTER_BITMAP_BILINEAR);
+     }
+ }
+ 
+@@ -466,7 +543,6 @@ void MediaPlayerPrivate::IdentifyTracks(const String& url)
+ 
+                 m_soundPlayer = new BSoundPlayer(&format.u.raw_audio,
+                     "HTML5 Audio", playCallback, NULL, this);
+-                m_soundPlayer->SetVolume(m_volume);
+                 if (!m_paused)
+                     m_soundPlayer->Start();
+ 
+@@ -476,6 +552,10 @@ void MediaPlayerPrivate::IdentifyTracks(const String& url)
+ 
+         }
+ 
++        // Cached: BMediaTrack::Duration() takes the stream's reader lock, which a read waiting for network data holds.
++        if (BMediaTrack* track = m_audioTrack ? m_audioTrack : m_videoTrack)
++            m_duration = track->Duration();
++
+         if (m_videoTrack) {
+             m_videoThread = spawn_thread(videoThread, "video decoder", B_NORMAL_PRIORITY, this);
+             if (m_videoThread >= 0)
+diff --git a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.h b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.h
+index cda1995b60..0d3c7447ec 100644
+--- a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.h
++++ b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.h
+@@ -84,11 +84,12 @@ public:
+         bool paused() const override;
+ 
+         void setVolume(float) override;
++        void setMuted(bool) override;
+ 
+         MediaPlayer::NetworkState networkState() const override;
+         MediaPlayer::ReadyState readyState() const override;
+ 
+-        WTF::MediaTime maxTimeSeekable() const override { return currentTime(); }
++        WTF::MediaTime maxTimeSeekable() const override { return duration(); }
+ 
+         PlatformTimeRanges& buffered() const override;
+         bool didLoadingProgress() const override;
+@@ -102,6 +103,7 @@ private:
+         void IdentifyTracks(const String& url);
+         static status_t loadingThread(void* cookie);
+         static status_t videoThread(void* cookie);
++        void reportEnded();
+ 
+ 
+         static void playCallback(void*, void*, size_t,
+@@ -117,7 +119,8 @@ private:
+         BMediaTrack* m_videoTrack;
+         BSoundPlayer* m_soundPlayer;
+         BBitmap* m_frameBuffer;
+-        BLocker m_mediaLock;
++        BLocker m_mediaLock; // the audio track and the sound player
++        BLocker m_videoLock; // the video track and m_frameBuffer's contents
+ 
+         MediaPlayer& m_player;
+         MediaPlayer::NetworkState m_networkState;
+@@ -125,6 +128,10 @@ private:
+ 
+         float m_volume;
+         float m_currentTime;
++        bigtime_t m_duration; // -1 until the tracks are known
++        bool m_muted;
++        bool m_audioEnded;
++        bool m_videoEnded;
+         bool m_paused;
+         bool m_abort;
+ 
 -- 
 2.54.0 (Apple Git-157)
 
