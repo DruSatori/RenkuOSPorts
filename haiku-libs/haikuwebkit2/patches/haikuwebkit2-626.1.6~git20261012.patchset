@@ -1,7 +1,7 @@
 From b00657e6b96e74e34e0cf0a844c44e1db0cd33bc Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Mon, 16 Nov 2026 19:10:30 -0500
-Subject: [PATCH 01/24] JavaScriptCore: add Haiku ARM64 to MachineContext.h
+Subject: [PATCH 01/34] JavaScriptCore: add Haiku ARM64 to MachineContext.h
 
 The OS(HAIKU) branches only handled x86_64 and hit
 "#error Unknown Architecture" on arm64. Map Haiku's arm64 struct vregs
@@ -76,7 +76,7 @@ index fd988cc36e..9457829563 100644
 From 4ce76e6cd622b5b4ad582aea11c906e5af2f7899 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:25 -0500
-Subject: [PATCH 02/24] WebCore: smooth scaled images on Haiku unless
+Subject: [PATCH 02/34] WebCore: smooth scaled images on Haiku unless
  DoNotInterpolate
 
 drawBitmap only added B_FILTER_BITMAP_BILINEAR when the interpolation
@@ -111,7 +111,7 @@ index fe2585e4de..7034f5c571 100644
 From 27a7038aee34b6da798227da23d0640b4947cfb7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:06:29 -0500
-Subject: [PATCH 03/24] WebKit: size the Haiku WebView from inclusive BRect
+Subject: [PATCH 03/34] WebKit: size the Haiku WebView from inclusive BRect
  bounds
 
 BRect is inclusive, so a view N pixels wide has right - left == N - 1,
@@ -171,7 +171,7 @@ index 11cf222e13..9ab35a4d31 100644
 From d34410ffd3959016a50c3ce59d6e93d2a09cef55 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:09:57 -0500
-Subject: [PATCH 04/24] MiniBrowser: no spacing between the window's layout
+Subject: [PATCH 04/34] MiniBrowser: no spacing between the window's layout
  rows
 
 The top-level vertical BGroupLayoutBuilder used the default item
@@ -203,7 +203,7 @@ index 44c7e8ccfe..5fe51b527a 100644
 From 1e262d8888be2790fa5e936a272b5323ea4b7ffe Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 17:10:00 -0500
-Subject: [PATCH 05/24] WebKit: apply WebProcess.rdef so WebProcess stays out
+Subject: [PATCH 05/34] WebKit: apply WebProcess.rdef so WebProcess stays out
  of the Deskbar
 
 WebProcess is a BApplication, and without resources it is a normal
@@ -253,7 +253,7 @@ index 025a751929..64e28e7c2c 100644
 From 1a4105d0f707e894e878f927b29303b23834bb9f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:38:31 -0500
-Subject: [PATCH 06/24] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
+Subject: [PATCH 06/34] [Haiku] WK2: legacy Haiku WebKit API (BWebView,
  BWebPage, ...) over WebKit2, step 1
 
 Merge WebViewBase into a public BWebView : BView with the legacy
@@ -4001,7 +4001,7 @@ index 5fe51b527a..5a2234ce8f 100644
 From 4e25f76e00506c9690742e445fc521839d055975 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 19:53:53 -0500
-Subject: [PATCH 07/24] [Haiku] WK2: report Stop as a finished load, as
+Subject: [PATCH 07/34] [Haiku] WK2: report Stop as a finished load, as
  WebKitLegacy did
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
@@ -4042,7 +4042,7 @@ index 147cfcd285..b1e6a4d840 100644
 From ba957d9af45a8935cdbf4dc117ede88ddd23fd2b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Thu, 3 Dec 2026 20:09:31 -0500
-Subject: [PATCH 08/24] [Haiku] WK2 API: review fixes for step 1
+Subject: [PATCH 08/34] [Haiku] WK2 API: review fixes for step 1
 
 - Report load failures of the main frame only; subframe errors were shown
   as page errors.
@@ -4589,7 +4589,7 @@ index fbeab1f586..b246ccdb7d 100644
 From 69c50795300536afb0ed525c392315df1ce3604b Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 01:47:53 -0500
-Subject: [PATCH 09/24] [Haiku] WebKit2 API: new windows and tabs (UIClient)
+Subject: [PATCH 09/34] [Haiku] WebKit2 API: new windows and tabs (UIClient)
 
 - UIClientHaiku: createNewPage builds a BWebView from the page
   configuration and hands it to the opener's window as NEW_PAGE_CREATED
@@ -5373,7 +5373,7 @@ index b246ccdb7d..dc4187f08e 100644
 From d93df641e806a65a465dd85b462e9cbac51534e7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:23:03 -0500
-Subject: [PATCH 10/24] [Haiku] WebKit2 API: BWebDownload with legacy semantics
+Subject: [PATCH 10/34] [Haiku] WebKit2 API: BWebDownload with legacy semantics
 
 - BWebDownload is a be_app handler over a DownloadClientHaiku (one per
   DownloadProxy); Start(dir), Cancel(), HasMovedTo(), Path(), sizes and
@@ -6113,7 +6113,7 @@ index dc4187f08e..ea1647c526 100644
 From 3f53b8e7081a75f677f519b28bebe9e089f0dc19 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:42:38 -0500
-Subject: [PATCH 11/24] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
+Subject: [PATCH 11/34] [Haiku] WebKit2 API: BWebSettings fonts, proxy and
  storage path
 
 - One WebPreferences shared by every BWebView; BWebSettings::Apply()
@@ -6510,7 +6510,7 @@ index ea1647c526..785c315c84 100644
 From 2381a4f45faabbe21c5d6782fb327ed852ae5d8f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:17:06 -0500
-Subject: [PATCH 12/24] [Haiku] WebKit2 API: editing capabilities, page source,
+Subject: [PATCH 12/34] [Haiku] WebKit2 API: editing capabilities, page source,
  MHTML, pointer hiding
 
 - BWebPage::GetContentsAsMHTML() keeps the legacy synchronous signature:
@@ -6817,7 +6817,7 @@ index 785c315c84..51de21a6c2 100644
 From 9a38d13d7ee46f84108e5d5495798385e4c1543d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:13:28 -0500
-Subject: [PATCH 13/24] [Haiku] Fix software filters, canvas alpha and native
+Subject: [PATCH 13/34] [Haiku] Fix software filters, canvas alpha and native
  blend modes
 
 - ImageBufferHaiku: B_RGBA32 bitmaps hold straight alpha; read and
@@ -7037,7 +7037,7 @@ index 439e1b7572..70ade980d1 100644
 From 56a358ea8b8cceecf3981c356a4c4720a45ef75f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 02:31:13 -0500
-Subject: [PATCH 14/24] [Haiku] Software transparency layers and blend modes
+Subject: [PATCH 14/34] [Haiku] Software transparency layers and blend modes
 
 - Transparency layers are offscreen B_RGBA32 bitmaps composited by
   WebKit instead of BView::BeginLayer. app_server records a layer as a
@@ -7817,7 +7817,7 @@ index 0000000000..c68c702df5
 From 8dcaf9feb20f5956c90ec8427a943e7532bbe64c Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 00:47:03 -0500
-Subject: [PATCH 15/24] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
+Subject: [PATCH 15/34] [Haiku] Let JavaScriptCore build its asm LLInt and JIT
  on arm64
 
 - ARM64Assembler: use the Linux cacheFlush path (__builtin___clear_cache)
@@ -7897,7 +7897,7 @@ index d7c44d0041..f29283feb8 100644
 From 000d19d13290902c8849b86e93db044f2b2bfde6 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 03:48:19 -0500
-Subject: [PATCH 16/24] [Haiku] WebKit2 API: HTTP authentication and TLS
+Subject: [PATCH 16/34] [Haiku] WebKit2 API: HTTP authentication and TLS
  certificate errors
 
 NavigationClient handles authentication challenges with the legacy
@@ -8265,7 +8265,7 @@ index 40395ae682..8cd6e25b16 100644
 From 86749647e5392e11a8b7b7dd002cca97853f27a7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 09:23:31 -0500
-Subject: [PATCH 17/24] [Haiku] curl: proxy authentication for HTTPS and wrong
+Subject: [PATCH 17/34] [Haiku] curl: proxy authentication for HTTPS and wrong
  passwords
 
 - A 407 to CONNECT ends with CURLE_COULDNT_CONNECT in libcurl 8.23;
@@ -8346,7 +8346,7 @@ index e460c398a1..0f7b9b4cfb 100644
 From d8260c25e74fd46e1a28b1a730e0d8441f93942f Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 12:56:07 -0500
-Subject: [PATCH 18/24] [Haiku] WebKit2 API: BWebCookieStore (list and delete
+Subject: [PATCH 18/34] [Haiku] WebKit2 API: BWebCookieStore (list and delete
  cookies)
 
 Static, asynchronous facade over the shared data store's
@@ -8570,7 +8570,7 @@ index 51de21a6c2..8f424be253 100644
 From bf2599a89d456956718aa50176621e0debd42fe7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 15:07:45 -0500
-Subject: [PATCH 19/24] [Haiku] WebKit2 API: select popups, tooltips, context
+Subject: [PATCH 19/34] [Haiku] WebKit2 API: select popups, tooltips, context
  menu tabs, fullscreen
 
 - WebPopupMenuProxyHaiku: async BPopUpMenu under the control, keyboard
@@ -9246,7 +9246,7 @@ index 5a2234ce8f..88faa4c4bb 100644
 From c627de380619b038ce3c382b499bcdd89b266181 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 17:12:19 -0500
-Subject: [PATCH 20/24] [Haiku] Enable Permissions API so Screen Wake Lock
+Subject: [PATCH 20/34] [Haiku] Enable Permissions API so Screen Wake Lock
  doesn't kill the WebProcess
 
 WakeLock::request always queries PermissionController, which sends
@@ -9283,7 +9283,7 @@ index 70376209f3..a8e24b17c3 100644
 From db352c45fb8f22261d45f9e09857e57c43f20a77 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 16:20:47 -0500
-Subject: [PATCH 21/24] [Haiku] JSC: disable DFG JIT by default
+Subject: [PATCH 21/34] [Haiku] JSC: disable DFG JIT by default
 
 libroot malloc does not scale across threads and WebKit on Haiku uses the
 system malloc, so concurrent DFG compiles slow both the worklist threads
@@ -9338,7 +9338,7 @@ index bd9c6f2b00..1934c5ff60 100644
 From 658d5f09cf252e0a1eb954b04b562b8d73611fa7 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 19:41:13 -0500
-Subject: [PATCH 22/24] [Haiku] BWebView: report visibility on Show()/Hide()
+Subject: [PATCH 22/34] [Haiku] BWebView: report visibility on Show()/Hide()
 
 A page created while its view is hidden (a background tab) starts with
 painting suspended, and nothing ever resumed it, so showing the tab left
@@ -9404,7 +9404,7 @@ index 79af6396a0..a96e5cbda6 100644
 From c495cd38d0325743a00f8fbfebba1d453ed7a35d Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Fri, 4 Dec 2026 19:59:54 -0500
-Subject: [PATCH 23/24] [Haiku] WebKit2 API: JavaScript dialogs, beforeunload,
+Subject: [PATCH 23/34] [Haiku] WebKit2 API: JavaScript dialogs, beforeunload,
  console and favicons
 
 - alert/confirm/prompt and the beforeunload prompt as SHOW_JS_* /
@@ -10298,7 +10298,7 @@ index 9caff4bbf1..bb27895f1e 100644
 From 1598b420c6b6bf1b2e0d3fdf6ee881f19b716b16 Mon Sep 17 00:00:00 2001
 From: DruSatori <dru@druware.com>
 Date: Sat, 5 Dec 2026 09:35:45 -0500
-Subject: [PATCH 24/24] [Haiku] Ship the Web Inspector frontend and find it
+Subject: [PATCH 24/34] [Haiku] Ship the Web Inspector frontend and find it
  next to libWebKit
 
 - Build WebInspectorUI with WebKit and install it to
@@ -10505,6 +10505,1332 @@ index 1051c141ab..d5b8c50da0 100644
  # Packaging data
  if(CMAKE_HAIKU_SECONDARY_ARCH)
      # Building for secondary architecture, setup the suffix
+-- 
+2.54.0 (Apple Git-157)
+
+
+From ee640d2d1d203df0ede89699448ea5d5706a8712 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 13:43:13 -0500
+Subject: [PATCH 25/34] [Haiku] Prefer a known extension over a generic
+ BEOS:TYPE
+
+mimeTypeForPath returned the BEOS:TYPE attribute unconditionally, so a
+local .html file that Haiku had typed text/plain rendered as source.
+Keep a specific attribute type, but let a known extension win over
+text/plain and application/octet-stream. Add htm, css and mjs to the
+extension map.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebCore/platform/MIMETypeRegistry.cpp     | 16 +++++++++++++---
+ .../platform/haiku/MIMETypeRegistryHaiku.cpp     |  3 +++
+ 2 files changed, 16 insertions(+), 3 deletions(-)
+
+diff --git a/Source/WebCore/platform/MIMETypeRegistry.cpp b/Source/WebCore/platform/MIMETypeRegistry.cpp
+index 9b74ecd9e9..57a9f5f9b4 100644
+--- a/Source/WebCore/platform/MIMETypeRegistry.cpp
++++ b/Source/WebCore/platform/MIMETypeRegistry.cpp
+@@ -437,15 +437,21 @@ String MIMETypeRegistry::mimeTypeForPath(StringView path)
+     if (localPath.FindFirst("file://") == 0 && localPath.Length() > 7) {
+         offset = 7;
+     }
++    String attributeType;
+     BEntry entry(localPath.String() + offset, true);
+     if (entry.Exists()) {
+         BNode node(&entry);
+         BNodeInfo nodeInfo(&node);
+         char mimeType[B_MIME_TYPE_LENGTH];
+-        if (nodeInfo.GetType(mimeType) == B_OK) {
+-            return String::fromUTF8(mimeType);
+-        }
++        if (nodeInfo.GetType(mimeType) == B_OK)
++            attributeType = String::fromUTF8(mimeType);
+     }
++    // Generic types (often set by sniffing or a text editor) lose to a known
++    // extension, so a .html typed text/plain still renders as HTML.
++    if (!attributeType.isEmpty()
++        && !equalLettersIgnoringASCIICase(attributeType, "text/plain"_s)
++        && !equalLettersIgnoringASCIICase(attributeType, "application/octet-stream"_s))
++        return attributeType;
+ #endif
+     auto position = path.reverseFind('.');
+     if (position != notFound) {
+@@ -453,6 +459,10 @@ String MIMETypeRegistry::mimeTypeForPath(StringView path)
+         if (result.length())
+             return result;
+     }
++#if PLATFORM(HAIKU)
++    if (!attributeType.isEmpty())
++        return attributeType;
++#endif
+     return defaultMIMEType();
+ }
+ 
+diff --git a/Source/WebCore/platform/haiku/MIMETypeRegistryHaiku.cpp b/Source/WebCore/platform/haiku/MIMETypeRegistryHaiku.cpp
+index caba9ba4cb..871c851c65 100644
+--- a/Source/WebCore/platform/haiku/MIMETypeRegistryHaiku.cpp
++++ b/Source/WebCore/platform/haiku/MIMETypeRegistryHaiku.cpp
+@@ -44,13 +44,16 @@ struct ExtensionMap {
+ 
+ static const ExtensionMap extensionMap[] = {
+     { "bmp", "image/bmp" },
++    { "css", "text/css" },
+     { "gif", "image/gif" },
+     { "hpkg", "application/x-vnd.haiku-package" },
++    { "htm", "text/html" },
+     { "html", "text/html" },
+     { "ico", "image/x-icon" },
+     { "jpeg", "image/jpeg" },
+     { "jpg", "image/jpeg" },
+     { "js", "application/x-javascript" },
++    { "mjs", "application/x-javascript" },
+     { "pdf", "application/pdf" },
+     { "png", "image/png" },
+     { "rss", "application/rss+xml" },
+-- 
+2.54.0 (Apple Git-157)
+
+
+From a5f97fedce024c123e6696e83bcb88b6a5f31535 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 13:43:23 -0500
+Subject: [PATCH 26/34] [Haiku] WebKit2 API: remove BWebCookieStore
+
+The only client was WebPositive's cookie window, which is gone: listing
+every site's cookies to the app is a cross-site exposure we don't want
+in the public API. Normal cookie handling, and the CookieJarDB expiry
+fix that came with it, stay.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/PlatformHaiku.cmake             |  2 -
+ .../UIProcess/API/haiku/WebCookieStore.cpp    | 74 -------------------
+ .../UIProcess/API/haiku/WebCookieStore.h      | 59 ---------------
+ .../UIProcess/API/haiku/public/WebPage.h      |  1 -
+ 4 files changed, 136 deletions(-)
+ delete mode 100644 Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
+ delete mode 100644 Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
+
+diff --git a/Source/WebKit/PlatformHaiku.cmake b/Source/WebKit/PlatformHaiku.cmake
+index 5fdb474322..d95b492321 100644
+--- a/Source/WebKit/PlatformHaiku.cmake
++++ b/Source/WebKit/PlatformHaiku.cmake
+@@ -16,7 +16,6 @@ set_source_files_properties(UIProcess/API/haiku/WebKitInfo.cpp PROPERTIES
+ # Installed into their own directory: develop/headers already holds the
+ # WebKitLegacy headers of the same names.
+ set(WebKit_HAIKU_API_HEADERS
+-    UIProcess/API/haiku/WebCookieStore.h
+     UIProcess/API/haiku/WebDownload.h
+     UIProcess/API/haiku/WebKitInfo.h
+     UIProcess/API/haiku/WebSettings.h
+@@ -71,7 +70,6 @@ list(APPEND WebKit_SOURCES
+     UIProcess/API/haiku/UIClientHaiku.cpp
+     UIProcess/API/haiku/WebColorPickerHaiku.cpp
+     UIProcess/API/haiku/WebDateTimePickerHaiku.cpp
+-    UIProcess/API/haiku/WebCookieStore.cpp
+     UIProcess/API/haiku/WebDownload.cpp
+     UIProcess/API/haiku/WebKitInfo.cpp
+     UIProcess/API/haiku/WebPage.cpp
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
+deleted file mode 100644
+index c89e261122..0000000000
+--- a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.cpp
++++ /dev/null
+@@ -1,74 +0,0 @@
+-/*
+- * Copyright 2026 RenkuOS contributors.
+- * Distributed under the terms of the MIT License.
+- */
+-
+-#include "config.h"
+-#include "WebCookieStore.h"
+-
+-#include "APIHTTPCookieStore.h"
+-#include "WebsiteDataStore.h"
+-#include "public/WebPage.h"
+-#include <WebCore/Cookie.h>
+-#include <wtf/MainThread.h>
+-#include <wtf/WallTime.h>
+-#include <wtf/text/MakeString.h>
+-
+-#include <Message.h>
+-#include <Messenger.h>
+-
+-using namespace WebKit;
+-
+-void BWebCookieStore::GetCookies(const BMessenger& target, const BMessage& reply)
+-{
+-    callOnMainRunLoop([target, reply = BMessage(reply)] () mutable {
+-        BWebPage::sharedDataStore().cookieStore().cookies([target, reply = WTF::move(reply)] (Vector<WebCore::Cookie>&& cookies) mutable {
+-            // The curl store keeps expired cookies until a request for their
+-            // host purges them.
+-            double now = WallTime::now().secondsSinceEpoch().milliseconds();
+-            for (auto& cookie : cookies) {
+-                bool session = cookie.session || !cookie.expires;
+-                if (!session && *cookie.expires <= now)
+-                    continue;
+-
+-                BMessage item;
+-                item.AddString("name", cookie.name.utf8().data());
+-                item.AddString("value", cookie.value.utf8().data());
+-                item.AddString("domain", cookie.domain.utf8().data());
+-                item.AddString("path", cookie.path.utf8().data());
+-                item.AddInt64("expires", session ? -1 : static_cast<int64>(*cookie.expires / 1000));
+-                item.AddBool("secure", cookie.secure);
+-                item.AddBool("http only", cookie.httpOnly);
+-                reply.AddMessage("cookie", &item);
+-            }
+-            target.SendMessage(&reply);
+-        });
+-    });
+-}
+-
+-void BWebCookieStore::DeleteCookie(const BString& domain, const BString& path, const BString& name)
+-{
+-    callOnMainRunLoop([domain, path, name] {
+-        WebCore::Cookie cookie;
+-        cookie.domain = String::fromUTF8(domain.String());
+-        cookie.path = String::fromUTF8(path.String());
+-        cookie.name = String::fromUTF8(name.String());
+-        BWebPage::sharedDataStore().cookieStore().deleteCookie(cookie, [] { });
+-    });
+-}
+-
+-void BWebCookieStore::DeleteCookiesForDomain(const BString& domain)
+-{
+-    callOnMainRunLoop([domain] {
+-        String host = String::fromUTF8(domain.String());
+-        // Domain cookies are stored with a leading '.', host-only ones without.
+-        BWebPage::sharedDataStore().cookieStore().deleteCookiesForHostnames({ host, makeString('.', host) }, [] { });
+-    });
+-}
+-
+-void BWebCookieStore::DeleteAllCookies()
+-{
+-    callOnMainRunLoop([] {
+-        BWebPage::sharedDataStore().cookieStore().deleteAllCookies([] { });
+-    });
+-}
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h b/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
+deleted file mode 100644
+index d37629fbd9..0000000000
+--- a/Source/WebKit/UIProcess/API/haiku/WebCookieStore.h
++++ /dev/null
+@@ -1,59 +0,0 @@
+-/*
+- * Copyright 2026 RenkuOS contributors.
+- * Distributed under the terms of the MIT License.
+- */
+-#ifndef _WEB_COOKIE_STORE_H_
+-#define _WEB_COOKIE_STORE_H_
+-
+-#include <String.h>
+-
+-class BMessage;
+-class BMessenger;
+-
+-/*!
+- * \brief The cookies of the data store every BWebView shares.
+- *
+- * The cookies live in the NetworkProcess (in cookie.jar.db under the
+- * BWebSettings::SetPersistentStoragePath() directory). Every call returns at
+- * once and may be made from any thread; the work runs on the BApplication
+- * thread. Calls reach the NetworkProcess in the order they were made, so
+- * GetCookies() after a delete sees the deletion.
+- */
+-class __attribute__ ((visibility ("default"))) BWebCookieStore {
+-public:
+-	/*!
+-	 * \brief Sends every unexpired cookie to \a target.
+-	 *
+-	 * The reply is a copy of \a reply with one "cookie" BMessage per cookie:
+-	 * - "name", "value", "domain", "path" (string). A "domain" starting with
+-	 *   '.' is a domain cookie, valid for subdomains too; otherwise the
+-	 *   cookie is host-only.
+-	 * - "expires" (int64): seconds since the epoch, or -1 for a session
+-	 *   cookie.
+-	 * - "secure", "http only" (bool).
+-	 */
+-	static	void				GetCookies(const BMessenger& target,
+-									const BMessage& reply);
+-
+-	/*!
+-	 * \brief Deletes one cookie, given as GetCookies() reported it.
+-	 */
+-	static	void				DeleteCookie(const BString& domain,
+-									const BString& path, const BString& name);
+-
+-	/*!
+-	 * \brief Deletes the host-only and domain cookies of \a domain.
+-	 *
+-	 * \param domain A host name without a leading '.'. Cookies of its
+-	 *        subdomains are kept.
+-	 */
+-	static	void				DeleteCookiesForDomain(const BString& domain);
+-
+-	/*! \brief Deletes every cookie. */
+-	static	void				DeleteAllCookies();
+-
+-private:
+-								BWebCookieStore();
+-};
+-
+-#endif // _WEB_COOKIE_STORE_H_
+diff --git a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+index 8f424be253..51de21a6c2 100644
+--- a/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
++++ b/Source/WebKit/UIProcess/API/haiku/public/WebPage.h
+@@ -121,7 +121,6 @@ private:
+ 	friend class BWebView;
+ 	friend class UIClientHaiku;
+ 	friend class BWebSettings;
+-	friend class BWebCookieStore;
+ 
+ 	// The process pool, preferences and data store shared by all views
+ 	// (BApplication thread only).
+-- 
+2.54.0 (Apple Git-157)
+
+
+From a72df2153c27eb2af55da578d2927ec79dc26da1 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 13:46:19 -0500
+Subject: [PATCH 27/34] [Haiku] curl: accept host-only cookies on public-suffix
+ hosts
+
+CookieJarDB rejected every cookie whose domain is a public suffix,
+including host-only cookies (no Domain attribute) set by a host that
+is itself on the list. httpbin.org and github.io are in the PSL's
+private section, so none of their cookies were stored. RFC 6265 5.3
+only rejects a Domain attribute naming a suffix; a cookie scoped to the
+exact host is allowed.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../WebCore/platform/network/curl/CookieJarDB.cpp  |  7 +++++--
+ Tools/TestWebKitAPI/Tests/WebCore/curl/Cookies.cpp | 14 ++++++++++++++
+ 2 files changed, 19 insertions(+), 2 deletions(-)
+
+diff --git a/Source/WebCore/platform/network/curl/CookieJarDB.cpp b/Source/WebCore/platform/network/curl/CookieJarDB.cpp
+index 684f47f9f3..5a956f9c9f 100644
+--- a/Source/WebCore/platform/network/curl/CookieJarDB.cpp
++++ b/Source/WebCore/platform/network/curl/CookieJarDB.cpp
+@@ -500,14 +500,17 @@ static bool checkSecureCookie(const Cookie& cookie)
+ 
+ bool CookieJarDB::canAcceptCookie(const Cookie& cookie, const URL& firstParty, const URL& url, CookieJarDB::Source source)
+ {
+-    if (PublicSuffixStore::singleton().isPublicSuffix(cookie.domain))
++    // A host-only cookie (no Domain attribute) may be set on a host that is
++    // itself a public suffix, e.g. httpbin.org or github.io (RFC 6265 5.3 step 5).
++    String host = url.host().convertToASCIILowercase();
++    if (cookie.domain != host && PublicSuffixStore::singleton().isPublicSuffix(cookie.domain))
+         return false;
+ 
+     bool fromJavaScript = source == CookieJarDB::Source::Script;
+     if (fromJavaScript && (cookie.httpOnly || hasHttpOnlyCookie(cookie.name, cookie.domain, cookie.path)))
+         return false;
+ 
+-    if (!CookieUtil::domainMatch(cookie.domain, url.host().convertToASCIILowercase()))
++    if (!CookieUtil::domainMatch(cookie.domain, host))
+         return false;
+ 
+     if (!checkCookieAcceptPolicy(firstParty, url))
+diff --git a/Tools/TestWebKitAPI/Tests/WebCore/curl/Cookies.cpp b/Tools/TestWebKitAPI/Tests/WebCore/curl/Cookies.cpp
+index 6438f1ca6a..3278097a16 100644
+--- a/Tools/TestWebKitAPI/Tests/WebCore/curl/Cookies.cpp
++++ b/Tools/TestWebKitAPI/Tests/WebCore/curl/Cookies.cpp
+@@ -76,6 +76,20 @@ TEST_F(CurlCookies, RejectTailmatchFailureDomain)
+     EXPECT_FALSE(m_cookieJar->setCookie(url, url, "foo=bar; Domain=sample.com"_s, CookieJarDB::Source::Network));
+ }
+ 
++TEST_F(CurlCookies, HostOnlyCookieOnPublicSuffixHost)
++{
++    // github.io is in the private section of the public suffix list.
++    URL url { "https://github.io/"_s };
++
++    // success: host-only cookie on the suffix host itself
++    EXPECT_TRUE(m_cookieJar->setCookie(url, url, "foo=bar; Secure; Path=/"_s, CookieJarDB::Source::Network));
++    auto cookies = m_cookieJar->searchCookies(url, url, std::nullopt, std::nullopt, std::nullopt);
++    ASSERT_TRUE(cookies);
++    EXPECT_EQ(cookies->size(), 1u);
++    // failure: a Domain attribute naming the public suffix
++    EXPECT_FALSE(m_cookieJar->setCookie(url, url, "bar=baz; Domain=github.io"_s, CookieJarDB::Source::Network));
++}
++
+ TEST_F(CurlCookies, TestHttpOnlyCase)
+ {
+     URL url { "http://example.com"_s };
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 7ca26cf01e62a2abb35656e8d86e29f737a9dde4 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 13:57:30 -0500
+Subject: [PATCH 28/34] [Haiku] Keep website data in per-app settings and cache
+ directories
+
+Data stores created without base directories (the engine default, used
+by MiniBrowser and the Web Inspector) put LocalStorage, IndexedDB and
+caches in /app0, which on RenkuOS is on the in-memory root, and curl
+put cookie.jar.db in the current directory. All of it was lost on
+reboot, and apps started from the same directory shared one cookie
+database.
+
+Default to ~/config/settings/<executable name> for data and
+~/config/cache/<executable name> for caches, and derive the cookie file
+from the data directory for every Haiku data store, as Cocoa does.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WebKit/UIProcess/API/haiku/WebPage.cpp |  4 ---
+ .../UIProcess/WebsiteData/WebsiteDataStore.h  |  3 ++
+ .../WebsiteDataStoreConfiguration.cpp         |  3 ++
+ .../haiku/WebsiteDataStoreHaiku.cpp           | 35 +++++++++++++++++--
+ 4 files changed, 39 insertions(+), 6 deletions(-)
+
+diff --git a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+index c03fb993d9..6b949cc773 100644
+--- a/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
++++ b/Source/WebKit/UIProcess/API/haiku/WebPage.cpp
+@@ -44,7 +44,6 @@
+ #include "WebViewConstants.h"
+ #include "WebsiteDataStore.h"
+ #include "WebsiteDataStoreConfiguration.h"
+-#include <wtf/FileSystem.h>
+ #include <wtf/MainThread.h>
+ #include <wtf/NeverDestroyed.h>
+ #include <wtf/RefPtr.h>
+@@ -122,9 +121,6 @@ void BWebPage::_SetPersistentStoragePath(const BString& path)
+     String base = String::fromUTF8(path.String());
+     Ref<WebsiteDataStoreConfiguration> configuration
+         = WebsiteDataStoreConfiguration::createWithBaseDirectories(base, base);
+-    // Only Cocoa derives a cookie file from the base directory. Same name as
+-    // the curl default (cookie.jar.db), so existing cookie stores carry over.
+-    configuration->setCookieStorageFile(FileSystem::pathByAppendingComponent(base, "cookie.jar.db"_s));
+     dataStore = WebsiteDataStore::create(WTF::move(configuration), PAL::SessionID::generatePersistentSessionID());
+ }
+ 
+diff --git a/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStore.h b/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStore.h
+index 88c5b372f4..7bf68159fb 100644
+--- a/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStore.h
++++ b/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStore.h
+@@ -392,6 +392,9 @@ public:
+     static String defaultCookieStorageFile(const String& baseDataDirectory = nullString());
+     static String defaultSearchFieldHistoryDirectory(const String& baseDataDirectory = nullString());
+     static String defaultEnhancedSecurityDirectory(const String& baseDataDirectory = nullString());
++#endif
++#if PLATFORM(HAIKU)
++    static String defaultCookieStorageFile(const String& baseDataDirectory = nullString());
+ #endif
+     static String defaultServiceWorkerRegistrationDirectory(const String& baseDataDirectory = nullString());
+     static String defaultLocalStorageDirectory(const String& baseDataDirectory = nullString());
+diff --git a/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStoreConfiguration.cpp b/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStoreConfiguration.cpp
+index 740f48675c..df644014cc 100644
+--- a/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStoreConfiguration.cpp
++++ b/Source/WebKit/UIProcess/WebsiteData/WebsiteDataStoreConfiguration.cpp
+@@ -128,6 +128,9 @@ void WebsiteDataStoreConfiguration::initializePaths()
+     setSearchFieldHistoryDirectory(WebsiteDataStore::defaultSearchFieldHistoryDirectory(m_baseDataDirectory));
+     setEnhancedSecurityDirectory(WebsiteDataStore::defaultEnhancedSecurityDirectory(m_baseDataDirectory));
+ #endif
++#if PLATFORM(HAIKU)
++    setCookieStorageFile(WebsiteDataStore::defaultCookieStorageFile(m_baseDataDirectory));
++#endif
+ 
+ #if ENABLE(CONTENT_EXTENSIONS)
+     setResourceMonitorThrottlerDirectory(WebsiteDataStore::defaultResourceMonitorThrottlerDirectory(m_baseDataDirectory));
+diff --git a/Source/WebKit/UIProcess/WebsiteData/haiku/WebsiteDataStoreHaiku.cpp b/Source/WebKit/UIProcess/WebsiteData/haiku/WebsiteDataStoreHaiku.cpp
+index 6f01191166..e00b9b8f65 100644
+--- a/Source/WebKit/UIProcess/WebsiteData/haiku/WebsiteDataStoreHaiku.cpp
++++ b/Source/WebKit/UIProcess/WebsiteData/haiku/WebsiteDataStoreHaiku.cpp
+@@ -28,9 +28,32 @@
+ #include "WebsiteDataStoreParameters.h"
+ 
+ #include <WebCore/NotImplemented.h>
++#include <FindDirectory.h>
++#include <Path.h>
++#include <image.h>
++#include <wtf/NeverDestroyed.h>
+ 
+ namespace WebKit {
+ 
++// ~/config/settings/<app> or ~/config/cache/<app>, named after the running
++// executable, for data stores created without base directories.
++static String applicationDirectory(directory_which which)
++{
++    BPath path;
++    if (find_directory(which, &path) != B_OK)
++        return { };
++
++    image_info info;
++    int32 cookie = 0;
++    while (get_next_image_info(B_CURRENT_TEAM, &cookie, &info) == B_OK) {
++        if (info.type == B_APP_IMAGE) {
++            path.Append(BPath(info.name).Leaf());
++            break;
++        }
++    }
++    return String::fromUTF8(path.Path());
++}
++
+ void WebsiteDataStore::platformInitialize()
+ {
+ }
+@@ -50,7 +73,8 @@ String WebsiteDataStore::cacheDirectoryFileSystemRepresentation(const String& di
+ {
+     if (!baseCacheDirectory.isNull())
+         return FileSystem::pathByAppendingComponent(baseCacheDirectory, directoryName);
+-    return FileSystem::pathByAppendingComponent("/app0"_s, directoryName);
++    static NeverDestroyed<String> cacheDirectory = applicationDirectory(B_USER_CACHE_DIRECTORY);
++    return FileSystem::pathByAppendingComponent(cacheDirectory.get(), directoryName);
+ }
+ 
+ String WebsiteDataStore::websiteDataDirectoryFileSystemRepresentation(const String& directoryName,
+@@ -58,7 +82,14 @@ String WebsiteDataStore::websiteDataDirectoryFileSystemRepresentation(const Stri
+ {
+     if (!baseDataDirectory.isNull())
+         return FileSystem::pathByAppendingComponent(baseDataDirectory, directoryName);
+-    return FileSystem::pathByAppendingComponent("/app0"_s, directoryName);
++    static NeverDestroyed<String> dataDirectory = applicationDirectory(B_USER_SETTINGS_DIRECTORY);
++    return FileSystem::pathByAppendingComponent(dataDirectory.get(), directoryName);
++}
++
++// The curl default is cookie.jar.db in the current directory.
++String WebsiteDataStore::defaultCookieStorageFile(const String& baseDataDirectory)
++{
++    return websiteDataDirectoryFileSystemRepresentation("cookie.jar.db"_s, baseDataDirectory);
+ }
+ 
+ UnifiedOriginStorageLevel WebsiteDataStore::defaultUnifiedOriginStorageLevel()
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 46a4fe9be918e5b717fffa5bac3b9f2e225007b7 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 13:57:33 -0500
+Subject: [PATCH 29/34] [Haiku] Web Inspector: use the inspected page's data
+ store
+
+The inspector page had no data store, so opening it created the
+engine's default store next to the app's own: a second network
+session over another cookie database. With the default cookie file in
+the current directory, a second WebKit2 app started from the same
+directory then blocked in SQLite's WAL lock on that file at startup;
+its NetworkProcess never answered and was relaunched in a loop, so
+nothing loaded.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp     | 3 +++
+ 1 file changed, 3 insertions(+)
+
+diff --git a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+index aefe402240..ec21bb256d 100644
+--- a/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
++++ b/Source/WebKit/UIProcess/Inspector/haiku/WebInspectorUIProxyHaiku.cpp
+@@ -170,6 +170,9 @@ RefPtr<WebPageProxy> WebInspectorUIProxy::platformCreateFrontendPage()
+     configuration->setProcessPool(&processPool);
+     configuration->setPreferences(preferences.ptr());
+     configuration->setPageGroup(pageGroup.ptr());
++    // Without this the engine's default data store is created for the
++    // inspector, a second store over the same per-app directories.
++    configuration->setWebsiteDataStore(&protect(inspectedPage())->websiteDataStore());
+ 
+     BView* hostView = nullptr;
+     if (auto* client = protect(inspectedPage())->pageClient())
+-- 
+2.54.0 (Apple Git-157)
+
+
+From f5b70bcf38c44acf78be44e1d063accaaf373a01 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 20:37:28 -0500
+Subject: [PATCH 30/34] [Haiku] Answer canPlayType "probably" only for codecs
+ the Media Kit decodes
+
+supportsType returned IsSupported for any non-empty codecs string, so
+canPlayType said "probably" even for codecs nothing can decode. Parse each
+RFC 6381 codec (WebCore's avc1/hevc/vp/av01 parsers, a short list for audio)
+against the set verified to decode through the ffmpeg media plugin, and
+return IsNotSupported if any codec is unknown or unverified.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../haiku/MediaPlayerPrivateHaiku.cpp         | 54 +++++++++++++++++--
+ 1 file changed, 50 insertions(+), 4 deletions(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+index 5125b9c4d2..1b5d43d972 100644
+--- a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+@@ -22,8 +22,11 @@
+ 
+ #if ENABLE(VIDEO)
+ 
++#include "AV1Utilities.h"
+ #include "GraphicsContext.h"
++#include "HEVCUtilities.h"
+ #include "NotImplemented.h"
++#include "VP9Utilities.h"
+ #include "wtf/text/CString.h"
+ #include "wtf/NeverDestroyed.h"
+ 
+@@ -494,17 +497,60 @@ void MediaPlayerPrivate::getSupportedTypes(HashSet<String>& types)
+     types = mimeTypeCache();
+ }
+ 
++/**
++ * @brief Whether the Media Kit can decode one RFC 6381 codec string (e.g. "avc1.4d401e", "vp09.00.10.08").
++ *
++ * shortcut: a fixed list verified to decode through the ffmpeg media plugin (libavcodec 60 + dav1d) on
++ * RenkuOS, not a live query: the plugin registers its decoders only as {B_MISC_FORMAT_FAMILY, 'ffmp',
++ * AVCodecID}, whose numbering differs between ffmpeg majors, and lists hwaccel-only decoders too.
++ * Re-verify when the ffmpeg package changes major version.
++ */
++static bool canDecodeCodec(StringView codec)
++{
++    if (codec.startsWith("avc1."_s))
++        return !!parseAVCCodecParameters(codec);
++    if (codec.startsWith("hev1."_s) || codec.startsWith("hvc1."_s))
++        return !!parseHEVCCodecParameters(codec);
++    if (codec.startsWith("av01."_s)) {
++        auto av1 = parseAV1CodecParameters(codec);
++        return av1 && av1->bitDepth <= 10; // 12-bit was not verified
++    }
++    if (codec.startsWith("vp"_s)) {
++        // "vp8", "vp9", "vp8.0", "vp9.0", "vp08.*", "vp09.*"
++        auto vp = parseVPCodecParameters(codec);
++        return vp && vp->bitDepth <= 10; // 12-bit was not verified
++    }
++
++    static constexpr ASCIILiteral audioCodecs[] = {
++        "mp4a.40.2"_s, "mp4a.40.5"_s, "mp4a.40.29"_s, // AAC LC, HE-AAC, HE-AAC v2
++        "mp4a.69"_s, "mp4a.6b"_s, "mp3"_s,
++        "opus"_s, "vorbis"_s, "flac"_s,
++    };
++    for (auto audioCodec : audioCodecs) {
++        if (equalIgnoringASCIICase(codec, audioCodec))
++            return true;
++    }
++    return false;
++}
++
+ MediaPlayer::SupportsType MediaPlayerPrivate::supportsType(const MediaEngineSupportParameters& parameters)
+ {
+     if (parameters.type.isEmpty())
+         return MediaPlayer::SupportsType::IsNotSupported;
+ 
++    if (!mimeTypeCache().contains(parameters.type.containerType()))
++        return MediaPlayer::SupportsType::IsNotSupported;
++
+     // spec says we should not return "probably" if the codecs string is empty
+-    if (mimeTypeCache().contains(parameters.type.containerType())) {
+-        return parameters.type.codecs().isEmpty() ? MediaPlayer::SupportsType::MayBeSupported : MediaPlayer::SupportsType::IsSupported;
+-    }
++    auto codecs = parameters.type.codecs();
++    if (codecs.isEmpty())
++        return MediaPlayer::SupportsType::MayBeSupported;
+ 
+-    return MediaPlayer::SupportsType::IsNotSupported;
++    for (auto& codec : codecs) {
++        if (!canDecodeCodec(codec))
++            return MediaPlayer::SupportsType::IsNotSupported;
++    }
++    return MediaPlayer::SupportsType::IsSupported;
+ }
+ 
+ DestinationColorSpace MediaPlayerPrivate::colorSpace()
+-- 
+2.54.0 (Apple Git-157)
+
+
+From db249fcd3840ffcb6cdd8f8f55f039272724429c Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 20:38:59 -0500
+Subject: [PATCH 31/34] [Haiku] Open local media files directly instead of
+ through the URL streamer
+
+BMediaFile(BUrl) streams file:// URLs through http_streamer's BAdapterIO.
+There, a read that crosses the end of the data waits for bytes that never
+come until its 10 s timeout and then fails. ffmpeg reads in 32 KiB blocks,
+so an MP4 whose moov atom sits in the last 32 KiB (no faststart) spent ~40 s
+in retries and then failed with "moov atom not found"; the element sat at
+readyState 0 the whole time. Open file:// URLs with an entry_ref, which is
+seekable and has no such wait.
+
+http(s) URLs still go through BAdapterIO and keep the bug; the fix for those
+belongs in Haiku's AdapterIO.cpp.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../graphics/haiku/MediaPlayerPrivateHaiku.cpp   | 16 ++++++++++++++--
+ 1 file changed, 14 insertions(+), 2 deletions(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+index 1b5d43d972..cc7d913e3f 100644
+--- a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+@@ -29,10 +29,12 @@
+ #include "VP9Utilities.h"
+ #include "wtf/text/CString.h"
+ #include "wtf/NeverDestroyed.h"
++#include <wtf/URL.h>
+ 
+ #include <support/Locker.h>
+ #include <Bitmap.h>
+ #include <DataIO.h>
++#include <Entry.h>
+ #include <HttpRequest.h>
+ #include <MediaDefs.h>
+ #include <MediaFile.h>
+@@ -416,11 +418,21 @@ void MediaPlayerPrivate::IdentifyTracks(const String& url)
+     // TODO something here is blocking inside the Media Kit. We should rework
+     // things so that this is run in a separate thread (Media Thread?). This
+     // would avoid the annoying freeze whenever a media is being loaded.
++    URL mediaURL { url };
++    if (mediaURL.protocolIsFile()) {
++        // Open local files directly: BMediaFile(BUrl) streams them through http_streamer's BAdapterIO,
++        // where a read across the end of the data waits out a 10 s timeout and fails, so an MP4 with
++        // its moov atom at the end needed ~40 s to fail with "moov atom not found".
++        entry_ref ref;
++        get_ref_for_path(mediaURL.fileSystemPath().utf8().data(), &ref);
++        m_mediaFile = new BMediaFile(&ref);
++    } else {
+ #if B_HAIKU_VERSION <= B_HAIKU_VERSION_1_BETA_5
+-    m_mediaFile = new BMediaFile(BUrl(url.utf8().data()));
++        m_mediaFile = new BMediaFile(BUrl(url.utf8().data()));
+ #else
+-    m_mediaFile = new BMediaFile(BUrl(url.utf8().data(), false));
++        m_mediaFile = new BMediaFile(BUrl(url.utf8().data(), false));
+ #endif
++    }
+ 
+     if (m_mediaFile->InitCheck() == B_OK) {
+         for (int i = m_mediaFile->CountTracks() - 1; i >= 0; i--)
+-- 
+2.54.0 (Apple Git-157)
+
+
+From c332203163b416ccca5dafbf1271477338dc3bf1 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 20:39:14 -0500
+Subject: [PATCH 32/34] [Haiku] Return a settled promise from seekToTarget
+
+seekToTarget is declared to return Ref<MediaTimePromise> but fell off the
+end without a return, which is undefined behaviour on every seek. Resolve
+the promise with the time the tracks actually reached, and hold the media
+lock with a BAutolock so no path returns with it held; if the lock cannot
+be taken (player being torn down), reject the seek as cancelled.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp   | 8 ++++++--
+ 1 file changed, 6 insertions(+), 2 deletions(-)
+
+diff --git a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+index cc7d913e3f..c040f29c37 100644
+--- a/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
++++ b/Source/WebCore/platform/graphics/haiku/MediaPlayerPrivateHaiku.cpp
+@@ -31,6 +31,7 @@
+ #include "wtf/NeverDestroyed.h"
+ #include <wtf/URL.h>
+ 
++#include <support/Autolock.h>
+ #include <support/Locker.h>
+ #include <Bitmap.h>
+ #include <DataIO.h>
+@@ -340,7 +341,10 @@ WTF::MediaTime MediaPlayerPrivate::currentTime() const
+ 
+ Ref<MediaTimePromise> MediaPlayerPrivate::seekToTarget(const SeekTarget& time)
+ {
+-    m_mediaLock.Lock();
++    BAutolock locker(m_mediaLock);
++    if (!locker.IsLocked())
++        return MediaTimePromise::createAndReject(PlatformMediaError::Cancelled);
++
+     bigtime_t newTime = (bigtime_t)(time.time.toDouble() * 1000000);
+     if (m_videoTrack)
+         m_videoTrack->SeekToTime(&newTime);
+@@ -359,7 +363,7 @@ Ref<MediaTimePromise> MediaPlayerPrivate::seekToTarget(const SeekTarget& time)
+         }
+     }
+     m_player.timeChanged();
+-    m_mediaLock.Unlock();
++    return MediaTimePromise::createAndResolve(MediaTime::createWithDouble(m_currentTime));
+ }
+ 
+ 
+-- 
+2.54.0 (Apple Git-157)
+
+
+From bbbda36f29e5862a428aa6abc8086a175c0d818a Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 18:18:01 -0500
+Subject: [PATCH 33/34] [curl] Pin a restarted load to the certificate the user
+ accepted
+
+When the user accepts an untrusted certificate, the load restarts with
+peer and host verification off, so the new connection accepted any
+certificate. Pin it with CURLOPT_PINNEDPUBLICKEY to the SHA-256 of the
+leaf's SubjectPublicKeyInfo from the challenge. A different key now fails
+the load with CURLE_SSL_PINNEDPUBKEYNOTMATCH instead of loading.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ .../platform/network/curl/CurlContext.cpp     | 11 ++++++++++
+ .../platform/network/curl/CurlContext.h       |  1 +
+ .../platform/network/curl/CurlRequest.cpp     |  4 ++--
+ .../platform/network/curl/CurlRequest.h       |  7 +++---
+ .../platform/network/curl/OpenSSLHelper.cpp   | 22 +++++++++++++++++++
+ .../platform/network/curl/OpenSSLHelper.h     |  2 ++
+ .../curl/NetworkDataTaskCurl.cpp              |  7 +++---
+ 7 files changed, 46 insertions(+), 8 deletions(-)
+
+diff --git a/Source/WebCore/platform/network/curl/CurlContext.cpp b/Source/WebCore/platform/network/curl/CurlContext.cpp
+index b9c680d990..1337d96bd6 100644
+--- a/Source/WebCore/platform/network/curl/CurlContext.cpp
++++ b/Source/WebCore/platform/network/curl/CurlContext.cpp
+@@ -33,6 +33,7 @@
+ #include "CurlSSLHandle.h"
+ #include "CurlSSLVerifier.h"
+ #include "CurlStreamScheduler.h"
++#include "OpenSSLHelper.h"
+ #include "HTTPHeaderMap.h"
+ #include <NetworkLoadMetrics.h>
+ #include <mutex>
+@@ -359,6 +360,16 @@ void CurlHandle::disableServerTrustEvaluation()
+     setSslVerifyHost(CurlHandle::VerifyHost::LooseNameCheck);
+ }
+ 
++/// Skips CA and host name checks but accepts only the leaf key of \a trustedCertificate,
++/// the one the user approved: curl checks the pin even with verification off.
++void CurlHandle::disableServerTrustEvaluation(const CertificateInfo& trustedCertificate)
++{
++    auto pin = trustedCertificate.isEmpty() ? CString() : OpenSSL::publicKeyPin(trustedCertificate.certificateChain()[0]);
++    // An empty pin list matches no key, so the load fails rather than trusting anything.
++    curl_easy_setopt(m_handle, CURLOPT_PINNEDPUBLICKEY, pin.isNull() ? "sha256//" : pin.data());
++    disableServerTrustEvaluation();
++}
++
+ CURLcode CurlHandle::willSetupSslCtx(void* sslCtx)
+ {
+     if (!sslCtx)
+diff --git a/Source/WebCore/platform/network/curl/CurlContext.h b/Source/WebCore/platform/network/curl/CurlContext.h
+index 580a473d39..062a888074 100644
+--- a/Source/WebCore/platform/network/curl/CurlContext.h
++++ b/Source/WebCore/platform/network/curl/CurlContext.h
+@@ -276,6 +276,7 @@ public:
+     void setHttpAuthUserPass(const String&, const String&, long authType = CURLAUTH_ANY);
+ 
+     void disableServerTrustEvaluation();
++    void disableServerTrustEvaluation(const CertificateInfo& trustedCertificate);
+     void setCACertPath(const char*);
+     void setCACertBlob(void*, size_t);
+     void setSslVerifyPeer(VerifyPeer);
+diff --git a/Source/WebCore/platform/network/curl/CurlRequest.cpp b/Source/WebCore/platform/network/curl/CurlRequest.cpp
+index 9b0e462248..080e39e1a5 100644
+--- a/Source/WebCore/platform/network/curl/CurlRequest.cpp
++++ b/Source/WebCore/platform/network/curl/CurlRequest.cpp
+@@ -257,8 +257,8 @@ CURL* CurlRequest::setupTransfer()
+         m_curlHandle->setHttpAuthUserPass(m_user, m_password, m_authType);
+     }
+ 
+-    if (m_shouldDisableServerTrustEvaluation)
+-        m_curlHandle->disableServerTrustEvaluation();
++    if (m_trustedCertificate)
++        m_curlHandle->disableServerTrustEvaluation(*m_trustedCertificate);
+ 
+     m_curlHandle->setHeaderCallbackFunction(didReceiveHeaderCallback, this);
+     m_curlHandle->setWriteCallbackFunction(didReceiveDataCallback, this);
+diff --git a/Source/WebCore/platform/network/curl/CurlRequest.h b/Source/WebCore/platform/network/curl/CurlRequest.h
+index 07dc4549bf..86428e374c 100644
+--- a/Source/WebCore/platform/network/curl/CurlRequest.h
++++ b/Source/WebCore/platform/network/curl/CurlRequest.h
+@@ -64,8 +64,9 @@ public:
+     WEBCORE_EXPORT void invalidateClient();
+     WEBCORE_EXPORT void setAuthenticationScheme(ProtectionSpace::AuthenticationScheme);
+     WEBCORE_EXPORT void setUserPass(const String&, const String&);
+-    bool isServerTrustEvaluationDisabled() { return m_shouldDisableServerTrustEvaluation; }
+-    void disableServerTrustEvaluation() { m_shouldDisableServerTrustEvaluation = true; }
++    // Set when the user accepted an untrusted certificate: the load skips CA checks but is pinned to that certificate.
++    const std::optional<CertificateInfo>& trustedCertificate() const LIFETIME_BOUND { return m_trustedCertificate; }
++    void disableServerTrustEvaluation(const CertificateInfo& trustedCertificate) { m_trustedCertificate = trustedCertificate; }
+     void enableLocalhostAlias() { m_localhostAlias = CurlHandle::LocalhostAlias::Enable; }
+ 
+     WEBCORE_EXPORT void start();
+@@ -166,7 +167,7 @@ private:
+     String m_user;
+     String m_password;
+     unsigned long m_authType { CURLAUTH_ANY };
+-    bool m_shouldDisableServerTrustEvaluation { false };
++    std::optional<CertificateInfo> m_trustedCertificate;
+     CurlHandle::LocalhostAlias m_localhostAlias { CurlHandle::LocalhostAlias::Disable };
+ 
+     enum class StartState : uint8_t { StartSuspended, WaitingForStart, DidStart };
+diff --git a/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp b/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
+index ae1d8f8430..aaa8c7afb8 100644
+--- a/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
++++ b/Source/WebCore/platform/network/curl/OpenSSLHelper.cpp
+@@ -26,10 +26,12 @@
+ #include "config.h"
+ #include "OpenSSLHelper.h"
+ 
++#include <openssl/sha.h>
+ #include <openssl/x509v3.h>
+ #include <wtf/DateMath.h>
+ #include <wtf/HexNumber.h>
+ #include <wtf/Seconds.h>
++#include <wtf/text/Base64.h>
+ #include <wtf/text/MakeString.h>
+ #include <wtf/text/StringBuilder.h>
+ 
+@@ -370,6 +372,26 @@ String canonicalizeIPv6Address(std::span<uint8_t, 16> data)
+     return ipAddress.toString();
+ }
+ 
++/// Returns the CURLOPT_PINNEDPUBLICKEY value for the certificate in \a pem:
++/// "sha256//" and the base64 SHA-256 of its SubjectPublicKeyInfo, or a null CString.
++CString publicKeyPin(const Vector<uint8_t>& pem)
++{
++    BIO bio { pem };
++    auto x509 = bio.readX509();
++    if (!x509)
++        return { };
++
++    unsigned char* der { nullptr };
++    auto length = i2d_X509_PUBKEY(X509_get_X509_PUBKEY(x509.get()), &der);
++    if (length <= 0)
++        return { };
++
++    std::array<uint8_t, SHA256_DIGEST_LENGTH> digest;
++    SHA256(der, length, digest.data());
++    OPENSSL_free(der);
++    return makeString("sha256//"_s, base64Encoded(digest)).utf8();
++}
++
+ std::optional<WebCore::CertificateSummary> createSummaryInfo(const Vector<uint8_t>& pem)
+ {
+     BIO bio { pem };
+diff --git a/Source/WebCore/platform/network/curl/OpenSSLHelper.h b/Source/WebCore/platform/network/curl/OpenSSLHelper.h
+index 17fed28e2b..ef24dc6d99 100644
+--- a/Source/WebCore/platform/network/curl/OpenSSLHelper.h
++++ b/Source/WebCore/platform/network/curl/OpenSSLHelper.h
+@@ -28,12 +28,14 @@
+ #include "CertificateInfo.h"
+ #include <openssl/ssl.h>
+ #include <wtf/Vector.h>
++#include <wtf/text/CString.h>
+ 
+ namespace OpenSSL {
+ 
+ std::unique_ptr<WebCore::CertificateInfo> createCertificateInfo(std::optional<long>&&, SSL*);
+ WebCore::CertificateInfo::CertificateChain createCertificateChain(X509_STORE_CTX*);
+ std::optional<WebCore::CertificateSummary> createSummaryInfo(const Vector<uint8_t>& pem);
++CString publicKeyPin(const Vector<uint8_t>& pem);
+ 
+ String tlsVersion(const SSL*);
+ String tlsCipherName(const SSL*);
+diff --git a/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp b/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
+index 0f7b9b4cfb..5a3b5f3f08 100644
+--- a/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
++++ b/Source/WebKit/NetworkProcess/curl/NetworkDataTaskCurl.cpp
+@@ -516,14 +516,15 @@ void NetworkDataTaskCurl::restartWithCredential(const ProtectionSpace& protectio
+     ASSERT(m_curlRequest);
+ 
+     auto previousRequest = m_curlRequest->resourceRequest();
+-    auto shouldDisableServerTrustEvaluation = protectionSpace.authenticationScheme() == ProtectionSpace::AuthenticationScheme::ServerTrustEvaluationRequested || m_curlRequest->isServerTrustEvaluationDisabled();
++    // A restart for an accepted certificate pins that certificate; later restarts (e.g. HTTP auth) keep the pin.
++    auto trustedCertificate = protectionSpace.authenticationScheme() == ProtectionSpace::AuthenticationScheme::ServerTrustEvaluationRequested ? std::optional { protectionSpace.certificateInfo() } : m_curlRequest->trustedCertificate();
+     m_curlRequest->cancel();
+ 
+     m_curlRequest = createCurlRequest(WTF::move(previousRequest), RequestStatus::ReusedRequest);
+     m_curlRequest->setAuthenticationScheme(protectionSpace.authenticationScheme());
+     m_curlRequest->setUserPass(credential.user(), credential.password());
+-    if (shouldDisableServerTrustEvaluation)
+-        m_curlRequest->disableServerTrustEvaluation();
++    if (trustedCertificate)
++        m_curlRequest->disableServerTrustEvaluation(*trustedCertificate);
+     m_curlRequest->start();
+ 
+     if (m_state != State::Suspended) {
+-- 
+2.54.0 (Apple Git-157)
+
+
+From 4d30d7c4ece00502e11c45ad7f56a45a3c920e1c Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Sat, 5 Dec 2026 15:30:24 -0500
+Subject: [PATCH 34/34] [Haiku] RunLoop timers without BMessageRunner
+
+Each BMessageRunner create, delete and GetInfo is a synchronous round
+trip to the registrar, which all apps share: 75 us for create+delete,
+36 us for GetInfo. TimerBase did one or more of these on every start(),
+stop(), isActive() and fire, about 8% of the WebProcess main thread
+during Speedometer, and paint scheduling goes through these timers.
+
+Keep each RunLoop's active timers in a deadline-ordered map on its
+LoopHandler. A timer thread, spawned on first use, sleeps on a
+semaphore until the earliest deadline and then posts one 'tmrf' to the
+handler, a local port write. The message carries no timer pointer: the
+handler fires whatever is due in the map, so stopped, restarted or
+destroyed timers cannot be reached through a stale message, and the
+message queue scan in stop() goes away. isActive() is a member read.
+secondsUntilFire() is now implemented.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ Source/WTF/wtf/RunLoop.h              |  10 +-
+ Source/WTF/wtf/haiku/RunLoopHaiku.cpp | 235 +++++++++++++++++++-------
+ 2 files changed, 184 insertions(+), 61 deletions(-)
+
+diff --git a/Source/WTF/wtf/RunLoop.h b/Source/WTF/wtf/RunLoop.h
+index 0e964020d7..68c7192f67 100644
+--- a/Source/WTF/wtf/RunLoop.h
++++ b/Source/WTF/wtf/RunLoop.h
+@@ -57,7 +57,6 @@
+ #if USE(HAIKU_EVENT_LOOP)
+ #include <Handler.h>
+ 
+-class BMessageRunner;
+ class BLooper;
+ #endif
+ 
+@@ -212,8 +211,13 @@ public:
+         bool m_isRepeating { false };
+         Seconds m_interval { 0 };
+ #elif USE(HAIKU_EVENT_LOOP)
+-        BMessageRunner* m_messageRunner;
+-        void timerFired();
++        // Written only on the RunLoop thread. m_fireTime and m_sequence mirror
++        // this timer's key in LoopHandler's deadline map (see RunLoopHaiku.cpp).
++        bigtime_t m_fireTime { 0 };
++        uint64_t m_sequence { 0 };
++        bigtime_t m_interval { 0 };
++        bool m_isRepeating { false };
++        bool m_isActive { false };
+         friend class LoopHandler;
+ #elif USE(GENERIC_EVENT_LOOP)
+         bool isActiveWithLock() const WTF_REQUIRES_LOCK(m_runLoop->m_loopLock);
+diff --git a/Source/WTF/wtf/haiku/RunLoopHaiku.cpp b/Source/WTF/wtf/haiku/RunLoopHaiku.cpp
+index 1ddb49fceb..eb3a523030 100644
+--- a/Source/WTF/wtf/haiku/RunLoopHaiku.cpp
++++ b/Source/WTF/wtf/haiku/RunLoopHaiku.cpp
+@@ -27,12 +27,13 @@
+ #include "wtf/RunLoop.h"
+ 
+ #include <Application.h>
+-#include <errno.h>
+ #include <Handler.h>
+-#include <MessageQueue.h>
+-#include <MessageRunner.h>
++#include <Messenger.h>
+ #include <OS.h>
++#include <algorithm>
++#include <map>
+ #include <stdio.h>
++#include <wtf/Lock.h>
+ 
+ /*
+ The main idea behind this implementation of RunLoop for Haiku is to use a
+@@ -45,10 +46,25 @@ the main thread, which already has a BApplication on it. So,
+   BHandler to it.
+ 
+ Either way, the RunLoop should then be ready to handle messages sent to it.
++
++Timers: each RunLoop's LoopHandler keeps its active timers in a map ordered by
++deadline. A timer thread, spawned on first use, sleeps on a semaphore until the
++earliest deadline, then posts a single 'tmrf' to the handler (a local port
++write; nothing goes through the registrar). The 'tmrf' carries no timer pointer:
++the handler fires whatever is due in the map at that point, so a stopped,
++restarted or destroyed timer can never be reached through a stale message.
++Only one 'tmrf' is in flight at a time. The map and the thread's bookkeeping
++are guarded by m_timerLock; TimerBase's own flags are RunLoop-thread only.
+ */
+ 
+ namespace WTF {
+ 
++// Deadline arithmetic; intervals may be huge (Seconds::infinity() clamps to INT64_MAX).
++static bigtime_t addClamped(bigtime_t time, bigtime_t interval)
++{
++    return interval > B_INFINITE_TIMEOUT - time ? B_INFINITE_TIMEOUT : time + interval;
++}
++
+ class LoopHandler: public BHandler
+ {
+     public:
+@@ -57,19 +73,160 @@ class LoopHandler: public BHandler
+         {
+         }
+ 
++        ~LoopHandler()
++        {
++            if (m_timerThread < 0)
++                return;
++            {
++                Locker locker { m_timerLock };
++                m_quitting = true;
++            }
++            release_sem(m_timerSem);
++            status_t result;
++            wait_for_thread(m_timerThread, &result);
++            delete_sem(m_timerSem);
++        }
++
+         void MessageReceived(BMessage* message) override
+         {
+             if (message->what == 'loop') {
+                 RunLoop::currentSingleton().performWork();
+             } else if (message->what == 'tmrf') {
+-                RunLoop::TimerBase* timer
+-                    = (RunLoop::TimerBase*)message->GetPointer("timer");
+-                timer->timerFired();
++                fireDueTimers();
+             } else {
+                 message->PrintToStream();
+                 BHandler::MessageReceived(message);
+             }
+         }
++
++        // Called on the RunLoop thread once the handler is attached to its looper.
++        void setTimerTarget()
++        {
++            Locker locker { m_timerLock };
++            m_timerTarget = BMessenger(this);
++            wakeTimerThreadIfNeeded();
++        }
++
++        void schedule(RunLoop::TimerBase& timer, bigtime_t fireTime)
++        {
++            Locker locker { m_timerLock };
++            if (timer.m_isActive)
++                m_timers.erase({ timer.m_fireTime, timer.m_sequence });
++            timer.m_fireTime = fireTime;
++            timer.m_sequence = m_nextSequence++;
++            timer.m_isActive = true;
++            m_timers.emplace(std::make_pair(fireTime, timer.m_sequence), &timer);
++            wakeTimerThreadIfNeeded();
++        }
++
++        void unschedule(RunLoop::TimerBase& timer)
++        {
++            Locker locker { m_timerLock };
++            if (timer.m_isActive)
++                m_timers.erase({ timer.m_fireTime, timer.m_sequence });
++            timer.m_isActive = false;
++            // No wake-up: the thread may wake at the old deadline and find nothing due.
++        }
++
++    private:
++        using TimerKey = std::pair<bigtime_t, uint64_t>; // deadline, then start order
++
++        void fireDueTimers()
++        {
++            {
++                Locker locker { m_timerLock };
++                m_firePosted = false;
++                m_waitingUntil = B_INFINITE_TIMEOUT; // the thread sleeps until signalled
++            }
++
++            // Look each timer up again after every callback: a callback may stop,
++            // restart or destroy any timer.
++            bigtime_t now = system_time();
++            for (;;) {
++                RunLoop::TimerBase* timer;
++                {
++                    Locker locker { m_timerLock };
++                    if (m_timers.empty() || m_timers.begin()->first.first > now)
++                        break;
++                    timer = m_timers.begin()->second;
++                    m_timers.erase(m_timers.begin());
++                    if (timer->m_isRepeating) {
++                        bigtime_t next = addClamped(timer->m_fireTime, timer->m_interval);
++                        // Fell behind (or zero interval): resume the period from now, no burst.
++                        if (next <= now)
++                            next = addClamped(now, std::max<bigtime_t>(timer->m_interval, 1));
++                        timer->m_fireTime = next;
++                        timer->m_sequence = m_nextSequence++;
++                        m_timers.emplace(std::make_pair(next, timer->m_sequence), timer);
++                    } else
++                        timer->m_isActive = false;
++                }
++                timer->fired();
++            }
++
++            Locker locker { m_timerLock };
++            wakeTimerThreadIfNeeded();
++        }
++
++        void wakeTimerThreadIfNeeded() WTF_REQUIRES_LOCK(m_timerLock)
++        {
++            if (m_timers.empty() || m_timers.begin()->first.first >= m_waitingUntil)
++                return;
++            if (m_timerThread < 0) {
++                m_timerSem = create_sem(0, "RunLoop timers");
++                m_timerThread = spawn_thread(timerThreadEntry, "RunLoop timers",
++                    B_URGENT_DISPLAY_PRIORITY, this);
++                RELEASE_ASSERT(m_timerSem >= 0 && m_timerThread >= 0);
++                resume_thread(m_timerThread);
++            }
++            m_waitingUntil = m_timers.begin()->first.first;
++            release_sem_etc(m_timerSem, 1, B_DO_NOT_RESCHEDULE);
++        }
++
++        static status_t timerThreadEntry(void* handler)
++        {
++            static_cast<LoopHandler*>(handler)->timerThreadLoop();
++            return B_OK;
++        }
++
++        void timerThreadLoop()
++        {
++            m_timerLock.lock();
++            while (!m_quitting) {
++                bigtime_t deadline = B_INFINITE_TIMEOUT;
++                // Without a target yet (RunLoop::run() not reached) wait for setTimerTarget().
++                if (!m_firePosted && !m_timers.empty() && m_timerTarget.IsValid())
++                    deadline = m_timers.begin()->first.first;
++
++                if (deadline <= system_time()) {
++                    m_firePosted = true;
++                    m_waitingUntil = 0; // fireDueTimers() takes over the waking
++                    BMessenger target = m_timerTarget;
++                    m_timerLock.unlock();
++                    // Fails harmlessly once the looper is gone (RunLoop::stop()).
++                    target.SendMessage('tmrf');
++                    m_timerLock.lock();
++                    continue;
++                }
++
++                if (!m_firePosted)
++                    m_waitingUntil = deadline;
++                m_timerLock.unlock();
++                acquire_sem_etc(m_timerSem, 1, B_ABSOLUTE_TIMEOUT, deadline);
++                m_timerLock.lock();
++            }
++            m_timerLock.unlock();
++        }
++
++        Lock m_timerLock;
++        std::map<TimerKey, RunLoop::TimerBase*> m_timers WTF_GUARDED_BY_LOCK(m_timerLock);
++        uint64_t m_nextSequence WTF_GUARDED_BY_LOCK(m_timerLock) { 0 };
++        BMessenger m_timerTarget WTF_GUARDED_BY_LOCK(m_timerLock);
++        bigtime_t m_waitingUntil WTF_GUARDED_BY_LOCK(m_timerLock) { B_INFINITE_TIMEOUT };
++        bool m_firePosted WTF_GUARDED_BY_LOCK(m_timerLock) { false };
++        bool m_quitting WTF_GUARDED_BY_LOCK(m_timerLock) { false };
++        sem_id m_timerSem { -1 };
++        thread_id m_timerThread { -1 };
+ };
+ 
+ 
+@@ -120,6 +277,7 @@ void RunLoop::run()
+     looper->LockLooper();
+     looper->AddHandler(currentSingleton().m_handler);
+     looper->UnlockLooper();
++    static_cast<LoopHandler*>(currentSingleton().m_handler)->setTimerTarget();
+ 
+     // There might already be messages available to process, so lets address
+     // those if there are any.
+@@ -162,10 +320,10 @@ void RunLoop::wakeUp()
+         m_handler->Looper()->PostMessage('loop', m_handler);
+ }
+ 
+-RunLoop::TimerBase::TimerBase(WTF::Ref<RunLoop>&& runLoop, WTF::ASCIILiteral)
++RunLoop::TimerBase::TimerBase(WTF::Ref<RunLoop>&& runLoop, WTF::ASCIILiteral description)
+     : m_runLoop(runLoop)
++    , m_description(description)
+ {
+-    m_messageRunner = nullptr;
+ }
+ 
+ RunLoop::TimerBase::~TimerBase()
+@@ -174,65 +332,25 @@ RunLoop::TimerBase::~TimerBase()
+     stop();
+ }
+ 
+-void RunLoop::TimerBase::timerFired()
+-{
+-    // was timer stopped?
+-    if (m_messageRunner == nullptr)
+-        return;
+-
+-    // do we need to stop it?
+-    bigtime_t interval = 0;
+-    int32 count = 0;
+-
+-    m_messageRunner->GetInfo(&interval, &count);
+-    if (count == 1)
+-        stop();
+-
+-    fired();
+-}
+-
+ void RunLoop::TimerBase::start(Seconds nextFireInterval, bool repeat)
+ {
+-    if (m_messageRunner) {
+-        delete m_messageRunner;
+-        m_messageRunner = nullptr;
+-    }
+-
+-    BMessage* message = new BMessage('tmrf');
+-    message->AddPointer("timer", this);
+-
+-    m_messageRunner = new BMessageRunner(m_runLoop->m_handler,
+-        message, nextFireInterval.microseconds(), repeat ? -1 : 1);
++    assertIsCurrent(m_runLoop.get());
++    bigtime_t interval = std::max<bigtime_t>(nextFireInterval.microsecondsAs<bigtime_t>(), 0);
++    m_interval = interval;
++    m_isRepeating = repeat;
++    static_cast<LoopHandler*>(m_runLoop->m_handler)->schedule(*this, addClamped(system_time(), interval));
+ }
+ 
+ bool RunLoop::TimerBase::isActive() const
+ {
+-    return m_messageRunner != NULL && m_messageRunner->GetInfo(NULL, NULL) == B_OK;
++    return m_isActive;
+ }
+ 
+ void RunLoop::TimerBase::stop()
+ {
+     assertIsCurrent(m_runLoop.get());
+-
+-    delete m_messageRunner;
+-    m_messageRunner = nullptr;
+-
+-    // Cancel any 'tmrf' message already queued for this timer
+-    BLooper* looper = m_runLoop->m_handler->Looper();
+-    if (!looper)
+-        return;
+-
+-    BMessageQueue* queue = looper->MessageQueue();
+-    queue->Lock();
+-    int32 index = 0;
+-    while (BMessage* message = queue->FindMessage('tmrf', index)) {
+-        if ((RunLoop::TimerBase*)message->GetPointer("timer") == this) {
+-            queue->RemoveMessage(message);
+-            break;
+-        }
+-        index++;
+-    }
+-    queue->Unlock();
++    if (m_isActive)
++        static_cast<LoopHandler*>(m_runLoop->m_handler)->unschedule(*this);
+ }
+ 
+ RunLoop::CycleResult RunLoop::cycle(RunLoopMode)
+@@ -247,7 +365,8 @@ RunLoop::CycleResult RunLoop::cycle(RunLoopMode)
+ 
+ Seconds RunLoop::TimerBase::secondsUntilFire() const
+ {
+-    // FIXME implement
+-    return 0_s;
++    if (!m_isActive)
++        return 0_s;
++    return Seconds::fromMicroseconds(std::max<bigtime_t>(m_fireTime - system_time(), 0));
+ }
+ }
 -- 
 2.54.0 (Apple Git-157)
 
