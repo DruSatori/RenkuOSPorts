@@ -25,7 +25,7 @@ CHECKSUM_SHA256="b4aad3ed0ae0fcd70be02c94d0814375ca9e7b794749842c25e7f479c7ee09e
 SOURCE_DIR="haikuwebkit"
 PATCHES="haikuwebkit2-$portVersion.patchset"
 
-ARCHITECTURES="?arm64"
+ARCHITECTURES="?x86_64 ?arm64"
 
 PROVIDES="
 	haikuwebkit2 = $portVersion
@@ -103,8 +103,9 @@ BUILD()
 	export PKG_CONFIG_LIBDIR="`finddir B_SYSTEM_DIRECTORY`/$relativeDevelopLibDir/pkgconfig"
 	# cmake and ninja directly instead of build-webkit: build-webkit forces
 	# DEVELOPER_MODE (warnings as errors) and adds a quoting layer for the rpath.
-	# arm64: asm LLInt plus baseline and DFG JIT (patchset makes JSC build them
-	# on Haiku arm64); FTL, sampling profiler and WebAssembly stay off.
+	# asm LLInt plus baseline and DFG JIT (the patchset makes JSC build them on
+	# Haiku arm64; x86_64 has them upstream); FTL, sampling profiler and
+	# WebAssembly stay off.
 	cmake -S . -B WebKitBuild/Release -G Ninja \
 		-DPORT=Haiku \
 		-DCMAKE_BUILD_TYPE=Release \
