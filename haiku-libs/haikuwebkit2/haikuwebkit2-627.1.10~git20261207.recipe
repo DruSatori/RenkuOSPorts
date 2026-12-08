@@ -1,6 +1,6 @@
 SUMMARY="Experimental WebKit2 (multi-process) build of HaikuWebKit, with MiniBrowser"
 DESCRIPTION="
-The haiku-webkit2 branch of HaikuWebKit: the WebKit2 API with separate \
+The haiku-webkit2 port of HaikuWebKit on current upstream WebKit: the WebKit2 API with separate \
 WebProcess and NetworkProcess executables, and the MiniBrowser test \
 browser. This is an early alpha port, packaged for testing only.
 
@@ -12,20 +12,20 @@ COPYRIGHT="1998-2026 Apple Inc., Google Inc., Sony, Samsung, Igalia, et al"
 LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
-REVISION="9"
-# Branch haiku-webkit2 at 90e4d4e60b5dd8b3161e8f16e6c827a05b261ead (2026-10-12),
-# upstream WebKit 626.1.6. The tarball is a local `git archive` of only
-# CMakeLists.txt, Configurations, README.markdown, Source and Tools (the layout
-# of Haiku's release tarballs), placed in download/ by hand; the codeberg
-# archive of the same commit is a different file and will not match the checksum.
-srcGitRev="90e4d4e60b5dd8b3161e8f16e6c827a05b261ead"
-SOURCE_URI="https://codeberg.org/haiku/haikuwebkit/archive/$srcGitRev.tar.gz"
-SOURCE_FILENAME="haikuwebkit2-$portVersion.tar.gz"
-CHECKSUM_SHA256="b4aad3ed0ae0fcd70be02c94d0814375ca9e7b794749842c25e7f479c7ee09e7"
+REVISION="1"
+# DruSatori/RenkuWebKit commit c6d1a349d3c145127ebac8f5415a9f27a19fbd1a (renku/main)
+# (2026-12-07): the haiku-webkit2 port merged onto upstream WebKit main
+# cc3435889706 (627.1.10), with the RenkuOS fixes as commits on top, so there
+# is no patchset. The tarball is a `git archive --prefix=haikuwebkit/` of that
+# commit with only CMakeLists.txt, Configurations, README.markdown, Source and
+# Tools (the layout of Haiku's release tarballs), published as a release asset
+# of DruSatori/RenkuWebKit under the tag rk-main-20261207.
+srcGitRev="c6d1a349d3c145127ebac8f5415a9f27a19fbd1a"
+SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261207/haikuwebkit2-627.1.10.git20261207.tar.gz"
+CHECKSUM_SHA256="e78abde616474ac3fceddac5f85ef7e58ae7d5ad4bba6959588042e6d4c59544"
 SOURCE_DIR="haikuwebkit"
-PATCHES="haikuwebkit2-$portVersion.patchset"
 
-ARCHITECTURES="?arm64"
+ARCHITECTURES="?x86_64 ?arm64"
 
 PROVIDES="
 	haikuwebkit2 = $portVersion
@@ -103,8 +103,10 @@ BUILD()
 	export PKG_CONFIG_LIBDIR="`finddir B_SYSTEM_DIRECTORY`/$relativeDevelopLibDir/pkgconfig"
 	# cmake and ninja directly instead of build-webkit: build-webkit forces
 	# DEVELOPER_MODE (warnings as errors) and adds a quoting layer for the rpath.
-	# arm64: asm LLInt plus baseline and DFG JIT (patchset makes JSC build them
-	# on Haiku arm64); FTL, sampling profiler and WebAssembly stay off.
+	# arm64: asm LLInt plus baseline and DFG JIT; FTL, sampling profiler and
+	# WebAssembly stay off. WebKitLegacy is not built (ENABLE_WEBKIT_LEGACY is
+	# off on Haiku). DT_RELR packing is off by default on Haiku
+	# (Source/cmake/OptionsCommon.cmake): runtime_loader does not apply it.
 	cmake -S . -B WebKitBuild/Release -G Ninja \
 		-DPORT=Haiku \
 		-DCMAKE_BUILD_TYPE=Release \
@@ -121,6 +123,8 @@ BUILD()
 
 INSTALL()
 {
+	# Also installs data/WebKit/quirks/QuirkTable.json, read at runtime by
+	# libWebKit (Source/WebCore/page/haiku/QuirkTableHaiku.cpp).
 	ninja -C WebKitBuild/Release install
 	# WebKit takes a local file's type from its BEOS:TYPE attribute
 	# (MIMETypeRegistry::mimeTypeForPath). Packaging's mimeset sniffs Main.html as
