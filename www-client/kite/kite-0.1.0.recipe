@@ -1,0 +1,57 @@
+SUMMARY="A web browser for RenkuOS on WebKit2"
+DESCRIPTION="Kite is a fork of WebPositive, the Haiku web browser, that runs \
+on the WebKit2 (multi-process) Haiku port of the haikuwebkit2 package: \
+pages load in a separate WebProcess, and the network in a NetworkProcess.
+Kite keeps WebPositive's interface: tabs, bookmarks, history, downloads, \
+URL completion and saved passwords. This is an alpha release."
+HOMEPAGE="https://github.com/DruSatori/Kite"
+COPYRIGHT="1991-2000 Be Incorporated
+	2007-2026 Haiku, Inc. and the WebPositive authors
+	2026 Dru Satori, Druware Software Designs"
+LICENSE="MIT
+	BSD (2-clause)
+	Open Tracker License"
+REVISION="1"
+srcGitRev="88eee24936f74e18e0a83dfca1d6ad624a1ad6ba"
+SOURCE_URI="https://github.com/DruSatori/Kite/archive/$srcGitRev.tar.gz"
+CHECKSUM_SHA256="971609694684d920be162a4d1d842b3475e3ac1837b3cc2ef1f573db710e4154"
+SOURCE_DIR="Kite-$srcGitRev"
+
+ARCHITECTURES="?x86_64 ?arm64"
+
+PROVIDES="
+	kite = $portVersion
+	app:Kite = $portVersion
+	"
+REQUIRES="
+	haiku
+	# "~git" sorts before the plain version, so the full one is needed here.
+	haikuwebkit2 >= 627.1.10~git20261207
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	haikuwebkit2
+	"
+BUILD_PREREQUIRES="
+	makefile_engine
+	cmd:gcc
+	cmd:make
+	"
+
+BUILD()
+{
+	# The Makefile's WEBKIT2_* defaults are the haikuwebkit2 package layout
+	# (apps/HaikuWebKit2), and Kite gets an rpath to its lib directory.
+	make $jobArgs
+	make bindcatalogs
+}
+
+INSTALL()
+{
+	make install INSTALL_DIR=$appsDir/Kite
+	# The default start page (src/SettingsKeys.cpp).
+	mkdir -p $dataDir/Kite
+	cp data/Welcome.html $dataDir/Kite/
+	addAppDeskbarSymlink $appsDir/Kite/Kite
+}
