@@ -11,10 +11,10 @@ COPYRIGHT="1991-2000 Be Incorporated
 LICENSE="MIT
 	BSD (2-clause)
 	Open Tracker License"
-REVISION="1"
-srcGitRev="88eee24936f74e18e0a83dfca1d6ad624a1ad6ba"
+REVISION="2"
+srcGitRev="dcaf1c9aa99a808d854cccb71a0a14b542eaa610"
 SOURCE_URI="https://github.com/DruSatori/Kite/archive/$srcGitRev.tar.gz"
-CHECKSUM_SHA256="971609694684d920be162a4d1d842b3475e3ac1837b3cc2ef1f573db710e4154"
+CHECKSUM_SHA256="c371437cb74663aa8f45a382bede8d153ff13ab8c254e6d01c2b69954fc6106b"
 SOURCE_DIR="Kite-$srcGitRev"
 
 ARCHITECTURES="?x86_64 ?arm64"
@@ -37,6 +37,7 @@ BUILD_PREREQUIRES="
 	makefile_engine
 	cmd:gcc
 	cmd:make
+	cmd:unzip
 	"
 
 BUILD()
@@ -53,5 +54,8 @@ INSTALL()
 	# The default start page (src/SettingsKeys.cpp).
 	mkdir -p $dataDir/Kite
 	cp data/Welcome.html $dataDir/Kite/
+	# The default bookmarks, with their attributes, which Kite copies to a new
+	# ~/config/settings/Kite on the first start (src/BrowserApp.cpp).
+	unzip -q data/KiteBookmarks.zip -d $dataDir/Kite/DefaultSettings
 	addAppDeskbarSymlink $appsDir/Kite/Kite
 }
