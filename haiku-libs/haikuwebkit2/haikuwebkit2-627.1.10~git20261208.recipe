@@ -13,17 +13,19 @@ LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
 REVISION="1"
-# DruSatori/RenkuWebKit commit c6d1a349d3c145127ebac8f5415a9f27a19fbd1a (renku/main)
-# (2026-12-07): the haiku-webkit2 port merged onto upstream WebKit main
+# DruSatori/RenkuWebKit commit 792f7671e4f15ab7dc6323f834de77aaa447aab5 (renku/main)
+# (2026-12-08): the haiku-webkit2 port merged onto upstream WebKit main
 # cc3435889706 (627.1.10), with the RenkuOS fixes as commits on top, so there
-# is no patchset. The tarball holds only what the build reads, like Haiku's
+# is no patchset. Over git20261207 it adds a mobile user agent for youtube.com
+# (videos play in place until there is MSE) and the real CPU token in the user
+# agent. The tarball holds only what the build reads, like Haiku's
 # own WebKit release tarballs, is published as a release asset of
-# DruSatori/RenkuWebKit under the tag rk-main-20261207, and was made with
+# DruSatori/RenkuWebKit under the tag rk-main-20261208, and was made with
 #   git archive --format=tar.gz --prefix=haikuwebkit/ $srcGitRev \
 #     CMakeLists.txt Configurations README.markdown Source Tools
-srcGitRev="c6d1a349d3c145127ebac8f5415a9f27a19fbd1a"
-SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261207/haikuwebkit2-627.1.10.git20261207.tar.gz"
-CHECKSUM_SHA256="e78abde616474ac3fceddac5f85ef7e58ae7d5ad4bba6959588042e6d4c59544"
+srcGitRev="792f7671e4f15ab7dc6323f834de77aaa447aab5"
+SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261208/haikuwebkit2-627.1.10.git20261208.tar.gz"
+CHECKSUM_SHA256="9b89ddc9bfa6e9aa1d9d1279737cae26b5d3b5b92ef3f7c4bed0153917003526"
 SOURCE_DIR="haikuwebkit"
 
 ARCHITECTURES="?x86_64 ?arm64"
