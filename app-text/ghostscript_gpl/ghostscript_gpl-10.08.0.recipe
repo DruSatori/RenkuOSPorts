@@ -7,7 +7,7 @@ the conversion between PostScript and PDF files."
 HOMEPAGE="https://ghostscript.com/"
 COPYRIGHT="2001-2026 Artifex Software, Inc."
 LICENSE="AGPL-3.0"
-REVISION="1"
+REVISION="2"
 SOURCE_URI="https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs${portVersion//./}/ghostscript-$portVersion.tar.xz"
 CHECKSUM_SHA256="c20492bc8ebb96c87fa2e52a0926e1cda8cde95d66145e018ac713fed5da38cf"
 SOURCE_DIR="ghostscript-$portVersion"
@@ -20,6 +20,17 @@ SECONDARY_ARCHITECTURES="x86"
 commandBinDir=$binDir
 if [ "$targetArchitecture" = x86_gcc2 ]; then
 	commandBinDir=$prefix/bin
+fi
+
+# CUPS is built for the primary architecture only, so the secondary
+# architecture build has no CUPS raster devices.
+if [ -z "$secondaryArchSuffix" ]; then
+	cupsRequires="lib:libcups"
+	cupsBuildRequires="devel:libcups"
+	cupsBuildPrerequires="cmd:cups_config"
+	cupsConfigureArgs="--enable-cups --without-pdftoraster"
+else
+	cupsConfigureArgs="--disable-cups"
 fi
 
 libVersion="${portVersion%.*}"
@@ -60,6 +71,7 @@ PROVIDES="
 REQUIRES="
 	haiku$secondaryArchSuffix
 	poppler_data
+	$cupsRequires
 	lib:libfontconfig$secondaryArchSuffix
 	lib:libfreetype$secondaryArchSuffix
 	lib:libiconv$secondaryArchSuffix
@@ -84,6 +96,7 @@ REQUIRES_devel="
 
 BUILD_REQUIRES="
 	haiku${secondaryArchSuffix}_devel
+	$cupsBuildRequires
 	devel:libfontconfig$secondaryArchSuffix
 	devel:libfreetype$secondaryArchSuffix
 	devel:libiconv$secondaryArchSuffix
@@ -101,6 +114,7 @@ BUILD_REQUIRES="
 BUILD_PREREQUIRES="
 	cmd:autoconf
 	cmd:awk
+	$cupsBuildPrerequires
 	cmd:find
 	cmd:gcc$secondaryArchSuffix
 	cmd:grep
@@ -133,8 +147,13 @@ BUILD()
 	autoconf
 
 	# Do configure
+	# CUPS: the cups, pwgraster, appleraster and urf raster output devices
+	# that the CUPS filters (gstoraster) use for driverless and CUPS-raster
+	# printers; Ghostscript's own pdftoraster filter isn't needed next to
+	# cups_filters.
 	runConfigure --omit-dirs binDir ./configure \
 		--bindir=$commandBinDir \
+		$cupsConfigureArgs \
 		--with-fontpath="$FONTPATH"
 
 	# Do make
