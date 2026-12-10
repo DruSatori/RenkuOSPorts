@@ -5,7 +5,7 @@ HOMEPAGE="https://gcc.gnu.org/"
 COPYRIGHT="1988-2023 Free Software Foundation, Inc."
 LICENSE="GNU GPL v3
 	GNU LGPL v3"
-REVISION="7"
+REVISION="8"
 gccVersion="${portVersion%%_*}"
 SOURCE_URI="https://ftpmirror.gnu.org/gcc/gcc-$gccVersion/gcc-$gccVersion.tar.xz
 	https://ftp.gnu.org/gnu/gcc/gcc-$gccVersion/gcc-$gccVersion.tar.xz"
@@ -69,9 +69,12 @@ PROVIDES="
 	cmd:lto_dump$secondaryArchSuffix = $portVersion compat >= 7
 	cmd:${effectiveTargetMachineTriple//-/_}_gcc_$gccVersion$secondaryArchSuffix = $portVersion
 	"
+# gcc_syslibs >= rather than ==: libstdc++ and libgcc_s stay backward
+# compatible, so gcc 13 keeps working next to a newer gcc_syslibs, which
+# ports built with a newer gcc need.
 REQUIRES="
 	haiku$secondaryArchSuffix
-	gcc${secondaryArchSuffix}_syslibs == $portVersion base
+	gcc${secondaryArchSuffix}_syslibs >= $portVersion base
 	cmd:as$secondaryArchSuffix
 	lib:libgmp$secondaryArchSuffix
 	lib:libmpc$secondaryArchSuffix
@@ -93,7 +96,7 @@ PROVIDES_fortran="
 REQUIRES_fortran="
 	haiku$secondaryArchSuffix
 	gcc$secondaryArchSuffix == $portVersion base
-	gcc${secondaryArchSuffix}_syslibs == $portVersion
+	gcc${secondaryArchSuffix}_syslibs >= $portVersion
 	"
 
 SUMMARY_jit="Library for embedding GCC inside programs and libraries"
@@ -179,7 +182,7 @@ if $targetHasLibquadmath; then
 	"
 fi
 REQUIRES_syslibs_devel="
-	gcc${secondaryArchSuffix}_syslibs == $portVersion base
+	gcc${secondaryArchSuffix}_syslibs >= $portVersion base
 	"
 
 BUILD_REQUIRES="
