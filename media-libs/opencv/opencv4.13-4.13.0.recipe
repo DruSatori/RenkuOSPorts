@@ -10,7 +10,7 @@ COPYRIGHT="2000-2020, Intel Corporation
 	2015-2016, Itseez Inc.
 	2019-2020, Xperience AI"
 LICENSE="BSD (3-clause)"
-REVISION="3"
+REVISION="4"
 SOURCE_URI="https://github.com/opencv/opencv/archive/$portVersion.tar.gz"
 SOURCE_FILENAME="opencv-$portVersion.tar.gz"
 CHECKSUM_SHA256="1d40ca017ea51c533cf9fd5cbde5b5fe7ae248291ddf2af99d4c17cf8e13017d"
@@ -128,7 +128,7 @@ REQUIRES="
 	lib:libopenjp2$secondaryArchSuffix
 	lib:libpng16$secondaryArchSuffix
 	lib:libswscale$secondaryArchSuffix
-	lib:libtesseract$secondaryArchSuffix
+	lib:libtesseract$secondaryArchSuffix >= 5
 	lib:libtiff$secondaryArchSuffix
 	lib:libwebp$secondaryArchSuffix
 	lib:libz$secondaryArchSuffix
@@ -302,7 +302,7 @@ BUILD_REQUIRES="
 	devel:libintl$secondaryArchSuffix
 	devel:libjasper$secondaryArchSuffix
 	devel:libjpeg$secondaryArchSuffix
-	devel:liblept$secondaryArchSuffix
+	devel:libleptonica$secondaryArchSuffix
 	devel:libopenblas$secondaryArchSuffix
 	devel:libopencl_headers$secondaryArchSuffix
 	devel:libopenjp2$secondaryArchSuffix
@@ -315,7 +315,7 @@ BUILD_REQUIRES="
 	devel:libQt6Test$secondaryArchSuffix
 	devel:libQt6Widgets$secondaryArchSuffix
 	devel:libswscale$secondaryArchSuffix >= 7
-	devel:libtesseract$secondaryArchSuffix
+	devel:libtesseract$secondaryArchSuffix >= 5
 	devel:libtiff$secondaryArchSuffix
 	devel:libwebp$secondaryArchSuffix
 	devel:libz$secondaryArchSuffix
