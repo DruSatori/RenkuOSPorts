@@ -4,7 +4,7 @@ recordings from almost anywhere in the world."
 HOMEPAGE="https://www.ccextractor.org/"
 COPYRIGHT="2017 Carlos Fernandez and others"
 LICENSE="GNU GPL v2"
-REVISION="2"
+REVISION="3"
 SOURCE_URI="https://github.com/ccextractor/ccextractor/archive/v$portVersion.tar.gz"
 CHECKSUM_SHA256="e0bfad4c7cf5d8a05305107ab53829a33b209446aaec515d5c51b72392b1eda7"
 PATCHES="ccextractor-$portVersion.patchset"
@@ -19,16 +19,16 @@ REQUIRES="
 	haiku
 	lib:libcurl
 	lib:libiconv
-	lib:liblept
-	lib:libtesseract
+	lib:libleptonica
+	lib:libtesseract >= 5
 	"
 
 BUILD_REQUIRES="
 	haiku_devel
 	devel:libcurl
 	devel:libiconv
-	devel:liblept
-	devel:libtesseract
+	devel:libleptonica
+	devel:libtesseract >= 5
 	"
 BUILD_PREREQUIRES="
 	cmd:find
