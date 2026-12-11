@@ -910,3 +910,99 @@ index c19a01f..a0bcee8 100644
 -- 
 2.54.0
 
+
+From cf5dce1aa6c9d9d087f9a6d3ed559ed68e2a3236 Mon Sep 17 00:00:00 2001
+From: DruSatori <dru@druware.com>
+Date: Fri, 11 Dec 2026 12:00:00 +0000
+Subject: Haiku: add aarch64 to _haiku.cfg
+
+Add an aarch64 (LP64, little-endian) CPU section to _haiku.cfg and only
+use the x86 atomic assembly files on x86 targets.
+
+diff --git a/configure.in b/configure.in
+index e4ddd33..bbe76fd 100644
+--- a/configure.in
++++ b/configure.in
+@@ -1406,11 +1406,18 @@ tools are selected during the Xcode/Developer Tools installation.])
+     USE_PTHREADS=1
+     IMPL_STRATEGY=_PTH
+     MDCPUCFG_H=_haiku.cfg
+-    if test -n "$USE_64"; then
+-        PR_MD_ASFILES=os_Linux_x86_64.s
+-    else
++    case "${target_cpu}" in
++    x86_64)
++        if test -n "$USE_64"; then
++            PR_MD_ASFILES=os_Linux_x86_64.s
++        else
++            PR_MD_ASFILES=os_Linux_x86.s
++        fi
++        ;;
++    i?86)
+         PR_MD_ASFILES=os_Linux_x86.s
+-    fi
++        ;;
++    esac
+     PR_MD_CSRCS=linux.c
+     MKSHLIB='$(CC) $(DSO_LDOPTS) -o $@'
+     DSO_CFLAGS=-fPIC
+diff --git a/pr/include/md/_haiku.cfg b/pr/include/md/_haiku.cfg
+index 3cf3cd9..d8d12f9 100644
+--- a/pr/include/md/_haiku.cfg
++++ b/pr/include/md/_haiku.cfg
+@@ -111,6 +111,52 @@
+ 
+ #endif
+ 
++#elif defined(__aarch64__)
++
++#define IS_LITTLE_ENDIAN 1
++#undef  IS_BIG_ENDIAN
++#define IS_64
++
++#define PR_BYTES_PER_BYTE   1
++#define PR_BYTES_PER_SHORT  2
++#define PR_BYTES_PER_INT    4
++#define PR_BYTES_PER_INT64  8
++#define PR_BYTES_PER_LONG   8
++#define PR_BYTES_PER_FLOAT  4
++#define PR_BYTES_PER_DOUBLE 8
++#define PR_BYTES_PER_WORD   8
++#define PR_BYTES_PER_DWORD  8
++
++#define PR_BITS_PER_BYTE    8
++#define PR_BITS_PER_SHORT   16
++#define PR_BITS_PER_INT     32
++#define PR_BITS_PER_INT64   64
++#define PR_BITS_PER_LONG    64
++#define PR_BITS_PER_FLOAT   32
++#define PR_BITS_PER_DOUBLE  64
++#define PR_BITS_PER_WORD    64
++
++#define PR_BITS_PER_BYTE_LOG2   3
++#define PR_BITS_PER_SHORT_LOG2  4
++#define PR_BITS_PER_INT_LOG2    5
++#define PR_BITS_PER_INT64_LOG2  6
++#define PR_BITS_PER_LONG_LOG2   6
++#define PR_BITS_PER_FLOAT_LOG2  5
++#define PR_BITS_PER_DOUBLE_LOG2 6
++#define PR_BITS_PER_WORD_LOG2   6
++
++#define PR_ALIGN_OF_SHORT   2
++#define PR_ALIGN_OF_INT     4
++#define PR_ALIGN_OF_LONG    8
++#define PR_ALIGN_OF_INT64   8
++#define PR_ALIGN_OF_FLOAT   4
++#define PR_ALIGN_OF_DOUBLE  8
++#define PR_ALIGN_OF_POINTER 8
++#define PR_ALIGN_OF_WORD    8
++
++#define PR_BYTES_PER_WORD_LOG2  3
++#define PR_BYTES_PER_DWORD_LOG2 3
++
+ #elif defined(__i386__)
+ 
+ #define IS_LITTLE_ENDIAN 1
+-- 
+2.54.0
+
