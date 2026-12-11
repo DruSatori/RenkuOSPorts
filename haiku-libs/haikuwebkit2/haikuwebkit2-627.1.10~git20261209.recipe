@@ -13,19 +13,19 @@ LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
 	MIT"
 REVISION="1"
-# DruSatori/RenkuWebKit commit 792f7671e4f15ab7dc6323f834de77aaa447aab5 (renku/main)
-# (2026-12-08): the haiku-webkit2 port merged onto upstream WebKit main
+# DruSatori/RenkuWebKit commit 79c657a8346d5fc54fb919bbf80411b6aee1deb2 (renku/main)
+# (2026-12-09): the haiku-webkit2 port merged onto upstream WebKit main
 # cc3435889706 (627.1.10), with the RenkuOS fixes as commits on top, so there
-# is no patchset. Over git20261207 it adds a mobile user agent for youtube.com
-# (videos play in place until there is MSE) and the real CPU token in the user
-# agent. The tarball holds only what the build reads, like Haiku's
-# own WebKit release tarballs, is published as a release asset of
-# DruSatori/RenkuWebKit under the tag rk-main-20261208, and was made with
+# is no patchset. Over git20261208 it lets RunLoop timers be started from any
+# thread, so JavaScriptCore garbage collection no longer crashes the WebProcess
+# (JetStream 2.2 now completes). The tarball holds only what the build reads,
+# like Haiku's own WebKit release tarballs, is published as a release asset of
+# DruSatori/RenkuWebKit under the tag rk-main-20261209, and was made with
 #   git archive --format=tar.gz --prefix=haikuwebkit/ $srcGitRev \
 #     CMakeLists.txt Configurations README.markdown Source Tools
-srcGitRev="792f7671e4f15ab7dc6323f834de77aaa447aab5"
-SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261208/haikuwebkit2-627.1.10.git20261208.tar.gz"
-CHECKSUM_SHA256="9b89ddc9bfa6e9aa1d9d1279737cae26b5d3b5b92ef3f7c4bed0153917003526"
+srcGitRev="79c657a8346d5fc54fb919bbf80411b6aee1deb2"
+SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261209/haikuwebkit2-627.1.10.git20261209.tar.gz"
+CHECKSUM_SHA256="38755e9996bde8367935d38e6e1a391f1209edfbcc3d31176a906b6c8dd13942"
 SOURCE_DIR="haikuwebkit"
 
 ARCHITECTURES="?x86_64 ?arm64"
