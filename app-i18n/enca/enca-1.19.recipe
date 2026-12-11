@@ -7,7 +7,7 @@ HOMEPAGE="https://cihar.com/software/enca/"
 COPYRIGHT="2000-2003 David Necas (Yeti)
 	   2009-2013 Michal Cihar"
 LICENSE="GNU GPL v2"
-REVISION="3"
+REVISION="4"
 SOURCE_URI="http://dl.cihar.com/enca/enca-$portVersion.tar.xz"
 CHECKSUM_SHA256="3a487eca40b41021e2e4b7a6440b97d822e6532db5464471f572ecf77295e8b8"
 
@@ -45,6 +45,7 @@ BUILD_PREREQUIRES="
 	cmd:aclocal
 	cmd:autoconf
 	cmd:automake
+	cmd:autopoint$secondaryArchSuffix
 	cmd:gcc$secondaryArchSuffix
 	cmd:ld$secondaryArchSuffix
 	cmd:libtoolize
@@ -54,6 +55,8 @@ BUILD_PREREQUIRES="
 
 BUILD()
 {
+	# AM_ICONV needs gettext's lib-link.m4 etc.; autoreconf only runs autopoint for AM_GNU_GETTEXT_VERSION
+	autopoint --force
 	autoreconf -fi
 	runConfigure ./configure --disable-static
 	make $jobArgs
