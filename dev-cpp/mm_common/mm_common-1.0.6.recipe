@@ -8,7 +8,8 @@ HOMEPAGE="https://www.gtkmm.org/"
 COPYRIGHT="2009-2024 Openismus GmbH"
 LICENSE="GNU GPL v2"
 REVISION="1"
-SOURCE_URI="http://ftp.acc.umu.se/pub/GNOME/sources/mm-common/${portVersion%.*}/mm-common-$portVersion.tar.xz"
+SOURCE_URI="https://download.gnome.org/sources/mm-common/${portVersion%.*}/mm-common-$portVersion.tar.xz
+	http://ftp.acc.umu.se/pub/GNOME/sources/mm-common/${portVersion%.*}/mm-common-$portVersion.tar.xz"
 CHECKSUM_SHA256="b55c46037dbcdabc5cee3b389ea11cc3910adb68ebe883e9477847aa660862e7"
 SOURCE_DIR="mm-common-$portVersion"
 

@@ -7,7 +7,7 @@ COPYRIGHT="2012 Philipp H. Poll"
 LICENSE="GNU GPL font exception
 	SIL Open Font License v1.1"
 REVISION="3"
-SOURCE_URI="https://sourceforge.org/projects/linuxlibertine/files/linuxlibertine/5.3.0/LinLibertineOTF_$portVersion.tgz"
+SOURCE_URI="https://sourceforge.net/projects/linuxlibertine/files/linuxlibertine/5.3.0/LinLibertineOTF_$portVersion.tgz"
 CHECKSUM_SHA256="3eb84d13e59d390a3f0b15f93bbb590de693dd5f29c4e8083317dbbadf6fb985"
 SOURCE_DIR=""
 

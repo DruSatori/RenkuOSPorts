@@ -11,7 +11,8 @@ COPYRIGHT="1988-2008 Bruno Haible
 	2008-2010 Alexei Sheplyakov"
 LICENSE="GNU GPL v2"
 REVISION="2"
-SOURCE_URI="https://www.ginac.de/CLN/cln-$portVersion.tar.bz2"
+SOURCE_URI="https://deb.debian.org/debian/pool/main/c/cln/cln_$portVersion.orig.tar.bz2
+	https://www.ginac.de/CLN/cln-$portVersion.tar.bz2"
 CHECKSUM_SHA256="f492530e8879bda529009b6033e1923c8f4aae843149fc28c667c20b094d984a"
 PATCHES="cln-$portVersion.patch"
 
