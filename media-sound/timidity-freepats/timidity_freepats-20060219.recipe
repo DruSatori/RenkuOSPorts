@@ -10,7 +10,8 @@ HOMEPAGE="http://freepats.zenvoid.org"
 COPYRIGHT="Eric A. Welsh, Walt Gregg"
 LICENSE="GNU GPL v2"
 REVISION="1"
-SOURCE_URI="http://freepats.zenvoid.org/freepats-$portVersion.tar.xz"
+SOURCE_URI="https://web.archive.org/web/20240926225032id_/https://freepats.zenvoid.org/freepats-$portVersion.tar.xz
+	http://freepats.zenvoid.org/freepats-$portVersion.tar.xz"
 CHECKSUM_SHA256="500c61782ff4b22de6887c0a32e68dd98b511c4396ddf89e8cab482c7dcea89e"
 SOURCE_DIR="freepats"
 
