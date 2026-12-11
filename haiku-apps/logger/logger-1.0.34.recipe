@@ -1,0 +1,48 @@
+SUMMARY="A viewer for the system log and other log files"
+DESCRIPTION="Logger is a native Haiku application for viewing, following live and \
+filtering the system log (syslog) and other log files. It parses Haiku's syslog, \
+RFC 5424 and BSD syslog lines into columns that can each be sorted and filtered. \
+Lines are color-coded by severity, and a log view can be added to the Desktop as a \
+replicant."
+HOMEPAGE="https://github.com/Druware/Logger"
+COPYRIGHT="2025-2026 Dru Satori @ Druware Software Designs"
+LICENSE="MIT"
+REVISION="1"
+SOURCE_URI="https://github.com/Druware/Logger/archive/refs/tags/v$portVersion.tar.gz"
+CHECKSUM_SHA256="75f1d13b7af7aa8c476f88aa3e8226e0669a6d8da59bd58cfc332e6db5b9e2c3"
+SOURCE_FILENAME="Logger-$portVersion.tar.gz"
+SOURCE_DIR="Logger-$portVersion"
+
+# x86_gcc2: the sources need C++17; the x86 secondary is untested.
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="?x86"
+
+PROVIDES="
+	logger$secondaryArchSuffix = $portVersion
+	app:Logger = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	"
+BUILD_PREREQUIRES="
+	makefile_engine
+	cmd:g++$secondaryArchSuffix
+	cmd:make
+	"
+
+BUILD()
+{
+	make OBJ_DIR=objects $jobArgs
+}
+
+INSTALL()
+{
+	mkdir -p $appsDir $docDir
+	cp objects/Logger $appsDir/
+	cp README.md $docDir/
+	addAppDeskbarSymlink $appsDir/Logger
+}
