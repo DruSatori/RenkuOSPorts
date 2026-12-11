@@ -4,7 +4,7 @@ character classification."
 HOMEPAGE="https://github.com/libhangul/libhangul"
 COPYRIGHT="2004-2021 Hwangjin Choe"
 LICENSE="GNU LGPL v2.1"
-REVISION="2"
+REVISION="3"
 SOURCE_URI="https://github.com/libhangul/libhangul/archive/refs/tags/libhangul-0.1.0.zip"
 CHECKSUM_SHA256="e90fb326167f8d54ba637bf5d1d55cbe9956f6b03a7ae9cb0786037b4a2a487b"
 SOURCE_DIR="libhangul-libhangul-$portVersion"
@@ -39,7 +39,10 @@ BUILD_REQUIRES="
 	devel:libintl
 	"
 BUILD_PREREQUIRES="
+	cmd:aclocal
 	cmd:autoconf
+	cmd:automake
+	cmd:autopoint
 	cmd:gcc
 	cmd:libtoolize
 	cmd:make
@@ -48,7 +51,8 @@ BUILD_PREREQUIRES="
 
 BUILD()
 {
-	sh ./autogen.sh
+	# autogen.sh passes $ACLOCAL_AMFLAGS to aclocal; autopoint puts its macros in m4/
+	ACLOCAL_AMFLAGS="-I m4" sh ./autogen.sh
 	autoupdate
 	runConfigure ./configure --disable-static
 	make $jobArgs
