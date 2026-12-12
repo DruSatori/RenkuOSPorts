@@ -1,0 +1,45 @@
+SUMMARY="Command-line tools for WireGuard VPN tunnels"
+DESCRIPTION="wireguard-tools contains the command-line utilities for configuring \
+and inspecting WireGuard VPN interfaces.
+
+This package installs the wg(8) control utility. The wg-quick script is not \
+included because it does not have a RenkuOS backend yet."
+HOMEPAGE="https://www.wireguard.com/"
+COPYRIGHT="2015-2026 Jason A. Donenfeld"
+LICENSE="GNU GPL v2"
+REVISION="1"
+SOURCE_URI="https://git.zx2c4.com/wireguard-tools/snapshot/wireguard-tools-$portVersion.tar.xz"
+CHECKSUM_SHA256="af459827b80bfd31b83b08077f4b5843acb7d18ad9a33a2ef532d3090f291fbf"
+SOURCE_FILENAME="wireguard-tools-$portVersion.tar.xz"
+
+ARCHITECTURES="x86_64"
+
+PROVIDES="
+	wireguard_tools = $portVersion
+	cmd:wg = $portVersion
+	"
+REQUIRES="
+	haiku
+	wireguard_go
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	"
+BUILD_PREREQUIRES="
+	cmd:gcc
+	cmd:make
+	"
+
+BUILD()
+{
+	cd src
+	make PLATFORM=haiku RUNSTATEDIR=/boot/system/var/run $jobArgs
+}
+
+INSTALL()
+{
+	install -m 0755 -d $binDir $manDir/man8
+	install -m 0755 src/wg $binDir
+	install -m 0644 src/man/wg.8 $manDir/man8
+}
