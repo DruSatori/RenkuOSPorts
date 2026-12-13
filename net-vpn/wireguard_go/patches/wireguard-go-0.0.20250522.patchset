@@ -1,0 +1,1155 @@
+From ecfc5a8d54462e18e13c72173e2623d16d8e25a0 Mon Sep 17 00:00:00 2001
+From: Jordan Whited <jordan@tailscale.com>
+Date: Wed, 20 May 2026 15:43:17 -0700
+Subject: [PATCH 1/6] tun: clear virtioNetHdr when deleting item from
+ tcpGROTable
+
+Otherwise the deleted packet gets written to the TUN fd with an invalid
+virtioNetHdr.
+
+Fixes: 9e2f386 ("conn, device, tun: implement vectorized I/O on Linux")
+Signed-off-by: Jordan Whited <jordan@tailscale.com>
+Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
+---
+ tun/offload_linux.go      | 22 ++++++------------
+ tun/offload_linux_test.go | 48 +++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 55 insertions(+), 15 deletions(-)
+
+diff --git a/tun/offload_linux.go b/tun/offload_linux.go
+index 5f0db06..7cd3206 100644
+--- a/tun/offload_linux.go
++++ b/tun/offload_linux.go
+@@ -608,6 +608,10 @@ func tcpGRO(bufs [][]byte, offset int, pktI int, table *tcpGROTable, isV6 bool)
+ 			case coalesceItemInvalidCSum:
+ 				// delete the item with an invalid csum
+ 				table.deleteAt(item.key, i)
++				// The deleted item will not be re-visited in applyTCPCoalesceAccounting,
++				// so we must zero the virtioNetHdr. clear() is the equivalent of
++				// encoding a zero value virtioNetHdr.
++				clear(bufs[item.bufsIndex][offset-virtioNetHdrLen : offset])
+ 			case coalescePktInvalidCSum:
+ 				// no point in inserting an item that we can't coalesce
+ 				return groResultNoop
+@@ -667,11 +671,7 @@ func applyTCPCoalesceAccounting(bufs [][]byte, offset int, table *tcpGROTable) e
+ 				psum := pseudoHeaderChecksumNoFold(unix.IPPROTO_TCP, srcAddr, dstAddr, uint16(len(pkt)-int(item.iphLen)))
+ 				binary.BigEndian.PutUint16(pkt[hdr.csumStart+hdr.csumOffset:], checksum([]byte{}, psum))
+ 			} else {
+-				hdr := virtioNetHdr{}
+-				err := hdr.encode(bufs[item.bufsIndex][offset-virtioNetHdrLen:])
+-				if err != nil {
+-					return err
+-				}
++				clear(bufs[item.bufsIndex][offset-virtioNetHdrLen : offset])
+ 			}
+ 		}
+ 	}
+@@ -727,11 +727,7 @@ func applyUDPCoalesceAccounting(bufs [][]byte, offset int, table *udpGROTable) e
+ 				psum := pseudoHeaderChecksumNoFold(unix.IPPROTO_UDP, srcAddr, dstAddr, uint16(len(pkt)-int(item.iphLen)))
+ 				binary.BigEndian.PutUint16(pkt[hdr.csumStart+hdr.csumOffset:], checksum([]byte{}, psum))
+ 			} else {
+-				hdr := virtioNetHdr{}
+-				err := hdr.encode(bufs[item.bufsIndex][offset-virtioNetHdrLen:])
+-				if err != nil {
+-					return err
+-				}
++				clear(bufs[item.bufsIndex][offset-virtioNetHdrLen : offset])
+ 			}
+ 		}
+ 	}
+@@ -880,11 +876,7 @@ func handleGRO(bufs [][]byte, offset int, tcpTable *tcpGROTable, udpTable *udpGR
+ 		}
+ 		switch result {
+ 		case groResultNoop:
+-			hdr := virtioNetHdr{}
+-			err := hdr.encode(bufs[i][offset-virtioNetHdrLen:])
+-			if err != nil {
+-				return err
+-			}
++			clear(bufs[i][offset-virtioNetHdrLen : offset])
+ 			fallthrough
+ 		case groResultTableInsert:
+ 			*toWrite = append(*toWrite, i)
+diff --git a/tun/offload_linux_test.go b/tun/offload_linux_test.go
+index d87e636..3101f6d 100644
+--- a/tun/offload_linux_test.go
++++ b/tun/offload_linux_test.go
+@@ -750,3 +750,51 @@ func Test_udpPacketsCanCoalesce(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func Test_handleGRO_invalidItemCsumClearsVirtioNetHdr(t *testing.T) {
++	pkts := [][]byte{
++		flipTCP4Checksum(tcp4Packet(ip4PortA, ip4PortB, header.TCPFlagAck, 100, 1)),
++		tcp4Packet(ip4PortA, ip4PortB, header.TCPFlagAck, 100, 101),
++		tcp4Packet(ip4PortA, ip4PortB, header.TCPFlagAck, 100, 201),
++	}
++	// Poison the virtioNetHdr region of pkts[0] so a missing clear() is detectable.
++	for i := 0; i < virtioNetHdrLen; i++ {
++		pkts[0][i] = 0xAB
++	}
++
++	table := newTCPGROTable()
++	toWrite := make([]int, 0, len(pkts))
++	if err := handleGRO(pkts, virtioNetHdrLen, table, newUDPGROTable(), false, &toWrite); err != nil {
++		t.Fatal(err)
++	}
++
++	// Verify pkts[0] is in toWrite where we expect
++	if toWrite[0] != 0 {
++		t.Fatal("pkts[0] not found in toWrite at expected, zero index")
++	}
++
++	// Verify pkts[0] is not in tcpGROTable
++	if len(table.itemsByFlow) != 1 {
++		t.Fatalf("unexpected tcpGROTable items len: %d", len(table.itemsByFlow))
++	}
++	for _, v := range table.itemsByFlow {
++		if len(v) != 1 {
++			t.Fatalf("unexpected tcpGROItems slice len: %d", len(v))
++		}
++		item := v[0]
++		if item.sentSeq != 101 {
++			t.Fatalf("unexpected starting seq num in tcpGROTable: %d", item.sentSeq)
++		}
++		if item.numMerged != 1 {
++			t.Fatalf("unexpected numMerged in tcpGROTable: %d", item.numMerged)
++		}
++	}
++
++	// pkt 0 is in toWrite and not present in tcpGROTable, so its virtioNetHdr
++	// must have been cleared.
++	for i, b := range pkts[0][:virtioNetHdrLen] {
++		if b != 0 {
++			t.Fatalf("pkts[0] virtioNetHdr[%d] = 0x%x, want 0", i, b)
++		}
++	}
++}
+-- 
+2.43.0
+
+From 2631ce99a06f27120d581611cf125d68bc6aa565 Mon Sep 17 00:00:00 2001
+From: "Jason A. Donenfeld" <Jason@zx2c4.com>
+Date: Tue, 6 Oct 2026 18:45:05 +0200
+Subject: [PATCH 2/6] device: noise: reject response consumption after
+ intermediate initiation
+
+Two threads begin processing the identical response message, received
+twice. The first thread, A, runs. While it's running, the second one, B,
+gets partway through, and during that slow calculation, A completes and
+then also a handshake initiation that's already been queued up runs in
+thread C. The handshake initiation creation succeeds, and sets the state
+back to waiting-for-response, at which point thread B resumes. Thread B
+then copies the state back to the peer, and begins a new session, using
+that state, which is the same session as the one made in thread A.
+
+This seems basically impossible to hit in a meaningful way in practice,
+but ensure that it absolutely cannot happen by comparing the ephemeral
+private key that's on the stack with the latest one that the peer's
+handshake state has.
+
+Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
+---
+ device/noise-protocol.go | 27 ++++++++++++++++++---------
+ 1 file changed, 18 insertions(+), 9 deletions(-)
+
+diff --git a/device/noise-protocol.go b/device/noise-protocol.go
+index 5cf1702..a0aca36 100644
+--- a/device/noise-protocol.go
++++ b/device/noise-protocol.go
+@@ -509,7 +509,7 @@ func (device *Device) CreateMessageResponse(peer *Peer) (*MessageResponse, error
+ 	return &msg, nil
+ }
+ 
+-func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
++func (device *Device) ConsumeMessageResponse(msg *MessageResponse) (peer *Peer) {
+ 	if msg.Type != MessageResponseType {
+ 		return nil
+ 	}
+@@ -523,8 +523,9 @@ func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
+ 	}
+ 
+ 	var (
+-		hash     [blake2s.Size]byte
+-		chainKey [blake2s.Size]byte
++		hash           [blake2s.Size]byte
++		chainKey       [blake2s.Size]byte
++		localEphemeral NoisePrivateKey
+ 	)
+ 
+ 	ok := func() bool {
+@@ -582,6 +583,10 @@ func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
+ 			return false
+ 		}
+ 		mixHash(&hash, &hash, msg.Empty[:])
++
++		// allow unlocking temporarily
++		copy(localEphemeral[:], handshake.localEphemeral[:])
++
+ 		return true
+ 	}()
+ 
+@@ -592,18 +597,22 @@ func (device *Device) ConsumeMessageResponse(msg *MessageResponse) *Peer {
+ 	// update handshake state
+ 
+ 	handshake.mutex.Lock()
+-
+-	handshake.hash = hash
+-	handshake.chainKey = chainKey
+-	handshake.remoteIndex = msg.Sender
+-	handshake.state = handshakeResponseConsumed
++	if handshake.state == handshakeInitiationCreated &&
++		handshake.localEphemeral.Equals(localEphemeral) {
++		handshake.hash = hash
++		handshake.chainKey = chainKey
++		handshake.remoteIndex = msg.Sender
++		handshake.state = handshakeResponseConsumed
++		peer = lookup.peer
++	}
+ 
+ 	handshake.mutex.Unlock()
+ 
+ 	setZero(hash[:])
+ 	setZero(chainKey[:])
++	setZero(localEphemeral[:])
+ 
+-	return lookup.peer
++	return
+ }
+ 
+ /* Derives a new keypair from the current handshake state
+-- 
+2.43.0
+
+From b3bc704ef0ee21a36298601a9e1e5ff90377ac52 Mon Sep 17 00:00:00 2001
+From: "Jason A. Donenfeld" <Jason@zx2c4.com>
+Date: Sun, 25 Oct 2026 00:09:52 +0200
+Subject: [PATCH 3/6] device: don't overflow uint16 when adding v4 header
+ length
+
+Signed-off-by: Jason A. Donenfeld <Jason@zx2c4.com>
+---
+ device/receive.go | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/device/receive.go b/device/receive.go
+index 1392957..6f9d90a 100644
+--- a/device/receive.go
++++ b/device/receive.go
+@@ -490,7 +490,7 @@ func (peer *Peer) RoutineSequentialReceiver(maxBatchSize int) {
+ 					continue
+ 				}
+ 				field := elem.packet[IPv6offsetPayloadLength : IPv6offsetPayloadLength+2]
+-				length := binary.BigEndian.Uint16(field)
++				length := uint32(binary.BigEndian.Uint16(field))
+ 				length += ipv6.HeaderLen
+ 				if int(length) > len(elem.packet) {
+ 					continue
+-- 
+2.43.0
+
+From 58fa74fcce4b302a62148cb0d686e0ddc6d0d843 Mon Sep 17 00:00:00 2001
+From: Janos Szenfner <szenfner@outlook.com>
+Date: Sat, 12 Dec 2026 22:52:38 +0100
+Subject: [PATCH 4/6] ipc: support the unix UAPI socket on Haiku
+
+Haiku uses unix datagram sockets for the userspace WireGuard IPC mechanism. Its writable runtime state directory is below /boot/system/var rather than /var/run.
+
+Split the socket directory into platform-specific files and add a simple Haiku UAPI listener without the Linux inotify or BSD kqueue socket-deletion watches.
+
+Assisted-by: Devin
+Signed-off-by: Janos Szenfner <szenfner@outlook.com>
+---
+ ipc/uapi_haiku.go           | 40 +++++++++++++++++++++++++++++++++++++
+ ipc/uapi_socketdir_haiku.go | 10 ++++++++++
+ ipc/uapi_socketdir_unix.go  | 10 ++++++++++
+ ipc/uapi_unix.go            |  4 ++--
+ 4 files changed, 62 insertions(+), 2 deletions(-)
+ create mode 100644 ipc/uapi_haiku.go
+ create mode 100644 ipc/uapi_socketdir_haiku.go
+ create mode 100644 ipc/uapi_socketdir_unix.go
+
+diff --git a/ipc/uapi_haiku.go b/ipc/uapi_haiku.go
+new file mode 100644
+index 0000000..1973091
+--- /dev/null
++++ b/ipc/uapi_haiku.go
+@@ -0,0 +1,40 @@
++//go:build haiku
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package ipc
++
++import (
++	"net"
++	"os"
++)
++
++type UAPIListener struct {
++	listener net.Listener
++}
++
++func (l *UAPIListener) Accept() (net.Conn, error) {
++	return l.listener.Accept()
++}
++
++func (l *UAPIListener) Close() error {
++	return l.listener.Close()
++}
++
++func (l *UAPIListener) Addr() net.Addr {
++	return l.listener.Addr()
++}
++
++func UAPIListen(name string, file *os.File) (net.Listener, error) {
++	listener, err := net.FileListener(file)
++	if err != nil {
++		return nil, err
++	}
++	if unixListener, ok := listener.(*net.UnixListener); ok {
++		unixListener.SetUnlinkOnClose(true)
++	}
++	return &UAPIListener{listener: listener}, nil
++}
+diff --git a/ipc/uapi_socketdir_haiku.go b/ipc/uapi_socketdir_haiku.go
+new file mode 100644
+index 0000000..323db9e
+--- /dev/null
++++ b/ipc/uapi_socketdir_haiku.go
+@@ -0,0 +1,10 @@
++//go:build haiku
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package ipc
++
++const platformSocketDirectory = "/boot/system/var/run/wireguard"
+diff --git a/ipc/uapi_socketdir_unix.go b/ipc/uapi_socketdir_unix.go
+new file mode 100644
+index 0000000..5d6487d
+--- /dev/null
++++ b/ipc/uapi_socketdir_unix.go
+@@ -0,0 +1,10 @@
++//go:build linux || darwin || freebsd || openbsd
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2017-2025 WireGuard LLC. All Rights Reserved.
++ */
++
++package ipc
++
++const platformSocketDirectory = "/var/run/wireguard"
+diff --git a/ipc/uapi_unix.go b/ipc/uapi_unix.go
+index dcce167..138e871 100644
+--- a/ipc/uapi_unix.go
++++ b/ipc/uapi_unix.go
+@@ -1,4 +1,4 @@
+-//go:build linux || darwin || freebsd || openbsd
++//go:build linux || darwin || freebsd || openbsd || haiku
+ 
+ /* SPDX-License-Identifier: MIT
+  *
+@@ -26,7 +26,7 @@ const (
+ 
+ // socketDirectory is variable because it is modified by a linker
+ // flag in wireguard-android.
+-var socketDirectory = "/var/run/wireguard"
++var socketDirectory = platformSocketDirectory
+ 
+ func sockPath(iface string) string {
+ 	return fmt.Sprintf("%s/%s.sock", socketDirectory, iface)
+-- 
+2.43.0
+
+From da26218ab692f905525879a2071a73379266f369 Mon Sep 17 00:00:00 2001
+From: Janos Szenfner <szenfner@outlook.com>
+Date: Sat, 12 Dec 2026 22:52:38 +0100
+Subject: [PATCH 5/6] tun: add a Haiku raw-IP tunnel backend
+
+Haiku tunnel devices are numbered /dev/tun/N nodes carrying raw IPv4 or IPv6 packets. They do not use the four-byte link-layer header used by several other Unix tunnel drivers.
+
+Implement the Haiku device mapping, raw packet reads and writes, MTU ioctls, and polling-based interface up/down/MTU events. Haiku ioctl takes an explicit argument-size parameter, so add the small amd64 syscall wrapper needed to invoke it correctly.
+
+Assisted-by: Devin
+Signed-off-by: Janos Szenfner <szenfner@outlook.com>
+---
+ tun/haiku_ioctl_amd64.go |  33 +++++
+ tun/haiku_ioctl_amd64.s  |   6 +
+ tun/tun_haiku.go         | 306 +++++++++++++++++++++++++++++++++++++++
+ 3 files changed, 345 insertions(+)
+ create mode 100644 tun/haiku_ioctl_amd64.go
+ create mode 100644 tun/haiku_ioctl_amd64.s
+ create mode 100644 tun/tun_haiku.go
+
+diff --git a/tun/haiku_ioctl_amd64.go b/tun/haiku_ioctl_amd64.go
+new file mode 100644
+index 0000000..d6d14f7
+--- /dev/null
++++ b/tun/haiku_ioctl_amd64.go
+@@ -0,0 +1,33 @@
++//go:build haiku && amd64
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package tun
++
++import (
++	"syscall"
++	"unsafe"
++)
++
++type haikuSyscallFunc uintptr
++
++// Haiku's ioctl takes an explicit argument-size parameter. The generic
++// three-argument syscall forms cannot represent that calling convention.
++//
++//go:cgo_import_dynamic libc_ioctl ioctl "libroot.so"
++//go:linkname libc_ioctl libc_ioctl
++var libc_ioctl haikuSyscallFunc
++
++func haikuSysvicall6(fn, nargs, a1, a2, a3, a4, a5, a6 uintptr) (r1, r2 uintptr, err syscall.Errno)
++
++func haikuIoctlPtrSize(fd int, request uint, argument unsafe.Pointer, size uintptr) error {
++	_, _, errno := haikuSysvicall6(uintptr(unsafe.Pointer(&libc_ioctl)), 4,
++		uintptr(fd), uintptr(request), uintptr(argument), size, 0, 0)
++	if errno != 0 {
++		return errno
++	}
++	return nil
++}
+diff --git a/tun/haiku_ioctl_amd64.s b/tun/haiku_ioctl_amd64.s
+new file mode 100644
+index 0000000..6678ffc
+--- /dev/null
++++ b/tun/haiku_ioctl_amd64.s
+@@ -0,0 +1,6 @@
++//go:build haiku && amd64
++
++#include "textflag.h"
++
++TEXT ·haikuSysvicall6(SB),NOSPLIT,$0-88
++	JMP syscall·sysvicall6(SB)
+diff --git a/tun/tun_haiku.go b/tun/tun_haiku.go
+new file mode 100644
+index 0000000..e8aef31
+--- /dev/null
++++ b/tun/tun_haiku.go
+@@ -0,0 +1,306 @@
++//go:build haiku && amd64
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package tun
++
++import (
++	"fmt"
++	"io"
++	"os"
++	"strconv"
++	"strings"
++	"sync"
++	"time"
++	"unsafe"
++
++	"golang.org/x/sys/unix"
++)
++
++const (
++	haikuIfNameSize = 32
++	haikuIfreqSize  = 88
++
++	haikuSIOCGIFFLAGS = 8907
++	haikuSIOCGIFMTU   = 8922
++	haikuSIOCSIFMTU   = 8923
++	haikuSOCKCLOEXEC  = 0x00080000
++)
++
++type haikuIfreq struct {
++	Name  [haikuIfNameSize]byte
++	Value int32
++	_     [haikuIfreqSize - haikuIfNameSize - 4]byte
++}
++
++type NativeTun struct {
++	logicalName   string
++	interfaceName string
++	tunFile       *os.File
++	events        chan Event
++	errors        chan error
++	shutdown      chan struct{}
++	closeOnce     sync.Once
++}
++
++func haikuTUNNames(name string) (logicalName, interfaceName, devicePath string, err error) {
++	var number string
++	logicalName = name
++
++	switch {
++	case strings.HasPrefix(name, "tun/"):
++		number = strings.TrimPrefix(name, "tun/")
++		logicalName = "tun" + number
++	case strings.HasPrefix(name, "tun"):
++		number = strings.TrimPrefix(name, "tun")
++	case strings.HasPrefix(name, "wg"):
++		number = strings.TrimPrefix(name, "wg")
++	default:
++		return "", "", "", fmt.Errorf("unsupported Haiku tunnel name %q (use tunN, tun/N, or wgN)", name)
++	}
++
++	if number == "" {
++		return "", "", "", fmt.Errorf("Haiku tunnel name %q has no device number", name)
++	}
++	if _, err := strconv.ParseUint(number, 10, 32); err != nil {
++		return "", "", "", fmt.Errorf("invalid Haiku tunnel device number in %q", name)
++	}
++
++	interfaceName = "tun/" + number
++	return logicalName, interfaceName, "/dev/" + interfaceName, nil
++}
++
++func haikuLogicalName(fileName string) string {
++	name := strings.TrimPrefix(fileName, "/dev/")
++	if strings.HasPrefix(name, "tun/") {
++		return "tun" + strings.TrimPrefix(name, "tun/")
++	}
++	return name
++}
++
++func haikuControlSocket() (int, error) {
++	return unix.Socket(unix.AF_INET, unix.SOCK_DGRAM|haikuSOCKCLOEXEC, 0)
++}
++
++func haikuIfreqName(ifreq *haikuIfreq, name string) error {
++	if len(name) >= len(ifreq.Name) {
++		return fmt.Errorf("interface name %q too long", name)
++	}
++	copy(ifreq.Name[:], name)
++	return nil
++}
++
++func haikuInterfaceControl(interfaceName string, request uint, ifreq *haikuIfreq) error {
++	if err := haikuIfreqName(ifreq, interfaceName); err != nil {
++		return err
++	}
++
++	fd, err := haikuControlSocket()
++	if err != nil {
++		return err
++	}
++	defer unix.Close(fd)
++
++	return haikuIoctlPtrSize(fd, request, unsafe.Pointer(ifreq), haikuIfreqSize)
++}
++
++func haikuInterfaceStatus(interfaceName string) (up bool, mtu int, err error) {
++	var ifreq haikuIfreq
++	if err = haikuInterfaceControl(interfaceName, haikuSIOCGIFFLAGS, &ifreq); err != nil {
++		return false, 0, err
++	}
++	up = ifreq.Value&1 != 0 // IFF_UP
++
++	ifreq.Value = 0
++	if err = haikuInterfaceControl(interfaceName, haikuSIOCGIFMTU, &ifreq); err != nil {
++		return false, 0, err
++	}
++	return up, int(ifreq.Value), nil
++}
++
++func (tun *NativeTun) routineStatusListener() {
++	defer close(tun.events)
++
++	up, mtu, err := haikuInterfaceStatus(tun.interfaceName)
++	if err == nil && up {
++		tun.events <- EventUp
++	}
++
++	ticker := time.NewTicker(time.Second)
++	defer ticker.Stop()
++
++	lastUp := up
++	lastMTU := mtu
++	for {
++		select {
++		case <-tun.shutdown:
++			return
++		case <-ticker.C:
++		}
++
++		currentUp, currentMTU, err := haikuInterfaceStatus(tun.interfaceName)
++		if err != nil {
++			select {
++			case tun.errors <- err:
++			default:
++			}
++			continue
++		}
++		if currentUp != lastUp {
++			if currentUp {
++				tun.events <- EventUp
++			} else {
++				tun.events <- EventDown
++			}
++			lastUp = currentUp
++		}
++		if currentMTU != lastMTU {
++			tun.events <- EventMTUUpdate
++			lastMTU = currentMTU
++		}
++	}
++}
++
++// CreateTUN creates a Device with the provided name and MTU.
++func CreateTUN(name string, mtu int) (Device, error) {
++	logicalName, interfaceName, devicePath, err := haikuTUNNames(name)
++	if err != nil {
++		return nil, err
++	}
++
++	file, err := os.OpenFile(devicePath, os.O_RDWR, 0)
++	if err != nil {
++		if os.IsNotExist(err) {
++			return nil, fmt.Errorf("CreateTUN(%q) failed; %s does not exist (create the interface first with 'ifconfig %s up')", name, devicePath, interfaceName)
++		}
++		return nil, err
++	}
++
++	if err := unix.SetNonblock(int(file.Fd()), true); err != nil {
++		file.Close()
++		return nil, err
++	}
++
++	device, err := createHaikuTUNFromFile(file, mtu, logicalName, interfaceName)
++	if err != nil {
++		file.Close()
++		return nil, err
++	}
++	return device, nil
++}
++
++// CreateTUNFromFile creates a Device from an os.File with the provided MTU.
++func CreateTUNFromFile(file *os.File, mtu int) (Device, error) {
++	logicalName, interfaceName, _, err := haikuTUNNames(haikuLogicalName(file.Name()))
++	if err != nil {
++		return nil, err
++	}
++	return createHaikuTUNFromFile(file, mtu, logicalName, interfaceName)
++}
++
++// CreateTUNFromFileAndName creates a Device from an os.File and a logical
++// interface name. Haiku cannot recover the interface name from the tunnel
++// descriptor alone, which matters when the descriptor is inherited.
++func CreateTUNFromFileAndName(file *os.File, mtu int, name string) (Device, error) {
++	logicalName, interfaceName, _, err := haikuTUNNames(name)
++	if err != nil {
++		return nil, err
++	}
++	return createHaikuTUNFromFile(file, mtu, logicalName, interfaceName)
++}
++
++func createHaikuTUNFromFile(file *os.File, mtu int, logicalName, interfaceName string) (Device, error) {
++	tun := &NativeTun{
++		logicalName:   logicalName,
++		interfaceName: interfaceName,
++		tunFile:       file,
++		events:        make(chan Event, 10),
++		errors:        make(chan error, 1),
++		shutdown:      make(chan struct{}),
++	}
++
++	if err := unix.SetNonblock(int(file.Fd()), true); err != nil {
++		return nil, err
++	}
++	if err := tun.setMTU(mtu); err != nil {
++		return nil, err
++	}
++
++	go tun.routineStatusListener()
++	return tun, nil
++}
++
++func (tun *NativeTun) Name() (string, error) {
++	return tun.logicalName, nil
++}
++
++func (tun *NativeTun) File() *os.File {
++	return tun.tunFile
++}
++
++func (tun *NativeTun) Events() <-chan Event {
++	return tun.events
++}
++
++func (tun *NativeTun) Read(bufs [][]byte, sizes []int, offset int) (int, error) {
++	select {
++	case err := <-tun.errors:
++		return 0, err
++	default:
++	}
++
++	if len(bufs) == 0 || offset >= len(bufs[0]) {
++		return 0, io.ErrShortBuffer
++	}
++	n, err := tun.tunFile.Read(bufs[0][offset:])
++	if err != nil {
++		return 0, err
++	}
++	sizes[0] = n
++	return 1, nil
++}
++
++func (tun *NativeTun) Write(bufs [][]byte, offset int) (int, error) {
++	for i, buf := range bufs {
++		if offset >= len(buf) {
++			return i, io.ErrShortBuffer
++		}
++		if _, err := tun.tunFile.Write(buf[offset:]); err != nil {
++			return i, err
++		}
++	}
++	return len(bufs), nil
++}
++
++func (tun *NativeTun) Close() error {
++	var err error
++	tun.closeOnce.Do(func() {
++		close(tun.shutdown)
++		err = tun.tunFile.Close()
++	})
++	return err
++}
++
++func (tun *NativeTun) setMTU(mtu int) error {
++	var ifreq haikuIfreq
++	ifreq.Value = int32(mtu)
++	if err := haikuInterfaceControl(tun.interfaceName, haikuSIOCSIFMTU, &ifreq); err != nil {
++		return fmt.Errorf("failed to set MTU on %s: %w", tun.interfaceName, err)
++	}
++	return nil
++}
++
++func (tun *NativeTun) MTU() (int, error) {
++	var ifreq haikuIfreq
++	if err := haikuInterfaceControl(tun.interfaceName, haikuSIOCGIFMTU, &ifreq); err != nil {
++		return 0, fmt.Errorf("failed to get MTU on %s: %w", tun.interfaceName, err)
++	}
++	return int(ifreq.Value), nil
++}
++
++func (tun *NativeTun) BatchSize() int {
++	return 1
++}
+-- 
+2.43.0
+
+From f0d1c7ac9e4cb75127ddcfca3886b71126790a2e Mon Sep 17 00:00:00 2001
+From: Janos Szenfner <szenfner@outlook.com>
+Date: Sat, 12 Dec 2026 22:52:38 +0100
+Subject: [PATCH 6/6] conn: use directly polled UDP sockets on Haiku
+
+The Haiku Go runtime currently cannot reliably cancel or time out pending network reads, so closing a net.UDPConn can deadlock while a receive goroutine is active. wireguard-go routinely rebinds its UDP sockets when listen_port is configured, making the generic net-based bind unusable.
+
+Add a small Haiku bind implementation using non-blocking sockets, recvfrom/sendto, and rwcancel poll cancellation. It supports IPv4 and IPv6 UDP sockets while retaining the standard single-packet receive semantics.
+
+Assisted-by: Devin
+Signed-off-by: Janos Szenfner <szenfner@outlook.com>
+---
+ conn/bind_haiku.go    | 344 ++++++++++++++++++++++++++++++++++++++++++
+ conn/default.go       |   2 +-
+ conn/default_haiku.go |  10 ++
+ 3 files changed, 355 insertions(+), 1 deletion(-)
+ create mode 100644 conn/bind_haiku.go
+ create mode 100644 conn/default_haiku.go
+
+diff --git a/conn/bind_haiku.go b/conn/bind_haiku.go
+new file mode 100644
+index 0000000..cac50a2
+--- /dev/null
++++ b/conn/bind_haiku.go
+@@ -0,0 +1,344 @@
++//go:build haiku
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package conn
++
++import (
++	"errors"
++	"fmt"
++	"net"
++	"net/netip"
++	"strconv"
++	"sync"
++	"sync/atomic"
++	"syscall"
++
++	"golang.org/x/sys/unix"
++	"golang.zx2c4.com/wireguard/rwcancel"
++)
++
++const (
++	haikuSockCloexec  = 0x00080000
++	haikuSockNonblock = 0x00040000
++)
++
++// Haiku's Go runtime support does not yet reliably cancel pending network
++// reads when a net.UDPConn is closed. Use direct non-blocking sockets and the
++// same poll-based cancellation mechanism as the TUN backend instead.
++type HaikuBind struct {
++	mu   sync.Mutex
++	ipv4 *haikuUDPSocket
++	ipv6 *haikuUDPSocket
++}
++
++type haikuUDPSocket struct {
++	fd     int
++	fdmu   sync.RWMutex
++	cancel *rwcancel.RWCancel
++	closed atomic.Bool
++}
++
++func NewHaikuBind() Bind {
++	return &HaikuBind{}
++}
++
++func haikuSocketAddress(domain, port int) unix.Sockaddr {
++	if domain == unix.AF_INET {
++		return &unix.SockaddrInet4{Port: port}
++	}
++	return &unix.SockaddrInet6{Port: port}
++}
++
++func haikuSocketPort(sa unix.Sockaddr) (int, error) {
++	switch addr := sa.(type) {
++	case *unix.SockaddrInet4:
++		return addr.Port, nil
++	case *unix.SockaddrInet6:
++		return addr.Port, nil
++	default:
++		return 0, fmt.Errorf("unexpected socket address type %T", sa)
++	}
++}
++
++func openHaikuUDPSocket(domain, port int) (*haikuUDPSocket, int, error) {
++	fd, err := unix.Socket(domain, unix.SOCK_DGRAM|haikuSockCloexec|haikuSockNonblock, 0)
++	if err != nil {
++		return nil, 0, err
++	}
++	closeOnError := func(err error) (*haikuUDPSocket, int, error) {
++		unix.Close(fd)
++		return nil, 0, err
++	}
++
++	unix.CloseOnExec(fd)
++	if err := unix.SetNonblock(fd, true); err != nil {
++		return closeOnError(err)
++	}
++	_ = unix.SetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_RCVBUF, socketBufferSize)
++	_ = unix.SetsockoptInt(fd, unix.SOL_SOCKET, unix.SO_SNDBUF, socketBufferSize)
++	if domain == unix.AF_INET6 {
++		if err := unix.SetsockoptInt(fd, unix.IPPROTO_IPV6, unix.IPV6_V6ONLY, 1); err != nil {
++			return closeOnError(err)
++		}
++	}
++	if err := unix.Bind(fd, haikuSocketAddress(domain, port)); err != nil {
++		return closeOnError(err)
++	}
++	sa, err := unix.Getsockname(fd)
++	if err != nil {
++		return closeOnError(err)
++	}
++	actualPort, err := haikuSocketPort(sa)
++	if err != nil {
++		return closeOnError(err)
++	}
++	cancel, err := rwcancel.NewRWCancel(fd)
++	if err != nil {
++		return closeOnError(err)
++	}
++	return &haikuUDPSocket{fd: fd, cancel: cancel}, actualPort, nil
++}
++
++func (s *HaikuBind) Open(uport uint16) ([]ReceiveFunc, uint16, error) {
++	s.mu.Lock()
++	defer s.mu.Unlock()
++
++	if s.ipv4 != nil || s.ipv6 != nil {
++		return nil, 0, ErrBindAlreadyOpen
++	}
++
++	var v4conn, v6conn *haikuUDPSocket
++	var port int
++	var err error
++	tries := 0
++
++again:
++	port = int(uport)
++	var v4port, v6port int
++	v4conn, v4port, err = openHaikuUDPSocket(unix.AF_INET, port)
++	if err != nil && !errors.Is(err, syscall.EAFNOSUPPORT) {
++		return nil, 0, err
++	}
++	if err != nil {
++		v4conn = nil
++	} else {
++		port = v4port
++	}
++
++	v6conn, v6port, err = openHaikuUDPSocket(unix.AF_INET6, port)
++	if uport == 0 && errors.Is(err, syscall.EADDRINUSE) && tries < 100 {
++		if v4conn != nil {
++			v4conn.close()
++		}
++		tries++
++		goto again
++	}
++	if err != nil && !errors.Is(err, syscall.EAFNOSUPPORT) {
++		if v4conn != nil {
++			v4conn.close()
++		}
++		return nil, 0, err
++	}
++	if err != nil {
++		v6conn = nil
++	} else if v4conn == nil {
++		port = v6port
++	}
++	if v4conn == nil && v6conn == nil {
++		return nil, 0, syscall.EAFNOSUPPORT
++	}
++
++	var fns []ReceiveFunc
++	if v4conn != nil {
++		s.ipv4 = v4conn
++		fns = append(fns, makeReceiveHaikuIP(v4conn))
++	}
++	if v6conn != nil {
++		s.ipv6 = v6conn
++		fns = append(fns, makeReceiveHaikuIP(v6conn))
++	}
++	return fns, uint16(port), nil
++}
++
++func (s *haikuUDPSocket) close() error {
++	s.closed.Store(true)
++	err := s.cancel.Cancel()
++	s.fdmu.Lock()
++	closeErr := unix.Close(s.fd)
++	s.fd = -1
++	s.fdmu.Unlock()
++	s.cancel.Close()
++	if err != nil {
++		return err
++	}
++	return closeErr
++}
++
++func (s *HaikuBind) Close() error {
++	s.mu.Lock()
++	v4conn := s.ipv4
++	v6conn := s.ipv6
++	s.ipv4 = nil
++	s.ipv6 = nil
++	s.mu.Unlock()
++
++	var err1, err2 error
++	if v4conn != nil {
++		err1 = v4conn.close()
++	}
++	if v6conn != nil {
++		err2 = v6conn.close()
++	}
++	if err1 != nil {
++		return err1
++	}
++	return err2
++}
++
++func (s *HaikuBind) SetMark(mark uint32) error {
++	return nil
++}
++
++func (s *HaikuBind) ParseEndpoint(text string) (Endpoint, error) {
++	addrPort, err := netip.ParseAddrPort(text)
++	if err != nil {
++		return nil, err
++	}
++	return &StdNetEndpoint{AddrPort: addrPort}, nil
++}
++
++func (s *HaikuBind) BatchSize() int {
++	return 1
++}
++
++func haikuSockaddrFromEndpoint(endpoint *StdNetEndpoint) (unix.Sockaddr, int, error) {
++	addr := endpoint.DstIP()
++	port := int(endpoint.Port())
++	if addr.Is4() && !addr.Is4In6() {
++		ip := addr.Unmap().As4()
++		return &unix.SockaddrInet4{Port: port, Addr: ip}, unix.AF_INET, nil
++	}
++	if addr.Is6() {
++		ip := addr.As16()
++		sa := &unix.SockaddrInet6{Port: port, Addr: ip}
++		if zone := addr.Zone(); zone != "" {
++			zoneID, err := strconv.ParseUint(zone, 10, 32)
++			if err != nil {
++				return nil, 0, fmt.Errorf("IPv6 zone %q is not a numeric interface index", zone)
++			}
++			sa.ZoneId = uint32(zoneID)
++		}
++		return sa, unix.AF_INET6, nil
++	}
++	return nil, 0, syscall.EAFNOSUPPORT
++}
++
++func (s *HaikuBind) Send(bufs [][]byte, endpoint Endpoint) error {
++	stdEndpoint, ok := endpoint.(*StdNetEndpoint)
++	if !ok {
++		return ErrWrongEndpointType
++	}
++	sa, domain, err := haikuSockaddrFromEndpoint(stdEndpoint)
++	if err != nil {
++		return err
++	}
++
++	s.mu.Lock()
++	var conn *haikuUDPSocket
++	if domain == unix.AF_INET {
++		conn = s.ipv4
++	} else {
++		conn = s.ipv6
++	}
++	s.mu.Unlock()
++	if conn == nil {
++		return syscall.EAFNOSUPPORT
++	}
++
++	for _, buf := range bufs {
++		for {
++			conn.fdmu.RLock()
++			fd := conn.fd
++			if fd >= 0 {
++				err = unix.Sendto(fd, buf, 0, sa)
++			} else {
++				err = net.ErrClosed
++			}
++			conn.fdmu.RUnlock()
++			if err == nil {
++				break
++			}
++			if conn.closed.Load() {
++				return net.ErrClosed
++			}
++			if err != syscall.EAGAIN && err != syscall.EINTR {
++				return err
++			}
++			if !conn.cancel.ReadyWrite() {
++				return net.ErrClosed
++			}
++		}
++	}
++	return nil
++}
++
++func endpointFromHaikuSockaddr(sa unix.Sockaddr) (Endpoint, error) {
++	switch addr := sa.(type) {
++	case *unix.SockaddrInet4:
++		return &StdNetEndpoint{AddrPort: netip.AddrPortFrom(netip.AddrFrom4(addr.Addr), uint16(addr.Port))}, nil
++	case *unix.SockaddrInet6:
++		ip := netip.AddrFrom16(addr.Addr)
++		if addr.ZoneId != 0 {
++			ip = ip.WithZone(strconv.FormatUint(uint64(addr.ZoneId), 10))
++		}
++		return &StdNetEndpoint{AddrPort: netip.AddrPortFrom(ip, uint16(addr.Port))}, nil
++	default:
++		return nil, fmt.Errorf("unexpected UDP source address type %T", sa)
++	}
++}
++
++func makeReceiveHaikuIP(conn *haikuUDPSocket) ReceiveFunc {
++	return func(bufs [][]byte, sizes []int, eps []Endpoint) (int, error) {
++		if len(bufs) == 0 {
++			return 0, errors.New("no receive buffers")
++		}
++		for {
++			if conn.closed.Load() {
++				return 0, net.ErrClosed
++			}
++			conn.fdmu.RLock()
++			fd := conn.fd
++			var n int
++			var sa unix.Sockaddr
++			var err error
++			if fd >= 0 {
++				n, sa, err = unix.Recvfrom(fd, bufs[0], 0)
++			} else {
++				err = net.ErrClosed
++			}
++			conn.fdmu.RUnlock()
++			if err == nil {
++				endpoint, err := endpointFromHaikuSockaddr(sa)
++				if err != nil {
++					return 0, err
++				}
++				sizes[0] = n
++				eps[0] = endpoint
++				return 1, nil
++			}
++			if conn.closed.Load() {
++				return 0, net.ErrClosed
++			}
++			if err != syscall.EAGAIN && err != syscall.EINTR {
++				return 0, err
++			}
++			if !conn.cancel.ReadyRead() {
++				return 0, net.ErrClosed
++			}
++		}
++	}
++}
+diff --git a/conn/default.go b/conn/default.go
+index 2ce1579..4bf251f 100644
+--- a/conn/default.go
++++ b/conn/default.go
+@@ -1,4 +1,4 @@
+-//go:build !windows
++//go:build !windows && !haiku
+ 
+ /* SPDX-License-Identifier: MIT
+  *
+diff --git a/conn/default_haiku.go b/conn/default_haiku.go
+new file mode 100644
+index 0000000..f91401d
+--- /dev/null
++++ b/conn/default_haiku.go
+@@ -0,0 +1,10 @@
++//go:build haiku
++
++/* SPDX-License-Identifier: MIT
++ *
++ * Copyright (C) 2026 RenkuOS contributors. All Rights Reserved.
++ */
++
++package conn
++
++func NewDefaultBind() Bind { return NewHaikuBind() }
+-- 
+2.43.0
+
