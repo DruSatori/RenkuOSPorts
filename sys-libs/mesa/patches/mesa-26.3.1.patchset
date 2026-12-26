@@ -7786,3 +7786,42 @@ index 689f688f..21d88080 100644
 -- 
 2.54.0 (Apple Git-157)
 
+From feb52a45b92ffaf425b24b395d0783d20ff3b82d Mon Sep 17 00:00:00 2001
+From: Alexander von Gluck IV <alex@terarocket.io>
+Date: Tue, 8 Dec 2026 15:49:30 +0000
+Subject: [PATCH 15/15] frontend/hgl: Zero st_visual before passing to hgl
+
+Assisted-by: LLM
+Part-of: <https://gitlab.freedesktop.org/mesa/mesa/-/merge_requests/47212>
+
+Backport of upstream Mesa 1b7dfc3d56f4 (main, 2026-12-09; not in a
+release yet) to 26.3.1. On RenkuOS this is the cause of llvmpipe
+drawing every primitive one row low on EGL window and pbuffer surfaces:
+the uninitialized sample count made the framebuffer count as
+multisampled, and llvmpipe then rasterized without the half-pixel
+centre offset.
+
+(cherry picked from commit 1b7dfc3d56f45fedf0c2c76cf12c6804b3c45e49)
+---
+ src/gallium/frontends/hgl/hgl.c | 5 +++++
+ 1 file changed, 5 insertions(+)
+
+diff --git a/src/gallium/frontends/hgl/hgl.c b/src/gallium/frontends/hgl/hgl.c
+index 9aa2836..0141925 100644
+--- a/src/gallium/frontends/hgl/hgl.c
++++ b/src/gallium/frontends/hgl/hgl.c
+@@ -291,6 +291,11 @@ hgl_get_st_visual(struct st_visual* visual, ulong options)
+ 
+ 	assert(visual);
+ 
++	/* The callers pass uninitialized storage; initialize every field so
++	 * buffer_mask and samples don't contain stack garbage.
++	 */
++	memset(visual, 0, sizeof(*visual));
++
+ 	// Determine color format
+ 	if ((options & HGL_INDEX) != 0) {
+ 		// Index color
+-- 
+2.54.0 (Apple Git-157)
+
