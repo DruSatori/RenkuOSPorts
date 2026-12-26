@@ -1,0 +1,93 @@
+SUMMARY="Native client for Spotify and Tidal"
+DESCRIPTION="Brube2000 is a native music player for Spotify, with a beta \
+support for Tidal. It talks to the services directly, without a web view.
+
+Features:
+- Search, artist and album pages, liked songs and playlists
+- A play queue that survives restarts, repeat and shuffle
+- Synchronized lyrics with a full screen karaoke mode
+- A visualizer with a dancer, also as a replicant for the Desktop
+- Output to the system mixer or to a node of the Media Kit
+- Optional remote control with the hey command
+
+A Spotify Premium account is required to play from Spotify, and a Tidal \
+subscription to play from Tidal. Spotify refuses to play the songs of some \
+accounts with programs other than its own.
+
+Brube2000 is not affiliated with Spotify AB or Tidal."
+HOMEPAGE="https://github.com/atomozero/Brube2000"
+COPYRIGHT="2026 atomozero"
+LICENSE="MIT"
+REVISION="1"
+srcGitRev="bcd7c50dad6c543f3f6421386c557625c7e7be64"
+SOURCE_URI="$HOMEPAGE/archive/$srcGitRev.tar.gz"
+CHECKSUM_SHA256="3301bf26470bff9462a50e547454b951e87d29467e58472c19dae6270f1c63ab"
+SOURCE_FILENAME="brube2000-$portVersion.tar.gz"
+SOURCE_DIR="Brube2000-$srcGitRev"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+USER_SETTINGS_FILES="
+	settings/Brube2000 directory
+	"
+
+PROVIDES="
+	brube2000$secondaryArchSuffix = $portVersion
+	app:Brube2000 = $portVersion
+	app:Brube2000Dancer = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	lib:libcrypto$secondaryArchSuffix >= 3
+	lib:libFLAC$secondaryArchSuffix
+	lib:libjpeg$secondaryArchSuffix
+	lib:libogg$secondaryArchSuffix
+	lib:libprotobuf$secondaryArchSuffix
+	lib:libssl$secondaryArchSuffix >= 3
+	lib:libvorbis$secondaryArchSuffix
+	lib:libvorbisfile$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	devel:libcrypto$secondaryArchSuffix >= 3
+	devel:libFLAC$secondaryArchSuffix
+	devel:libjpeg$secondaryArchSuffix
+	devel:libogg$secondaryArchSuffix
+	devel:libprotobuf$secondaryArchSuffix
+	devel:libssl$secondaryArchSuffix >= 3
+	devel:libvorbis$secondaryArchSuffix
+	devel:libvorbisfile$secondaryArchSuffix
+	"
+BUILD_PREREQUIRES="
+	cmd:g++$secondaryArchSuffix
+	cmd:make
+	cmd:protoc$secondaryArchSuffix
+	"
+
+BUILD()
+{
+	# build-app.sh links these objects, but does not make them
+	mkdir -p build src/proto
+	for name in authentication keyexchange mercury metadata; do
+		protoc --proto_path=proto --cpp_out=src/proto proto/$name.proto
+		g++ -O2 -std=c++17 -Isrc -c src/proto/$name.pb.cc \
+			-o build/$name.pb.o
+	done
+
+	sh build-app.sh
+}
+
+INSTALL()
+{
+	mkdir -p $appsDir/Brube2000
+	cp Brube2000 Brube2000Dancer $appsDir/Brube2000
+
+	addAppDeskbarSymlink $appsDir/Brube2000/Brube2000
+}
+
+TEST()
+{
+	make test
+}
