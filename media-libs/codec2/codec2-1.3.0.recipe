@@ -1,0 +1,76 @@
+SUMMARY="Speech codec for very low bit rates"
+DESCRIPTION="Codec 2 is an open source speech codec for communication quality \
+speech between 700 and 3200 bit/s. Its main uses are digital voice over HF and \
+VHF radio, and voice messages on links with a very low bandwidth.
+
+The library also contains the FreeDV API: OFDM, FSK and FDMDV modems with \
+error correction for digital voice and data over radio."
+HOMEPAGE="https://github.com/drowe67/codec2"
+COPYRIGHT="2009-2026 David Rowe and the Codec 2 contributors"
+LICENSE="GNU LGPL v2.1"
+REVISION="1"
+SOURCE_URI="$HOMEPAGE/archive/refs/tags/$portVersion.tar.gz"
+CHECKSUM_SHA256="dce41072b0ae047c2037bdbeb5237e9ca7a7ac2738723a20f8f872f052123ff5"
+SOURCE_FILENAME="codec2-$portVersion.tar.gz"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+libVersion="$(echo $portVersion | cut -d. -f1-2)"
+libVersionCompat="$libVersion compat >= $libVersion"
+
+PROVIDES="
+	codec2$secondaryArchSuffix = $portVersion
+	lib:libcodec2$secondaryArchSuffix = $libVersionCompat
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	"
+
+PROVIDES_devel="
+	codec2${secondaryArchSuffix}_devel = $portVersion
+	devel:libcodec2$secondaryArchSuffix = $libVersionCompat
+	"
+REQUIRES_devel="
+	codec2$secondaryArchSuffix == $portVersion base
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	"
+BUILD_PREREQUIRES="
+	cmd:cmake
+	cmd:gcc$secondaryArchSuffix
+	cmd:make
+	"
+
+defineDebugInfoPackage codec2$secondaryArchSuffix \
+	"$libDir/libcodec2.so.$libVersion"
+
+PATCH()
+{
+	# the CMake package has to name the directory of the headers
+	sed -i "s,INSTALL_INTERFACE:include/,INSTALL_INTERFACE:$relativeIncludeDir/," \
+		src/CMakeLists.txt
+}
+
+BUILD()
+{
+	cmake -B build -S . -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+		$cmakeDirArgs
+
+	# only the library is installed, not the many test programs
+	make -C build $jobArgs codec2
+}
+
+INSTALL()
+{
+	make -C build install/fast
+
+	prepareInstalledDevelLib libcodec2
+	fixPkgconfig
+
+	packageEntries devel \
+		$developDir \
+		$libDir/cmake
+}
