@@ -6,7 +6,7 @@ for SMB READ/WRITE commands as well as compounded commands."
 HOMEPAGE="https://github.com/sahlberg/libsmb2"
 COPYRIGHT="2020 Ronnie Sahlberg"
 LICENSE="GNU LGPL v2.1"
-REVISION="1"
+REVISION="2"
 SOURCE_URI="https://github.com/sahlberg/libsmb2/archive/refs/tags/v${portVersion}.tar.gz"
 CHECKSUM_SHA256="b4d1b13bc07adc68379a72f723b9032a950afd62fed7f2aa3e57f3421406da11"
 PATCHES="libsmb2-$portVersion.patchset"
@@ -50,10 +50,11 @@ defineDebugInfoPackage libsmb2$secondaryArchSuffix \
 
 BUILD()
 {
-	cmake -B build -S . \
+	cmake -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -B build -S . \
 		-DCMAKE_BUILD_TYPE=RelWithDebInfo \
 		-DCMAKE_C_FLAGS="-DB_USE_POSITIVE_POSIX_ERRORS" \
 		-DCMAKE_EXE_LINKER_FLAGS="-lposix_error_mapper -lnetwork" \
+		-DCMAKE_SHARED_LINKER_FLAGS="-lnetwork" \
 		-DINSTALL_CMAKE_DIR=$libDir/cmake \
 		-DINSTALL_LIB_DIR=$libDir \
 		-DINSTALL_INC_DIR=$includeDir \

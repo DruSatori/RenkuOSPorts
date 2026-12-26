@@ -42,3 +42,91 @@ index abc9b59..9023d6e 100644
 -- 
 2.30.2
 
+From 379dd25213b37facedbda84e9c62bf44a778f610 Mon Sep 17 00:00:00 2001
+From: atomozero <bernardi.andrea@gmail.com>
+Date: Sat, 26 Dec 2026 15:21:18 +0100
+Subject: [PATCH] Accept both signs of errno
+
+The positive errno constants never matched the negative errno of a program
+that is not linked with posix_error_mapper. The first connect() then failed
+with "Operation now in progress".
+---
+ lib/socket.c | 23 +++++++++++++++++------
+ 1 file changed, 17 insertions(+), 6 deletions(-)
+
+diff --git a/lib/socket.c b/lib/socket.c
+index 123fb5d..5e2c997 100644
+--- a/lib/socket.c
++++ b/lib/socket.c
+@@ -74,6 +74,15 @@
+ #include "portable-endian.h"
+ #include <errno.h>
+ 
++#ifdef __HAIKU__
++/* The errno constants are positive here (B_USE_POSITIVE_POSIX_ERRORS), but the
++ * errors of the system are negative, unless the program was linked with
++ * posix_error_mapper. A library can't know which, so accept both. */
++#define POSITIVE_ERROR(e) ((e) < 0 ? -(e) : (e))
++#else
++#define POSITIVE_ERROR(e) (e)
++#endif
++
+ #if !defined(PS2_IOP_PLATFORM)
+ #include <fcntl.h>
+ #endif
+@@ -247,7 +256,8 @@ smb2_write_to_socket(struct smb2_context *smb2)
+ 
+                 count = writev(smb2->fd, tmpiov, niov);
+                 if (count == -1) {
+-                        if (errno == EAGAIN || errno == EWOULDBLOCK) {
++                        if (POSITIVE_ERROR(errno) == EAGAIN
++                            || POSITIVE_ERROR(errno) == EWOULDBLOCK) {
+                                 return 0;
+                         }
+                         smb2_set_error(smb2, "Error when writing to "
+@@ -324,7 +334,7 @@ read_more_data:
+                 int err = WSAGetLastError();
+                 if (err == WSAEINTR || err == WSAEWOULDBLOCK) {
+ #else
+-                int err = errno;
++                int err = POSITIVE_ERROR(errno);
+                 if (err == EINTR || err == EAGAIN) {
+ #endif
+                         return 0;
+@@ -730,7 +740,8 @@ smb2_service_fd(struct smb2_context *smb2, int fd, int revents)
+                 }
+ 
+                 if (smb2->connect_cb) {
+-                        smb2->connect_cb(smb2, err, NULL, smb2->connect_data);
++                        smb2->connect_cb(smb2, POSITIVE_ERROR(err),
++                                         NULL, smb2->connect_data);
+                         smb2->connect_cb = NULL;
+                 }
+                 ret = -1;
+@@ -767,7 +778,7 @@ smb2_service_fd(struct smb2_context *smb2, int fd, int revents)
+                                                 strerror(err), err);
+                         }
+                         if (smb2->connect_cb) {
+-                                smb2->connect_cb(smb2, err,
++                                smb2->connect_cb(smb2, POSITIVE_ERROR(err),
+                                                  NULL, smb2->connect_data);
+                                 smb2->connect_cb = NULL;
+                         }
+@@ -894,7 +905,7 @@ connect_async_ai(struct smb2_context *smb2, const struct addrinfo *ai, int *fd_o
+ 
+         if (connect(fd, (struct sockaddr *)&ss, socksize) != 0
+ #ifndef _MSC_VER
+-                  && errno != EINPROGRESS) {
++                  && POSITIVE_ERROR(errno) != EINPROGRESS) {
+ #else
+                   && WSAGetLastError() != WSAEWOULDBLOCK) {
+ #endif
+@@ -1050,7 +1061,7 @@ smb2_connect_async(struct smb2_context *smb2, const char *server,
+                         return -ENOMEM;
+ #ifdef EAI_SYSTEM /* Not available in MSVC */
+                     case EAI_SYSTEM:
+-                        return -errno;
++                        return -POSITIVE_ERROR(errno);
+ #endif
+                     default:
+                         return -EINVAL;
