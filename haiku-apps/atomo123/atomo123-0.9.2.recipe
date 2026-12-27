@@ -23,7 +23,7 @@ LICENSE="MIT
 	Sum-It"
 REVISION="1"
 SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion.tar.gz"
-CHECKSUM_SHA256="de29f83e51bfa38ac95450b1254a79c99592e20ea2fa8087b861707e198be4e6"
+CHECKSUM_SHA256="bae0136cfb3d257e74363306d8abaafcee0ce1e4c86fc39c3698c508368d4144"
 SOURCE_FILENAME="atomo123-$portVersion.tar.gz"
 SOURCE_DIR="Atomo123-$portVersion"
 
