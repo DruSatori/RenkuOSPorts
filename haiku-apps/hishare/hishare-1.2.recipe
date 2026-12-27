@@ -22,13 +22,12 @@ LICENSE="Public Domain
 	libsanta
 	BSD (3-clause)
 	Zlib"
-# higher than the 1.2-2 package of the project's own releases
+# the releases of the project count the revisions too: this is 1.2-3
 REVISION="3"
-srcGitRev="33d5b4a78342ca0d5527988a52c06e38263ed5e7"
-SOURCE_URI="$HOMEPAGE/archive/$srcGitRev.tar.gz"
-CHECKSUM_SHA256="682a6ff103fbb93f94ca4362b53da44b248fc1588cc77a291851b5957835efb5"
-SOURCE_FILENAME="hishare-$portVersion-$srcGitRev.tar.gz"
-SOURCE_DIR="HiShare-$srcGitRev"
+SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion-3.tar.gz"
+CHECKSUM_SHA256="b7f44a68bd9c1e10238ce8e1e720e2747ceeaa082d67c8d3cbb994c094dcab07"
+SOURCE_FILENAME="hishare-$portVersion-3.tar.gz"
+SOURCE_DIR="HiShare-$portVersion-3"
 
 ARCHITECTURES="all !x86_gcc2"
 SECONDARY_ARCHITECTURES="x86"
