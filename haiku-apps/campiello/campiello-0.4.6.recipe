@@ -1,0 +1,104 @@
+SUMMARY="Network neighborhood: Windows shares, SFTP and home devices"
+DESCRIPTION="Campiello lists the computers and devices of the local network \
+and opens each of them with a double click.
+
+- Windows shared folders and SFTP servers, mounted as volumes. Shares open to \
+everyone are mounted without asking for a login
+- File sharing between computers that run Campiello, with their attributes
+- FTP, WebDAV, NFS, AFP, DAAP and VNC servers
+- IPP and eSCL printers and scanners
+- Chromecast (also the screen and the sound of this computer), AirPlay, Fire \
+TV, Spotify Connect
+- Philips Hue, Shelly, ESPHome, Daikin, Lutron, HomeKit, Matter, Alexa, eero \
+and UPS devices. Of some it only shows the information they publish
+
+Two background programs start at login: campiello_daemon announces this \
+computer on the local network and shares the folder ~/Desktop/Condivisa with \
+the computers you accept, and campiello_shelly_logd records the power used by \
+the Shelly plugs you opened.
+
+Only one Windows server and one SFTP server can be mounted at a time. \
+Unmounting such a volume has crashed the system in the past: save your work \
+first."
+HOMEPAGE="https://github.com/atomozero/Campiello"
+COPYRIGHT="2026 atomozero
+	2019 Gerasim Troeglazov"
+LICENSE="MIT"
+REVISION="1"
+srcGitRev="83415fb2489d3bde87d2f408dba094d5cf5d0790"
+SOURCE_URI="$HOMEPAGE/archive/$srcGitRev.tar.gz"
+CHECKSUM_SHA256="07b7db5c7d36e8a3d3ac590e883d76db845f1f79f9a75ed3c77fcd24b92b6f41"
+SOURCE_FILENAME="campiello-$portVersion-$srcGitRev.tar.gz"
+SOURCE_DIR="Campiello-$srcGitRev"
+
+ARCHITECTURES="all !x86_gcc2"
+
+# the parts, each one a package of its own in the project's releases
+addOns="afp airplay alexa cast daap daikin eero escl esphome firetv ftp \
+	homekit hue ipp lutron matter nfs nut shelly smb spotify vnc webdav"
+
+PROVIDES="
+	campiello = $portVersion
+	campiello_complete = $portVersion
+	app:campiello_won = $portVersion
+	cmd:campiello_daemon = $portVersion
+	cmd:campiello_shelly_logd = $portVersion
+	"
+REPLACES="campiello_complete"
+for i in $addOns; do
+	REPLACES+=" campiello_$i"
+done
+REQUIRES="
+	haiku
+	userland_fs
+	lib:libcrypto >= 3
+	lib:libcurl
+	lib:libopus
+	lib:libsmb2
+	lib:libssh2
+	lib:libssl >= 3
+	lib:libvpx
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	userland_fs
+	devel:libcrypto >= 3
+	devel:libcurl
+	devel:libopus
+	devel:libsmb2
+	devel:libssh2
+	devel:libssl >= 3
+	devel:libvpx
+	"
+BUILD_PREREQUIRES="
+	cmd:gcc
+	cmd:make
+	"
+
+BUILD()
+{
+	export CXXFLAGS="-std=c++17 -O2 -pthread"
+	for i in . $addOns; do
+		# this also makes a package, but only its stage folder is used
+		make -C packaging/$i $jobArgs ARCH=$targetArchitecture package
+	done
+}
+
+INSTALL()
+{
+	for i in . $addOns; do
+		rm -f packaging/$i/stage/.PackageInfo
+		cp -r packaging/$i/stage/* $prefix
+	done
+
+	mkdir -p $docDir
+	cp README.md optional/icons/ATTRIBUTION $docDir
+
+	addAppDeskbarSymlink $appsDir/campiello_won "Campiello"
+}
+
+TEST()
+{
+	make $jobArgs check
+}
