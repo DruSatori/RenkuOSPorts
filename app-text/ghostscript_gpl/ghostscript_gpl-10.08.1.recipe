@@ -135,6 +135,7 @@ BUILD()
 		$(findpaths B_FIND_PATH_FONTS_DIRECTORY otfonts) \
 		$(findpaths B_FIND_PATH_FONTS_DIRECTORY psfonts) \
 		$(findpaths B_FIND_PATH_FONTS_DIRECTORY ttfonts) \
+		$(findpaths B_FIND_PATH_FONTS_DIRECTORY type1/gsfonts) \
 		$(findpaths B_FIND_PATH_FONTS_DIRECTORY X11)
 	do
 		FONTPATH="$FONTPATH${FONTPATH:+:}$path"
