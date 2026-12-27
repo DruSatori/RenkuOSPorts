@@ -1,0 +1,96 @@
+SUMMARY="Native spreadsheet that reads and writes Excel and ODS files"
+DESCRIPTION="Atomo123 is a native spreadsheet. It opens and saves the files of \
+Microsoft Excel (XLS and XLSX) and of LibreOffice (ODS), and CSV files, with \
+translators that other programs can use too.
+
+Features:
+- Several sheets, named ranges, data validation and conditional formatting
+- Charts and pivot tables
+- Goal seek, scenarios and what-if tables
+- Sheets and files protected with a password
+- A subset of VBA macros, which run only after asking
+- An interface in eleven languages
+
+A sample file is in the File menu.
+
+This product includes software developed by Hekkelman Programmatuur B.V. The \
+calculation engine comes from Sum-It, their spreadsheet for BeOS."
+HOMEPAGE="https://github.com/atomozero/Atomo123"
+COPYRIGHT="2026 Andrea Bernardi
+	1996-2000 Hekkelman Programmatuur B.V.
+	1999-2000 Tim Vernum"
+LICENSE="MIT
+	Sum-It"
+REVISION="1"
+SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion.tar.gz"
+CHECKSUM_SHA256="de29f83e51bfa38ac95450b1254a79c99592e20ea2fa8087b861707e198be4e6"
+SOURCE_FILENAME="atomo123-$portVersion.tar.gz"
+SOURCE_DIR="Atomo123-$portVersion"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+PROVIDES="
+	atomo123$secondaryArchSuffix = $portVersion
+	app:Atomo123 = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	lib:libcrypto$secondaryArchSuffix >= 3
+	lib:libexpat$secondaryArchSuffix
+	lib:libGL$secondaryArchSuffix
+	lib:libGLU$secondaryArchSuffix
+	lib:libz$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	devel:libcrypto$secondaryArchSuffix >= 3
+	devel:libexpat$secondaryArchSuffix
+	devel:libGL$secondaryArchSuffix
+	devel:libGLU$secondaryArchSuffix
+	devel:libz$secondaryArchSuffix
+	"
+BUILD_PREREQUIRES="
+	cmd:g++$secondaryArchSuffix
+	cmd:make
+	"
+
+BUILD()
+{
+	# as in the makefiles, but without -g
+	export CXXFLAGS="-std=gnu++17 -Wall -O2 -fPIC -MMD -MP"
+
+	mkdir -p engine/obj
+	make -C engine $jobArgs
+
+	for name in csv xls xlsx ods; do
+		make -C translators/$name
+	done
+
+	make -C ui $jobArgs
+}
+
+INSTALL()
+{
+	mkdir -p $appsDir $addOnsDir/Translators
+	cp ui/Atomo123 $appsDir
+	cp translators/csv/CsvTranslator translators/xls/XlsTranslator \
+		translators/xlsx/XlsxTranslator translators/ods/OdsTranslator \
+		$addOnsDir/Translators
+
+	# the program looks for its sample file in this directory
+	mkdir -p $documentationDir/Atomo123
+	cp packaging/Financial_Sample_CdA.ascd $documentationDir/Atomo123
+
+	addAppDeskbarSymlink $appsDir/Atomo123
+}
+
+TEST()
+{
+	make -C engine test test-functions
+	make -C ui test test-ascd-book
+	for name in csv xls xlsx ods; do
+		make -C translators/$name test
+	done
+}
