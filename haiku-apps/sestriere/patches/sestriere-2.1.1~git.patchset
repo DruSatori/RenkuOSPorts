@@ -1,0 +1,134 @@
+From 13b1c4a941e500fb97cda485424b81a28f78e24f Mon Sep 17 00:00:00 2001
+From: atomozero <bernardi.andrea@gmail.com>
+Date: Sun, 27 Dec 2026 02:25:20 +0100
+Subject: [PATCH] MainWindow: let the first contact be used, open wide enough
+
+Without a channel in the list the first contact has the index 0, which was
+taken for "no contact": a message to it disappeared without a word.
+
+The minimum width of the panels was fixed and smaller than their contents
+need, so the split view cut them off: the Send button and one's own
+messages were not visible.
+---
+ src/MainWindow.cpp | 28 ++++++++++++++++++++--------
+ 1 file changed, 20 insertions(+), 8 deletions(-)
+
+diff --git a/src/MainWindow.cpp b/src/MainWindow.cpp
+index ec4e49c..51ac13f 100644
+--- a/src/MainWindow.cpp
++++ b/src/MainWindow.cpp
+@@ -34,6 +34,7 @@
+ #include <NodeInfo.h>
+ #include <Path.h>
+ #include <Roster.h>
++#include <Screen.h>
+ #include <ScrollView.h>
+ #include <SplitView.h>
+ #include <StringItem.h>
+@@ -440,6 +441,14 @@ MainWindow::MainWindow()
+ 	// Do NOT load at startup — avoids showing contacts from other companions.
+ 
+ 	SetSizeLimits(500, B_SIZE_UNLIMITED, 350, B_SIZE_UNLIMITED);
++
++	// Open wide enough for the panels; what they need depends on the font.
++	float width = 2 * fMainSplit->SplitterSize();
++	for (int32 i = 0; i < fMainSplit->CountChildren(); i++)
++		width += fMainSplit->ChildAt(i)->MinSize().width + 1;
++	width = min_c(width, BScreen(this).Frame().Width() - 20);
++	if (width > Bounds().Width())
++		ResizeTo(width, Bounds().Height());
+ 	CenterOnScreen();
+ 
+ 	// Install lightweight Deskbar tray add-on if not already present
+@@ -686,7 +695,6 @@ MainWindow::_BuildUI()
+ 	// Sidebar with search + filters + contact list + device footer
+ 	BView* sidebar = new BView("sidebar", 0);
+ 	sidebar->SetViewUIColor(B_PANEL_BACKGROUND_COLOR);
+-	sidebar->SetExplicitMinSize(BSize(180, B_SIZE_UNSET));
+ 	sidebar->SetExplicitPreferredSize(BSize(220, B_SIZE_UNSET));
+ 	BLayoutBuilder::Group<>(sidebar, B_VERTICAL, 0)
+ 		.AddGroup(B_HORIZONTAL, 0)
+@@ -705,6 +713,9 @@ MainWindow::_BuildUI()
+ 			.Add(fSidebarDeviceLabel)
+ 		.End()
+ 	.End();
++	// The split view cuts off what does not fit into the minimum size
++	sidebar->SetExplicitMinSize(
++		BSize(max_c(180, sidebar->MinSize().width), B_SIZE_UNSET));
+ 
+ 	// === RIGHT SIDE: Chat Area ===
+ 
+@@ -856,7 +867,6 @@ MainWindow::_BuildUI()
+ 	// Chat panel (header + search bar + messages + admin toolbar + input)
+ 	BView* chatPanel = new BView("chat_panel", 0);
+ 	chatPanel->SetViewUIColor(B_DOCUMENT_BACKGROUND_COLOR);
+-	chatPanel->SetExplicitMinSize(BSize(200, B_SIZE_UNSET));
+ 	BLayoutBuilder::Group<>(chatPanel, B_VERTICAL, 0)
+ 		.Add(fChatHeader)
+ 		.Add(fSearchBar)
+@@ -868,6 +878,8 @@ MainWindow::_BuildUI()
+ 	// Hide search bar and admin toolbar initially
+ 	fSearchBar->Hide();
+ 	fAdminToolbar->Hide();
++	chatPanel->SetExplicitMinSize(
++		BSize(max_c(200, chatPanel->MinSize().width), B_SIZE_UNSET));
+ 
+ 	// Hide chat header initially — info panel shows the contact name
+ 	fChatHeader->Hide();
+@@ -1624,7 +1636,7 @@ MainWindow::MessageReceived(BMessage* message)
+ 		{
+ 			// Show trace path window for selected contact
+ 			ContactInfo* contact = NULL;
+-			if (fSelectedContact > 0) {  // Not channel (index 0)
++			if (fSelectedContact >= 0) {
+ 				ContactItem* item = dynamic_cast<ContactItem*>(
+ 					fContactList->ItemAt(fSelectedContact));
+ 				if (item != NULL && !item->IsChannel()) {
+@@ -3532,7 +3544,7 @@ MainWindow::MessageReceived(BMessage* message)
+ 				_LogMessage("ERROR", "Not connected");
+ 				break;
+ 			}
+-			if (fSelectedContact <= 0) {
++			if (fSelectedContact < 0) {
+ 				_LogMessage("WARN", "Select a contact first");
+ 				break;
+ 			}
+@@ -3626,7 +3638,7 @@ MainWindow::MessageReceived(BMessage* message)
+ 		case MSG_SHOW_LOGIN:
+ 		{
+ 			ContactInfo* contact = NULL;
+-			if (fSelectedContact > 0) {
++			if (fSelectedContact >= 0) {
+ 				ContactItem* item = dynamic_cast<ContactItem*>(
+ 					fContactList->ItemAt(fSelectedContact));
+ 				if (item != NULL && !item->IsChannel())
+@@ -3672,7 +3684,7 @@ MainWindow::MessageReceived(BMessage* message)
+ 		case MSG_SHOW_EXPORT_CONTACT:
+ 		{
+ 			ContactInfo* contact = NULL;
+-			if (fSelectedContact > 0) {
++			if (fSelectedContact >= 0) {
+ 				ContactItem* item = dynamic_cast<ContactItem*>(
+ 					fContactList->ItemAt(fSelectedContact));
+ 				if (item != NULL && !item->IsChannel())
+@@ -4647,7 +4659,7 @@ MainWindow::_SendTextMessage(const char* text)
+ 		return;
+ 	}
+ 
+-	if (fSelectedContact <= 0) {
++	if (fSelectedContact < 0) {
+ 		_LogMessage("ERROR", "No contact selected");
+ 		return;
+ 	}
+@@ -8175,7 +8187,7 @@ MainWindow::_UpdateContactList()
+ 	uint8 savedKey[kPubKeyPrefixSize] = {};
+ 	bool hadContactSelected = false;
+ 
+-	if (fSelectedContact > 0 && !fSendingToChannel) {
++	if (fSelectedContact >= 0 && !fSendingToChannel) {
+ 		ContactItem* sel = dynamic_cast<ContactItem*>(
+ 			fContactList->ItemAt(fSelectedContact));
+ 		if (sel != NULL && !sel->IsChannel()) {
+-- 
+2.39.5
+
