@@ -1,22 +1,48 @@
 From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
 From: RenkuOS Contributors <dev@renkuos.org>
 Date: Mon, 28 Dec 2026 10:40:00 +0100
-Subject: [PATCH] Link libnetwork instead of libpthread on Haiku
+Subject: [PATCH] Haiku portability: libnetwork/libbsd, _BSD_SOURCE, and TCP keepalive guards
 
-On Haiku/RenkuOS, POSIX threads are built into libroot (there is no
-separate libpthread), while sockets and getifaddrs live in libnetwork.
+On Haiku/RenkuOS, POSIX threads are built into libroot (no separate
+libpthread), sockets live in libnetwork, getifaddrs requires _BSD_SOURCE
+and libbsd, and TCP_KEEPINTVL/TCP_KEEPCNT are not defined.
 ---
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -59,6 +59,9 @@
+      message ( STATUS "define GST_MACOS" )
+ endif()
+ 
++if ( HAIKU )
++  add_definitions( -D_BSD_SOURCE )
++endif()
+ add_executable( uxplay uxplay.cpp )
+ target_link_libraries( uxplay renderers airplay )
+ if (DBUS_FOUND)
 --- a/lib/CMakeLists.txt
 +++ b/lib/CMakeLists.txt
-@@ -73,6 +73,11 @@
+@@ -73,6 +73,13 @@
                           wsock32
  			 iphlpapi
                           ws2_32 )
 +elseif( HAIKU )
++  add_definitions( -D_BSD_SOURCE )
 +  target_link_libraries( airplay PUBLIC
 +          network
++          bsd
 +          playfair
 +          llhttp )
  else()
    target_link_libraries( airplay PUBLIC
            pthread
+--- a/lib/raop_rtp_mirror.c
++++ b/lib/raop_rtp_mirror.c
+@@ -280,7 +280,7 @@
+                            "raop_rtp_mirror could not set stream socket keepalive time %d %s", sock_err, SOCKET_ERROR_STRING(sock_err));
+             }
+ /* OpenBSD does not have these options.  */
+-#ifndef __OpenBSD__
++#if !defined(__OpenBSD__) && !defined(__HAIKU__)
+             option = 10;
+             if (setsockopt(stream_fd, SOL_TCP, TCP_KEEPINTVL, CAST &option, sizeof(option)) < 0) {
+                 int sock_err = SOCKET_GET_ERROR();
