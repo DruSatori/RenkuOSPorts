@@ -64,3 +64,15 @@ and libbsd, and TCP_KEEPINTVL/TCP_KEEPCNT are not defined.
          free(httpd->connections);
          free(httpd);
      }
+--- a/uxplay.cpp
++++ b/uxplay.cpp
+@@ -1911,6 +1911,9 @@
+ }
+ 
+ static int register_dnssd() {
++    if (getenv("UXPLAY_NO_DNSSD") != NULL) {
++        return 0;
++    }
+     int dnssd_error;
+     uint64_t features;
+     
