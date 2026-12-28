@@ -11,7 +11,7 @@ LICENSE="
 	Public Domain
 	BSD (3-clause)
 	"
-REVISION="1"
+REVISION="2"
 SOURCE_URI="https://data.iana.org/time-zones/releases/tzdb-$portVersion.tar.lz"
 CHECKSUM_SHA256="ffad46a04c8d1624197056630af475a35f3556d0887f028ac1bd33b7d47dc653"
 SOURCE_DIR="tzdb-$portVersion"
