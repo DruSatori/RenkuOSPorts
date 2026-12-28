@@ -5,13 +5,15 @@ chat program of BeOS, and works with the same servers and with its users.
 Features:
 - Live queries: new files that match appear as soon as they are shared
 - Attributes of the shared files, as in Tracker
-- Resumable downloads and several transfers at once
+- Resumable downloads, also of one file from several users at once
+- Encrypted transfers between users of HiShare 1.3 or later
 - Chat, also private, on several servers at the same time
 - Colors that follow the light or dark theme of the system
 
 The files in ~/HiShare/shared are visible to the other users of the server. \
-Transfers are not encrypted. By default HiShare asks the router to forward a \
-port to this computer; the settings can turn this off."
+Transfers with older versions and with BeShare are not encrypted, and neither \
+is the chat. By default HiShare asks the router to forward a port to this \
+computer; the settings can turn this off."
 HOMEPAGE="https://github.com/atomozero/HiShare"
 COPYRIGHT="1999-2012 Jeremy Friesner
 	2000-2013 Meyer Sound Laboratories Inc.
@@ -22,12 +24,11 @@ LICENSE="Public Domain
 	libsanta
 	BSD (3-clause)
 	Zlib"
-# the releases of the project count the revisions too: this is 1.2-3
-REVISION="3"
-SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion-3.tar.gz"
-CHECKSUM_SHA256="b7f44a68bd9c1e10238ce8e1e720e2747ceeaa082d67c8d3cbb994c094dcab07"
-SOURCE_FILENAME="hishare-$portVersion-3.tar.gz"
-SOURCE_DIR="HiShare-$portVersion-3"
+REVISION="1"
+SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion.tar.gz"
+CHECKSUM_SHA256="e9a76b40245947267bce49c7f7e288db8ba6b068abe2df135d58df7ec10499ef"
+SOURCE_FILENAME="hishare-$portVersion.tar.gz"
+SOURCE_DIR="HiShare-$portVersion"
 
 ARCHITECTURES="all !x86_gcc2"
 SECONDARY_ARCHITECTURES="x86"
@@ -38,10 +39,14 @@ PROVIDES="
 	"
 REQUIRES="
 	haiku$secondaryArchSuffix
+	lib:libcrypto$secondaryArchSuffix
+	lib:libssl$secondaryArchSuffix
 	"
 
 BUILD_REQUIRES="
 	haiku${secondaryArchSuffix}_devel
+	devel:libcrypto$secondaryArchSuffix >= 3
+	devel:libssl$secondaryArchSuffix >= 3
 	"
 BUILD_PREREQUIRES="
 	cmd:gcc$secondaryArchSuffix
