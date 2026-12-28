@@ -11,24 +11,27 @@ HOMEPAGE="https://codeberg.org/haiku/haikuwebkit/src/branch/haiku-webkit2"
 COPYRIGHT="1998-2026 Apple Inc., Google Inc., Sony, Samsung, Igalia, et al"
 LICENSE="GNU LGPL v2
 	GNU LGPL v2.1
+	BSD (2-clause)
 	MIT"
 REVISION="1"
-# DruSatori/RenkuWebKit commit 3927ff536ca8eced442c178df67ae0dc2b2d43bf (renku/main)
-# (2026-12-12): the haiku-webkit2 port merged onto upstream WebKit main
+# DruSatori/RenkuWebKit commit c280f405f9d822eea38110f418ae14ca1e269ca8 (renku/main)
+# (2026-12-28): the haiku-webkit2 port merged onto upstream WebKit main
 # cc3435889706 (627.1.10), with the RenkuOS fixes as commits on top, so there
-# is no patchset. Over git20261209 it paints with fewer app_server round trips
-# and builds with WebKit's own allocator (libpas) instead of libroot malloc,
-# which also turns the DFG JIT back on. The tarball holds only what the build reads,
-# like Haiku's own WebKit release tarballs, is published as a release asset of
-# DruSatori/RenkuWebKit under the tag rk-main-20261212, and was made with
+# is no patchset. Over git20261212 it adds content blockers and user scripts to
+# the BWebPage API (for Kite's Shields), WOFF2 web fonts and a notification when
+# a web process ends, and fixes media stalls, leaks, a crash on plus.espn.com
+# and web processes that stayed behind after their tab was closed. The tarball
+# holds only what the build reads, like Haiku's own WebKit release tarballs, is
+# published as a release asset of DruSatori/RenkuWebKit under the tag
+# rk-main-20261228, and was made with
 #   git archive --format=tar.gz --prefix=haikuwebkit/ $srcGitRev \
 #     CMakeLists.txt Configurations README.markdown Source Tools
-srcGitRev="3927ff536ca8eced442c178df67ae0dc2b2d43bf"
-SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261212/haikuwebkit2-627.1.10.git20261212.tar.gz"
-CHECKSUM_SHA256="b5269dea0528b8b98e8997efb4b9f50ead2bba72bcf2a5fe59c0fd60edc52053"
+srcGitRev="c280f405f9d822eea38110f418ae14ca1e269ca8"
+SOURCE_URI="https://github.com/DruSatori/RenkuWebKit/releases/download/rk-main-20261228/haikuwebkit2-627.1.10.git20261228.tar.gz"
+CHECKSUM_SHA256="b659bf0497370c0cfae4733c27fbed2786c4eaf2848743d4b0607bec2d5fbe7f"
 SOURCE_DIR="haikuwebkit"
 
-ARCHITECTURES="?x86_64 ?arm64"
+ARCHITECTURES="x86_64 arm64"
 
 PROVIDES="
 	haikuwebkit2 = $portVersion
@@ -56,6 +59,11 @@ REQUIRES="
 	lib:libxslt
 	lib:libz
 	"
+# Built with clang since git20261227; the C++ code of Kite before 0.2.0 was built
+# with GCC, and the two must not be mixed in one process.
+CONFLICTS="
+	kite < 0.2.0
+	"
 
 BUILD_REQUIRES="
 	haiku_devel
@@ -79,13 +87,18 @@ BUILD_REQUIRES="
 	devel:libxslt
 	devel:libz
 	"
+# clang, lld and the llvm tools by package name, not cmd:clang >= 21: all three
+# must be of one major version, and 21 is the one this source is tested with.
+# GCC provides crtbegin, libgcc and the libstdc++ headers for clang.
 BUILD_PREREQUIRES="
+	llvm21
+	llvm21_clang
+	llvm21_lld
 	cmd:bison
 	cmd:cmake >= 4.3
 	cmd:flex
 	cmd:gcc
 	cmd:gperf
-	cmd:llvm_ar
 	cmd:m4
 	cmd:make
 	cmd:ninja
@@ -110,18 +123,24 @@ BUILD()
 	# WebAssembly stay off. WebKitLegacy is not built (ENABLE_WEBKIT_LEGACY is
 	# off on Haiku). DT_RELR packing is off by default on Haiku
 	# (Source/cmake/OptionsCommon.cmake): runtime_loader does not apply it.
+	# The toolchain file picks clang, lld (with Haiku's segment layout) and the
+	# llvm tools; despite its name it has nothing specific to x86_64. The other
+	# clang flags are in Source/cmake/OptionsHaiku.cmake.
+	# -O2 instead of CMake's -O3: that is what the clang builds were tested with.
 	cmake -S . -B WebKitBuild/Release -G Ninja \
+		-DCMAKE_TOOLCHAIN_FILE="$sourceDir/Tools/haiku/clang-x86_64.cmake" \
+		-DHAIKU_CLANG_ROOT="`finddir B_SYSTEM_DIRECTORY`" \
 		-DPORT=Haiku \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_PREFIX="$webkit2Dir" \
 		-DCMAKE_INSTALL_RPATH='$ORIGIN/../lib' \
 		-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON \
-		-DCMAKE_CXX_FLAGS='-ftrack-macro-expansion=0 --param ggc-min-expand=10' \
+		-DCMAKE_C_FLAGS_RELEASE='-O2 -DNDEBUG' \
+		-DCMAKE_CXX_FLAGS_RELEASE='-O2 -DNDEBUG' \
 		-DENABLE_C_LOOP=OFF -DENABLE_JIT=ON -DENABLE_DFG_JIT=ON \
 		-DENABLE_FTL_JIT=OFF -DENABLE_SAMPLING_PROFILER=OFF \
 		-DENABLE_WEBASSEMBLY=OFF
-	# Memory: haiku devs report ~32 GB needed at full parallelism; the build VM has 24 GB.
-	ninja -C WebKitBuild/Release -j6
+	ninja -C WebKitBuild/Release $jobArgs
 }
 
 INSTALL()

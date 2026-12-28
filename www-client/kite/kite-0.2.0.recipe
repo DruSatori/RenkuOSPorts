@@ -3,21 +3,24 @@ DESCRIPTION="Kite is a fork of WebPositive, the Haiku web browser, that runs \
 on the WebKit2 (multi-process) Haiku port of the haikuwebkit2 package: \
 pages load in a separate WebProcess, and the network in a NetworkProcess.
 Kite keeps WebPositive's interface: tabs, bookmarks, history, downloads, \
-URL completion and saved passwords. This is an alpha release."
+URL completion and saved passwords, and adds Shields, which block ads and \
+trackers. This is an alpha release."
 HOMEPAGE="https://github.com/DruSatori/Kite"
 COPYRIGHT="1991-2000 Be Incorporated
 	2007-2026 Haiku, Inc. and the WebPositive authors
 	2026 Dru Satori, Druware Software Designs"
+# MPL v2.0: src/shields/ShieldsFilters.* and data/shields/scriptlets.js, see NOTICE.md
 LICENSE="MIT
 	BSD (2-clause)
+	MPL v2.0
 	Open Tracker License"
-REVISION="2"
-srcGitRev="dcaf1c9aa99a808d854cccb71a0a14b542eaa610"
+REVISION="1"
+srcGitRev="fb7e8744a9bf2ee158936b0d6660fb73d097f485"
 SOURCE_URI="https://github.com/DruSatori/Kite/archive/$srcGitRev.tar.gz"
-CHECKSUM_SHA256="c371437cb74663aa8f45a382bede8d153ff13ab8c254e6d01c2b69954fc6106b"
+CHECKSUM_SHA256="efb18ad0e1b3153e16da2606304c47241ab88249f23508f9b3c8901d6837ff8a"
 SOURCE_DIR="Kite-$srcGitRev"
 
-ARCHITECTURES="?x86_64 ?arm64"
+ARCHITECTURES="x86_64 arm64"
 
 PROVIDES="
 	kite = $portVersion
@@ -25,15 +28,21 @@ PROVIDES="
 	"
 REQUIRES="
 	haiku
-	# "~git" sorts before the plain version, so the full one is needed here.
-	haikuwebkit2 >= 627.1.10~git20261207
+	# The first haikuwebkit2 built with clang, like Kite: GCC- and clang-built
+	# WebKit code must not be mixed in one process. "~git" sorts before the plain
+	# version, so the full one is needed here.
+	haikuwebkit2 >= 627.1.10~git20261227
 	"
 
 BUILD_REQUIRES="
 	haiku_devel
-	haikuwebkit2
+	haikuwebkit2 >= 627.1.10~git20261227
 	"
+# The same compiler as haikuwebkit2; GCC provides crtbegin, libgcc and the
+# libstdc++ headers.
 BUILD_PREREQUIRES="
+	llvm21_clang
+	llvm21_lld
 	makefile_engine
 	cmd:gcc
 	cmd:make
@@ -44,18 +53,21 @@ BUILD()
 {
 	# The Makefile's WEBKIT2_* defaults are the haikuwebkit2 package layout
 	# (apps/HaikuWebKit2), and Kite gets an rpath to its lib directory.
-	make $jobArgs
-	make bindcatalogs
+	make $jobArgs CC=clang CXX=clang++
+	make bindcatalogs CC=clang CXX=clang++
 }
 
 INSTALL()
 {
-	make install INSTALL_DIR=$appsDir/Kite
+	make install CC=clang CXX=clang++ INSTALL_DIR=$appsDir/Kite
 	# The default start page (src/SettingsKeys.cpp).
 	mkdir -p $dataDir/Kite
 	cp data/Welcome.html $dataDir/Kite/
 	# The default bookmarks, with their attributes, which Kite copies to a new
 	# ~/config/settings/Kite on the first start (src/BrowserApp.cpp).
 	unzip -q data/KiteBookmarks.zip -d $dataDir/Kite/DefaultSettings
+	# Which licence applies to which part.
+	mkdir -p $docDir
+	cp LICENSE NOTICE.md $docDir/
 	addAppDeskbarSymlink $appsDir/Kite/Kite
 }
