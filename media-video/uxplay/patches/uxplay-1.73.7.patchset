@@ -1,0 +1,22 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: RenkuOS Contributors <dev@renkuos.org>
+Date: Mon, 28 Dec 2026 10:40:00 +0100
+Subject: [PATCH] Link libnetwork instead of libpthread on Haiku
+
+On Haiku/RenkuOS, POSIX threads are built into libroot (there is no
+separate libpthread), while sockets and getifaddrs live in libnetwork.
+---
+--- a/lib/CMakeLists.txt
++++ b/lib/CMakeLists.txt
+@@ -73,6 +73,11 @@
+                          wsock32
+ 			 iphlpapi
+                          ws2_32 )
++elseif( HAIKU )
++  target_link_libraries( airplay PUBLIC
++          network
++          playfair
++          llhttp )
+ else()
+   target_link_libraries( airplay PUBLIC
+           pthread
