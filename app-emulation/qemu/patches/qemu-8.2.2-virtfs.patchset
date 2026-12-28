@@ -1,0 +1,571 @@
+From d52be01253720e861435ab2f3b3b69945b5807b8 Mon Sep 17 00:00:00 2001
+From: Ian Dumych <idumych@gmail.com>
+Date: Sun, 27 Dec 2026 15:41:13 -0800
+Subject: [PATCH] 9pfs: support Haiku hosts (virtio-9p, -virtfs)
+
+Lets a guest mount a host folder over virtio-9p on Haiku, as on Linux
+and macOS. Haiku has the POSIX *at() calls the local backend relies on
+for its symlink-safe path walking (openat with O_NOFOLLOW per path
+component), and libgnu provides the Linux xattr calls on top of BFS
+attributes, so this follows the macOS port:
+
+- meson: allow virtfs on Haiku, using libgnu for xattrs; no proxy helper.
+- 9p-util-haiku.c: the *xattrat_nofollow() helpers (open the file
+  O_NOFOLLOW, then f*xattr), qemu_mknodat() (regular files via openat,
+  FIFOs via mkfifoat; device nodes and sockets are not supported by
+  Haiku, ENOTSUP), qemu_fstatfs() from fstatvfs(), and a table that
+  translates Haiku's errno values, which all differ from Linux's, for
+  Rlerror.
+- struct dirent on Haiku has no d_off or d_type: keep telldir()'s
+  position in d_pino (Haiku fills it only for queries) and report
+  DT_UNKNOWN, which Linux clients handle by stat()ing.
+- Haiku has no statfs(): define the fields the 9p code reads.
+- Haiku has no major()/minor()/makedev(): device numbers the mapped
+  security models store for the guest are kept in Linux's encoding.
+- fchmodat_nofollow(): Haiku implements AT_SYMLINK_NOFOLLOW, so use it;
+  the open()-based fallback failed for FIFOs.
+- O_NOATIME, O_ASYNC and FASYNC don't exist on Haiku: treat them as 0.
+---
+ fsdev/file-op-9p.h      |  21 +++++
+ fsdev/meson.build       |   3 +
+ hw/9pfs/9p-local.c      |  22 +++---
+ hw/9pfs/9p-proxy.c      |   8 +-
+ hw/9pfs/9p-synth.c      |   2 +
+ hw/9pfs/9p-util-haiku.c | 168 ++++++++++++++++++++++++++++++++++++++++
+ hw/9pfs/9p-util.h       |  91 +++++++++++++++++++++-
+ hw/9pfs/9p.c            |   6 +-
+ hw/9pfs/meson.build     |   3 +
+ meson.build             |  17 +++-
+ 10 files changed, 322 insertions(+), 19 deletions(-)
+ create mode 100644 hw/9pfs/9p-util-haiku.c
+
+diff --git a/fsdev/file-op-9p.h b/fsdev/file-op-9p.h
+index 499767746..6d519503b 100644
+--- a/fsdev/file-op-9p.h
++++ b/fsdev/file-op-9p.h
+@@ -26,6 +26,27 @@
+ # include <sys/param.h>
+ # include <sys/mount.h>
+ #endif
++#ifdef __HAIKU__
++/*
++ * Haiku has no statfs(), only statvfs(). This holds what the 9p code reads
++ * from Linux's struct statfs, under the same names; qemu_fstatfs() in
++ * 9p-util.h fills it in.
++ */
++struct statfs {
++    uint32_t f_type;
++    uint32_t f_bsize;
++    uint64_t f_blocks;
++    uint64_t f_bfree;
++    uint64_t f_bavail;
++    uint64_t f_files;
++    uint64_t f_ffree;
++    struct {
++        int __val[2];
++    } f_fsid;
++    uint32_t f_namelen;
++    uint32_t f_frsize;
++};
++#endif
+ 
+ #define SM_LOCAL_MODE_BITS    0600
+ #define SM_LOCAL_DIR_MODE_BITS    0700
+diff --git a/fsdev/meson.build b/fsdev/meson.build
+index 1bec06592..76602190d 100644
+--- a/fsdev/meson.build
++++ b/fsdev/meson.build
+@@ -8,6 +8,9 @@ fsdev_ss.add(when: ['CONFIG_FSDEV_9P'], if_true: files(
+ ), if_false: files('qemu-fsdev-dummy.c'))
+ system_ss.add_all(when: 'CONFIG_LINUX', if_true: fsdev_ss)
+ system_ss.add_all(when: 'CONFIG_DARWIN', if_true: fsdev_ss)
++if targetos == 'haiku'
++  system_ss.add_all(fsdev_ss)
++endif
+ 
+ if have_virtfs_proxy_helper
+   executable('virtfs-proxy-helper',
+diff --git a/hw/9pfs/9p-local.c b/hw/9pfs/9p-local.c
+index 1b1f3b9ec..200d3e7bd 100644
+--- a/hw/9pfs/9p-local.c
++++ b/hw/9pfs/9p-local.c
+@@ -357,6 +357,15 @@ static int fchmodat_nofollow(int dirfd, const char *name, mode_t mode)
+         return -1;
+     }
+ 
++#ifdef __HAIKU__
++    /*
++     * Haiku implements AT_SYMLINK_NOFOLLOW: if name was swapped for a
++     * symlink since the check above, this changes the link, not its target.
++     * Opening the file instead, as below, fails for FIFOs.
++     */
++    return fchmodat(dirfd, name, mode, AT_SYMLINK_NOFOLLOW);
++#endif
++
+     fd = openat_file(dirfd, name, O_RDONLY | O_PATH_9P_UTIL | O_NOFOLLOW, 0);
+ #if O_PATH_9P_UTIL == 0
+     /* Fallback for systems that don't support O_PATH: we depend on the file
+@@ -560,24 +569,19 @@ again:
+     if (!entry) {
+         return NULL;
+     }
+-#ifdef CONFIG_DARWIN
+-    int off;
+-    off = telldir(fs->dir.stream);
+     /* If telldir fails, fail the entire readdir call */
+-    if (off < 0) {
++    if (qemu_dirent_set_off(fs->dir.stream, entry) < 0) {
+         return NULL;
+     }
+-    entry->d_seekoff = off;
+-#endif
+ 
+     if (ctx->export_flags & V9FS_SM_MAPPED) {
+-        entry->d_type = DT_UNKNOWN;
++        qemu_dirent_set_type(entry, DT_UNKNOWN);
+     } else if (ctx->export_flags & V9FS_SM_MAPPED_FILE) {
+         if (local_is_mapped_file_metadata(ctx, entry->d_name)) {
+             /* skip the meta data */
+             goto again;
+         }
+-        entry->d_type = DT_UNKNOWN;
++        qemu_dirent_set_type(entry, DT_UNKNOWN);
+     }
+ 
+     return entry;
+@@ -1190,7 +1194,7 @@ static int local_statfs(FsContext *s, V9fsPath *fs_path, struct statfs *stbuf)
+     if (fd == -1) {
+         return -1;
+     }
+-    ret = fstatfs(fd, stbuf);
++    ret = qemu_fstatfs(fd, stbuf);
+     close_preserve_errno(fd);
+     return ret;
+ }
+diff --git a/hw/9pfs/9p-proxy.c b/hw/9pfs/9p-proxy.c
+index 7aac49ad4..78ac9fa9e 100644
+--- a/hw/9pfs/9p-proxy.c
++++ b/hw/9pfs/9p-proxy.c
+@@ -712,17 +712,21 @@ static struct dirent *proxy_readdir(FsContext *ctx, V9fsFidOpenState *fs)
+ {
+     struct dirent *entry;
+     entry = readdir(fs->dir.stream);
+-#ifdef CONFIG_DARWIN
++#if defined(CONFIG_DARWIN) || defined(__HAIKU__)
+     if (!entry) {
+         return NULL;
+     }
+-    int td;
++    long td;
+     td = telldir(fs->dir.stream);
+     /* If telldir fails, fail the entire readdir call */
+     if (td < 0) {
+         return NULL;
+     }
++#ifdef CONFIG_DARWIN
+     entry->d_seekoff = td;
++#else
++    entry->d_pino = td; /* see qemu_dirent_off() */
++#endif
+ #endif
+     return entry;
+ }
+diff --git a/hw/9pfs/9p-synth.c b/hw/9pfs/9p-synth.c
+index 0ac79a500..367c1d637 100644
+--- a/hw/9pfs/9p-synth.c
++++ b/hw/9pfs/9p-synth.c
+@@ -230,6 +230,8 @@ static void synth_direntry(V9fsSynthNode *node,
+     entry->d_ino = node->attr->inode;
+ #ifdef CONFIG_DARWIN
+     entry->d_seekoff = off + 1;
++#elif defined(__HAIKU__)
++    entry->d_pino = off + 1; /* see qemu_dirent_off() */
+ #else
+     entry->d_off = off + 1;
+ #endif
+diff --git a/hw/9pfs/9p-util-haiku.c b/hw/9pfs/9p-util-haiku.c
+new file mode 100644
+index 000000000..a4b307354
+--- /dev/null
++++ b/hw/9pfs/9p-util-haiku.c
+@@ -0,0 +1,168 @@
++/*
++ * 9p utilities (Haiku Implementation)
++ *
++ * This work is licensed under the terms of the GNU GPL, version 2 or later.
++ * See the COPYING file in the top-level directory.
++ */
++
++/*
++ * Haiku has the POSIX *at() calls the local backend needs, and libgnu
++ * implements the Linux xattr calls on top of file system attributes, so
++ * this is close to the Darwin implementation. What differs: there is no
++ * statfs(), mknodat() only makes FIFOs, and errno values must be translated
++ * to Linux ones.
++ */
++
++#include "qemu/osdep.h"
++#include "qemu/xattr.h"
++#include "fsdev/file-op-9p.h"
++#include "9p-util.h"
++
++#include <sys/statvfs.h>
++
++ssize_t fgetxattrat_nofollow(int dirfd, const char *filename, const char *name,
++                             void *value, size_t size)
++{
++    int ret;
++    int fd = openat_file(dirfd, filename, O_RDONLY | O_NOFOLLOW, 0);
++    if (fd == -1) {
++        return -1;
++    }
++    ret = fgetxattr(fd, name, value, size);
++    close_preserve_errno(fd);
++    return ret;
++}
++
++ssize_t flistxattrat_nofollow(int dirfd, const char *filename,
++                              char *list, size_t size)
++{
++    int ret;
++    int fd = openat_file(dirfd, filename, O_RDONLY | O_NOFOLLOW, 0);
++    if (fd == -1) {
++        return -1;
++    }
++    ret = flistxattr(fd, list, size);
++    close_preserve_errno(fd);
++    return ret;
++}
++
++ssize_t fremovexattrat_nofollow(int dirfd, const char *filename,
++                                const char *name)
++{
++    int ret;
++    int fd = openat_file(dirfd, filename, O_RDONLY | O_NOFOLLOW, 0);
++    if (fd == -1) {
++        return -1;
++    }
++    ret = fremovexattr(fd, name);
++    close_preserve_errno(fd);
++    return ret;
++}
++
++int fsetxattrat_nofollow(int dirfd, const char *filename, const char *name,
++                         void *value, size_t size, int flags)
++{
++    int ret;
++    int fd = openat_file(dirfd, filename, O_RDONLY | O_NOFOLLOW, 0);
++    if (fd == -1) {
++        return -1;
++    }
++    ret = fsetxattr(fd, name, value, size, flags);
++    close_preserve_errno(fd);
++    return ret;
++}
++
++/*
++ * Haiku's mknodat() only makes FIFOs. Regular files (which the mapped
++ * security models use for every special file) are created with openat().
++ * Device nodes and sockets can't be made on Haiku.
++ */
++int qemu_mknodat(int dirfd, const char *filename, mode_t mode, dev_t dev)
++{
++    if (S_ISREG(mode) || !(mode & S_IFMT)) {
++        int fd = openat_file(dirfd, filename, O_CREAT | O_EXCL | O_RDONLY,
++                             mode & 07777);
++        if (fd == -1) {
++            return fd;
++        }
++        close(fd);
++        return 0;
++    }
++    if (S_ISFIFO(mode)) {
++        return mkfifoat(dirfd, filename, mode & 07777);
++    }
++    errno = ENOTSUP;
++    return -1;
++}
++
++int qemu_fstatfs(int fd, struct statfs *stbuf)
++{
++    struct statvfs st;
++
++    if (fstatvfs(fd, &st) < 0) {
++        return -1;
++    }
++    memset(stbuf, 0, sizeof(*stbuf));
++    stbuf->f_type = 0x01021997; /* V9FS_MAGIC: Haiku has no file system magic */
++    stbuf->f_bsize = st.f_frsize ? st.f_frsize : st.f_bsize;
++    stbuf->f_frsize = stbuf->f_bsize;
++    stbuf->f_blocks = st.f_blocks;
++    stbuf->f_bfree = st.f_bfree;
++    stbuf->f_bavail = st.f_bavail;
++    stbuf->f_files = st.f_files;
++    stbuf->f_ffree = st.f_ffree;
++    stbuf->f_fsid.__val[0] = (int)st.f_fsid;
++    stbuf->f_fsid.__val[1] = 0;
++    stbuf->f_namelen = st.f_namemax;
++    return 0;
++}
++
++/* Haiku errno values and the Linux (asm-generic) numbers for them */
++static const struct {
++    int haiku;
++    int dotl;
++} errno_map[] = {
++    { EPERM, 1 }, { ENOENT, 2 }, { ESRCH, 3 }, { EINTR, 4 }, { EIO, 5 },
++    { ENXIO, 6 }, { E2BIG, 7 }, { ENOEXEC, 8 }, { EBADF, 9 }, { ECHILD, 10 },
++    { EAGAIN, 11 }, { ENOMEM, 12 }, { EACCES, 13 }, { EFAULT, 14 },
++    { EBUSY, 16 }, { EEXIST, 17 }, { EXDEV, 18 }, { ENODEV, 19 },
++    { ENOTDIR, 20 }, { EISDIR, 21 }, { EINVAL, 22 }, { ENFILE, 23 },
++    { EMFILE, 24 }, { ENOTTY, 25 }, { ETXTBSY, 26 }, { EFBIG, 27 },
++    { ENOSPC, 28 }, { ESPIPE, 29 }, { EROFS, 30 }, { EMLINK, 31 },
++    { EPIPE, 32 }, { EDOM, 33 }, { ERANGE, 34 }, { EDEADLK, 35 },
++    { ENAMETOOLONG, 36 }, { ENOLCK, 37 }, { ENOSYS, 38 }, { ENOTEMPTY, 39 },
++    { ELOOP, 40 }, { ENOMSG, 42 }, { EIDRM, 43 }, { ENOSTR, 60 },
++    { ENODATA, 61 }, { ENOATTR, 61 }, { ETIME, 62 }, { ENOSR, 63 },
++    { ENOLINK, 67 }, { EPROTO, 71 }, { EMULTIHOP, 72 }, { EBADMSG, 74 },
++    { EOVERFLOW, 75 }, { EILSEQ, 84 }, { ENOTSOCK, 88 },
++    { EDESTADDRREQ, 89 }, { EMSGSIZE, 90 }, { EPROTOTYPE, 91 },
++    { ENOPROTOOPT, 92 }, { EPROTONOSUPPORT, 93 }, { ESOCKTNOSUPPORT, 94 },
++    { EOPNOTSUPP, 95 }, { ENOTSUP, 95 }, { EPFNOSUPPORT, 96 },
++    { EAFNOSUPPORT, 97 }, { EADDRINUSE, 98 }, { EADDRNOTAVAIL, 99 },
++    { ENETDOWN, 100 }, { ENETUNREACH, 101 }, { ENETRESET, 102 },
++    { ECONNABORTED, 103 }, { ECONNRESET, 104 }, { ENOBUFS, 105 },
++    { EISCONN, 106 }, { ENOTCONN, 107 }, { ESHUTDOWN, 108 },
++    { ETIMEDOUT, 110 }, { ECONNREFUSED, 111 }, { EHOSTDOWN, 112 },
++    { EHOSTUNREACH, 113 }, { EALREADY, 114 }, { EINPROGRESS, 115 },
++    { ESTALE, 116 }, { EDQUOT, 122 }, { ECANCELED, 125 },
++    { EOWNERDEAD, 130 }, { ENOTRECOVERABLE, 131 },
++};
++
++int haiku_errno_to_dotl(int err)
++{
++    size_t i;
++
++    if (err == 0) {
++        return 0;
++    }
++    for (i = 0; i < ARRAY_SIZE(errno_map); i++) {
++        if (errno_map[i].haiku == err) {
++            return errno_map[i].dotl;
++        }
++    }
++    /* A Haiku error with no POSIX name (B_NO_MEMORY is one of them) */
++    if (err == B_NO_MEMORY) {
++        return 12;
++    }
++    return 5; /* EIO */
++}
+diff --git a/hw/9pfs/9p-util.h b/hw/9pfs/9p-util.h
+index 51c94b011..d96468574 100644
+--- a/hw/9pfs/9p-util.h
++++ b/hw/9pfs/9p-util.h
+@@ -21,6 +21,40 @@
+ #define O_PATH_9P_UTIL 0
+ #endif
+ 
++#ifdef __HAIKU__
++#include <sys/statvfs.h>
++/* Open flags Haiku doesn't have; the 9p code may safely ignore them. */
++#ifndef O_NOATIME
++#define O_NOATIME 0
++#endif
++#ifndef O_ASYNC
++#define O_ASYNC 0
++#endif
++#ifndef FASYNC
++#define FASYNC O_ASYNC
++#endif
++#endif
++
++#ifdef __HAIKU__
++/*
++ * Haiku has no device numbers (its dev_t is a volume ID). Guest device
++ * numbers, which the mapped security models store, are kept in Linux's
++ * encoding, so host_dev_to_dotl_dev() can return them unchanged.
++ */
++#ifndef makedev
++#define major(dev) ((unsigned int)(((dev) >> 8) & 0xfff))
++#define minor(dev) ((unsigned int)(((dev) & 0xff) | \
++                                   (((uint32_t)(dev) >> 12) & 0xfff00)))
++#define makedev(ma, mi) ((dev_t)((((ma) & 0xfffu) << 8) | ((mi) & 0xffu) | \
++                                 (((mi) & 0xfff00u) << 12)))
++#endif
++#endif
++
++/* d_type isn't in every struct dirent (Haiku has none) */
++#ifndef DT_UNKNOWN
++#define DT_UNKNOWN 0
++#endif
++
+ #if !defined(CONFIG_LINUX)
+ 
+ /*
+@@ -53,13 +87,18 @@ static inline uint64_t makedev_dotl(uint32_t dev_major, uint32_t dev_minor)
+  */
+ static inline uint64_t host_dev_to_dotl_dev(dev_t dev)
+ {
+-#ifdef CONFIG_LINUX
++#if defined(CONFIG_LINUX) || defined(__HAIKU__)
++    /* Haiku's dev_t is a volume number, with no major and minor parts */
+     return dev;
+ #else
+     return makedev_dotl(major(dev), minor(dev));
+ #endif
+ }
+ 
++#ifdef __HAIKU__
++int haiku_errno_to_dotl(int err);
++#endif
++
+ /* Translates errno from host -> Linux if needed */
+ static inline int errno_to_dotl(int err) {
+ #if defined(CONFIG_LINUX)
+@@ -84,6 +123,9 @@ static inline int errno_to_dotl(int err) {
+     } else if (err == EOPNOTSUPP) {
+         err = 95; /* ==EOPNOTSUPP on Linux */
+     }
++#elif defined(__HAIKU__)
++    /* Haiku's errno values are all different from Linux's */
++    err = haiku_errno_to_dotl(err);
+ #else
+ #error Missing errno translation to Linux for this host system
+ #endif
+@@ -213,11 +255,58 @@ static inline off_t qemu_dirent_off(struct dirent *dent)
+ {
+ #ifdef CONFIG_DARWIN
+     return dent->d_seekoff;
++#elif defined(__HAIKU__)
++    return dent->d_pino;
+ #else
+     return dent->d_off;
+ #endif
+ }
+ 
++/*
++ * Stores the directory stream position after @dent in it, where a host's
++ * struct dirent has no d_off: Darwin's d_seekoff, and on Haiku d_pino, which
++ * Haiku only fills in for query results. Returns -1 if telldir() fails.
++ */
++static inline int qemu_dirent_set_off(DIR *dir, struct dirent *dent)
++{
++#if defined(CONFIG_DARWIN) || defined(__HAIKU__)
++    long off = telldir(dir);
++    if (off < 0) {
++        return -1;
++    }
++#ifdef CONFIG_DARWIN
++    dent->d_seekoff = off;
++#else
++    dent->d_pino = off;
++#endif
++#endif
++    return 0;
++}
++
++/* The file type of @dent as a DT_* value, DT_UNKNOWN if the host has none */
++static inline uint8_t qemu_dirent_type(struct dirent *dent)
++{
++#ifdef __HAIKU__
++    return DT_UNKNOWN;
++#else
++    return dent->d_type;
++#endif
++}
++
++static inline void qemu_dirent_set_type(struct dirent *dent, uint8_t type)
++{
++#ifndef __HAIKU__
++    dent->d_type = type;
++#endif
++}
++
++#ifdef __HAIKU__
++struct statfs;
++int qemu_fstatfs(int fd, struct statfs *stbuf);
++#else
++#define qemu_fstatfs fstatfs
++#endif
++
+ /**
+  * qemu_dirent_dup() - Duplicate directory entry @dent.
+  *
+diff --git a/hw/9pfs/9p.c b/hw/9pfs/9p.c
+index af636cfb2..df2a34f91 100644
+--- a/hw/9pfs/9p.c
++++ b/hw/9pfs/9p.c
+@@ -2535,7 +2535,7 @@ static int coroutine_fn v9fs_do_readdir(V9fsPDU *pdu, V9fsFidState *fidp,
+         /* 11 = 7 + 4 (7 = start offset, 4 = space for storing count) */
+         len = pdu_marshal(pdu, 11 + count, "Qqbs",
+                           &qid, off,
+-                          dent->d_type, &name);
++                          qemu_dirent_type(dent), &name);
+ 
+         v9fs_string_free(&name);
+ 
+@@ -3962,9 +3962,9 @@ out_nofid:
+ #if defined(CONFIG_LINUX)
+ /* Currently, only Linux has XATTR_SIZE_MAX */
+ #define P9_XATTR_SIZE_MAX XATTR_SIZE_MAX
+-#elif defined(CONFIG_DARWIN)
++#elif defined(CONFIG_DARWIN) || defined(__HAIKU__)
+ /*
+- * Darwin doesn't seem to define a maximum xattr size in its user
++ * Darwin (and Haiku) doesn't seem to define a maximum xattr size in its user
+  * space header, so manually configure it across platforms as 64k.
+  *
+  * Having no limit at all can lead to QEMU crashing during large g_malloc()
+diff --git a/hw/9pfs/meson.build b/hw/9pfs/meson.build
+index 2944ea63c..2142994b5 100644
+--- a/hw/9pfs/meson.build
++++ b/hw/9pfs/meson.build
+@@ -15,6 +15,9 @@ fs_ss.add(files(
+ ))
+ fs_ss.add(when: 'CONFIG_LINUX', if_true: files('9p-util-linux.c'))
+ fs_ss.add(when: 'CONFIG_DARWIN', if_true: files('9p-util-darwin.c'))
++if targetos == 'haiku'
++  fs_ss.add(files('9p-util-haiku.c'), libattr)
++endif
+ fs_ss.add(when: 'CONFIG_XEN_BUS', if_true: files('xen-9p-backend.c'))
+ system_ss.add_all(when: 'CONFIG_FSDEV_9P', if_true: fs_ss)
+ 
+diff --git a/meson.build b/meson.build
+index e1b083ea1..6940f0b91 100644
+--- a/meson.build
++++ b/meson.build
+@@ -2027,18 +2027,27 @@ dbus_display = get_option('dbus_display') \
+            error_message: gdbus_codegen_error.format('-display dbus')) \
+   .allowed()
+ 
++# Haiku has the Linux xattr calls in libgnu, mapped onto file system attributes
++if targetos == 'haiku' and not libattr.found() and get_option('attr').allowed()
++  libgnu = cc.find_library('gnu', required: false)
++  if libgnu.found() and cc.links(libattr_test, dependencies: libgnu)
++    libattr = libgnu
++  endif
++endif
++
+ have_virtfs = get_option('virtfs') \
+-    .require(targetos == 'linux' or targetos == 'darwin',
+-             error_message: 'virtio-9p (virtfs) requires Linux or macOS') \
+-    .require(targetos == 'linux' or cc.has_function('pthread_fchdir_np'),
++    .require(targetos == 'linux' or targetos == 'darwin' or targetos == 'haiku',
++             error_message: 'virtio-9p (virtfs) requires Linux, macOS or Haiku') \
++    .require(targetos != 'darwin' or cc.has_function('pthread_fchdir_np'),
+              error_message: 'virtio-9p (virtfs) on macOS requires the presence of pthread_fchdir_np') \
+     .require(targetos == 'darwin' or libattr.found(),
+-             error_message: 'virtio-9p (virtfs) on Linux requires libattr-devel') \
++             error_message: 'virtio-9p (virtfs) on Linux requires libattr-devel, on Haiku libgnu') \
+     .disable_auto_if(not have_tools and not have_system) \
+     .allowed()
+ 
+ have_virtfs_proxy_helper = get_option('virtfs_proxy_helper') \
+     .require(targetos != 'darwin', error_message: 'the virtfs proxy helper is incompatible with macOS') \
++    .require(targetos != 'haiku', error_message: 'the virtfs proxy helper is incompatible with Haiku') \
+     .require(have_virtfs, error_message: 'the virtfs proxy helper requires that virtfs is enabled') \
+     .disable_auto_if(not have_tools) \
+     .require(libcap_ng.found(), error_message: 'the virtfs proxy helper requires libcap-ng') \
+-- 
+2.56.1
+
