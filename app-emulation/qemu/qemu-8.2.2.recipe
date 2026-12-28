@@ -7,7 +7,7 @@ achieves very good performance."
 HOMEPAGE="https://www.qemu.org/"
 COPYRIGHT="2003-2024 Fabrice Bellard"
 LICENSE="GNU GPL v2"
-REVISION="6"
+REVISION="7"
 SOURCE_URI="https://download.qemu.org/qemu-$portVersion.tar.xz"
 CHECKSUM_SHA256="847346c1b82c1a54b2c38f6edbd85549edeb17430b7d4d3da12620e2962bc4f3"
 SOURCE_DIR="qemu-$portVersion"
@@ -16,6 +16,7 @@ PATCHES="
 	qemu-$portVersion-haiku.patchset
 	qemu-$portVersion-build.patchset
 	qemu-${portVersion}_beta6.patchset
+	qemu-$portVersion-virtfs.patchset
 	"
 ADDITIONAL_FILES="qemu.rdef.in"
 
@@ -200,6 +201,7 @@ BUILD()
 		--bindir="$commandBinDir" --sbindir="$commandBinDir" \
 		--localedir=data/locale \
 		--enable-gcrypt \
+		--enable-virtfs \
 		--disable-gtk \
 		--smbd=/$relativeBinDir/smbd \
 		--target-list="${targetList::-1}"
