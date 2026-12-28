@@ -46,3 +46,21 @@ and libbsd, and TCP_KEEPINTVL/TCP_KEEPCNT are not defined.
              option = 10;
              if (setsockopt(stream_fd, SOL_TCP, TCP_KEEPINTVL, CAST &option, sizeof(option)) < 0) {
                  int sock_err = SOCKET_GET_ERROR();
+--- a/lib/httpd.c
++++ b/lib/httpd.c
+@@ -190,6 +190,7 @@
+     /* Initial status joined */
+     httpd->running = 0;
+     httpd->joined = 1;
++    MUTEX_CREATE(httpd->run_mutex);
+ 
+     return httpd;
+ }
+@@ -199,6 +200,7 @@
+ {
+     if (httpd) {
+         httpd_stop(httpd);
++        MUTEX_DESTROY(httpd->run_mutex);
+         free(httpd->connections);
+         free(httpd);
+     }
