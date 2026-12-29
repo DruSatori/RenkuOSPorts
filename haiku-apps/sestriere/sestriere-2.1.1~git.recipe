@@ -1,0 +1,92 @@
+SUMMARY="Client for the MeshCore LoRa mesh network"
+DESCRIPTION="Sestriere is a native client for MeshCore, a mesh network over \
+LoRa radio that needs neither the internet nor a server. It talks to a \
+companion radio connected to USB.
+
+Features:
+- Direct messages, channels, repeaters and rooms
+- Images, voice messages and animated GIFs over the radio
+- A map of the contacts and a map of the network, line of sight analysis
+- Telemetry, statistics and a packet analyzer
+- Remote administration of repeaters and rooms
+- Optional MQTT bridge
+
+The package also contains FakeRadio, which simulates a companion radio, and \
+RepeaterMonitor, which shows the log of a repeater."
+HOMEPAGE="https://github.com/atomozero/Sestriere"
+COPYRIGHT="2025-2026 Sestriere Authors"
+LICENSE="MIT"
+REVISION="1"
+srcGitRev="eb0ba31d9369ade41979d02a9d543fcf76d5be91"
+SOURCE_URI="$HOMEPAGE/archive/$srcGitRev.tar.gz"
+CHECKSUM_SHA256="08ab80463b6e87e52db312c709a6c4a7c175994cd7c7f04257e3ce7ce9d180e6"
+SOURCE_FILENAME="sestriere-$portVersion.tar.gz"
+SOURCE_DIR="Sestriere-$srcGitRev"
+PATCHES="sestriere-$portVersion.patchset"
+
+ARCHITECTURES="all !x86_gcc2"
+
+USER_SETTINGS_FILES="
+	settings/Sestriere directory
+	"
+
+PROVIDES="
+	sestriere = $portVersion
+	app:FakeRadio = $portVersion
+	app:RepeaterMonitor = $portVersion
+	app:Sestriere = $portVersion
+	"
+REQUIRES="
+	haiku
+	lib:libcodec2
+	lib:libcurl
+	lib:libgif
+	lib:libmosquitto
+	lib:libsqlite3
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	devel:libcodec2
+	devel:libcurl
+	devel:libgif
+	devel:libmosquitto
+	devel:libsqlite3
+	"
+BUILD_PREREQUIRES="
+	makefile_engine
+	cmd:g++
+	cmd:make
+	"
+
+# The makefile and the tests look for the objects in this directory, whatever
+# the processor and the compiler.
+objectsDir=objects.x86_64-cc13-debug
+
+BUILD()
+{
+	export BUILDHOME=$(finddir B_SYSTEM_DEVELOP_DIRECTORY)
+	for dir in src fake_radio repeater_monitor; do
+		make -C $dir $jobArgs OBJ_DIR=$objectsDir
+	done
+	make -C src deskbar-addon
+}
+
+INSTALL()
+{
+	mkdir -p $appsDir/Sestriere
+
+	# Sestriere looks for the Deskbar add-on in its own directory
+	cp src/$objectsDir/Sestriere src/$objectsDir/SestriereDeskbar \
+		fake_radio/$objectsDir/FakeRadio \
+		repeater_monitor/$objectsDir/RepeaterMonitor \
+		$appsDir/Sestriere
+
+	addAppDeskbarSymlink $appsDir/Sestriere/Sestriere
+}
+
+TEST()
+{
+	cd src/tests
+	sh run_tests.sh
+}
