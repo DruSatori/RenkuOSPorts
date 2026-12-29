@@ -75,3 +75,45 @@ index ee191b4..2d03827 100644
 -- 
 2.51.0
 
+From 8a609f78408371a4bf6d104c3f3d2f601689a6d6 Mon Sep 17 00:00:00 2001
+From: pm-rxtech <344162387+pm-rxtech@users.noreply.github.com>
+Date: Sun, 27 Dec 2026 22:56:13 -0800
+Subject: zic: a file system without hard links gives EPERM
+
+RenkuOS's libroot turns B_UNSUPPORTED of link() into EPERM, as POSIX says.
+
+diff --git a/zic.c b/zic.c
+index 22c30d4..4060f92 100644
+--- a/zic.c
++++ b/zic.c
+@@ -1774,7 +1774,8 @@ dolink(char const *target, char const *linkname, bool staysymlink)
+ 	    link_errno = errno;
+ 	  }
+ #endif
+-	  if (link_errno == EXDEV || link_errno == ENOTSUP || link_errno == B_UNSUPPORTED)
++	  if (link_errno == EXDEV || link_errno == ENOTSUP || link_errno == B_UNSUPPORTED
++	      || link_errno == EPERM)
+ 	    break;
+ 
+ 	  if (link_errno == EEXIST) {
+@@ -1817,7 +1818,7 @@ dolink(char const *target, char const *linkname, bool staysymlink)
+ 	  }
+ 	  free(linkalloc);
+ 	  if (symlink_errno == 0) {
+-           if (link_errno != ENOTSUP && link_errno !=B_UNSUPPORTED && link_errno != EEXIST)
++           if (link_errno != ENOTSUP && link_errno !=B_UNSUPPORTED && link_errno != EPERM && link_errno != EEXIST)
+ 	      warning(_("symbolic link used because hard link failed: %s"),
+ 		      strerror(link_errno));
+ 	  } else {
+@@ -1835,7 +1836,7 @@ dolink(char const *target, char const *linkname, bool staysymlink)
+ 	      putc(c, tp);
+ 	    close_file(tp, directory, linkname, tempname);
+ 	    close_file(fp, directory, target, NULL);
+-           if (link_errno != ENOTSUP && link_errno != B_UNSUPPORTED)
++           if (link_errno != ENOTSUP && link_errno != B_UNSUPPORTED && link_errno != EPERM)
+ 	      warning(_("copy used because hard link failed: %s"),
+ 		      strerror(link_errno));
+ 	    else if (symlink_errno < 0)
+-- 
+2.54.0 (Apple Git-157)
+
