@@ -1,0 +1,72 @@
+SUMMARY="File sharing and chat over MUSCLE servers, the successor of BeShare"
+DESCRIPTION="HiShare is a modernized edition of BeShare, the file sharing and \
+chat program of BeOS, and works with the same servers and with its users.
+
+Features:
+- Live queries: new files that match appear as soon as they are shared
+- Attributes of the shared files, as in Tracker
+- Resumable downloads, also of one file from several users at once
+- Encrypted transfers between users of HiShare 1.3 or later
+- Chat, also private, on several servers at the same time
+- Colors that follow the light or dark theme of the system
+
+The files in ~/HiShare/shared are visible to the other users of the server. \
+Transfers with older versions and with BeShare are not encrypted, and neither \
+is the chat. By default HiShare asks the router to forward a port to this \
+computer; the settings can turn this off."
+HOMEPAGE="https://github.com/atomozero/HiShare"
+COPYRIGHT="1999-2012 Jeremy Friesner
+	2000-2013 Meyer Sound Laboratories Inc.
+	Brian Tietz
+	1995-2022 Jean-loup Gailly and Mark Adler
+	2026 atomozero"
+LICENSE="Public Domain
+	libsanta
+	BSD (3-clause)
+	Zlib"
+REVISION="1"
+SOURCE_URI="$HOMEPAGE/archive/refs/tags/v$portVersion.tar.gz"
+CHECKSUM_SHA256="e9a76b40245947267bce49c7f7e288db8ba6b068abe2df135d58df7ec10499ef"
+SOURCE_FILENAME="hishare-$portVersion.tar.gz"
+SOURCE_DIR="HiShare-$portVersion"
+
+ARCHITECTURES="all !x86_gcc2"
+SECONDARY_ARCHITECTURES="x86"
+
+PROVIDES="
+	hishare$secondaryArchSuffix = $portVersion
+	app:HiShare = $portVersion
+	"
+REQUIRES="
+	haiku$secondaryArchSuffix
+	lib:libcrypto$secondaryArchSuffix
+	lib:libssl$secondaryArchSuffix
+	"
+
+BUILD_REQUIRES="
+	haiku${secondaryArchSuffix}_devel
+	devel:libcrypto$secondaryArchSuffix >= 3
+	devel:libssl$secondaryArchSuffix >= 3
+	"
+BUILD_PREREQUIRES="
+	cmd:gcc$secondaryArchSuffix
+	cmd:make
+	"
+
+BUILD()
+{
+	make -C source/hishare $jobArgs HiShare
+}
+
+INSTALL()
+{
+	mkdir -p $appsDir $docDir $dataDir/locale/catalogs/x-vnd.HiShare
+	cp source/hishare/HiShare $appsDir
+	cp source/hishare/locale/catalogs/*.catalog \
+		$dataDir/locale/catalogs/x-vnd.HiShare
+
+	# the license of these classes asks to keep their documentation with them
+	cp -r source/hishare/santa/Documentation $docDir/santa
+
+	addAppDeskbarSymlink $appsDir/HiShare
+}
