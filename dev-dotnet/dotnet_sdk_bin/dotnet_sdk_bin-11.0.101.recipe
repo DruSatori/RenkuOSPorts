@@ -1,0 +1,80 @@
+SUMMARY="Software development kit for .NET: C#, F# and Visual Basic (binary)"
+DESCRIPTION="The .NET SDK builds and runs programs in C#, F# and Visual Basic: \
+the 'dotnet' command with MSBuild, NuGet and the compilers, the .NET runtime, \
+its libraries and ASP.NET Core.
+
+This is .NET 11.0.1 for RenkuOS, prebuilt from Microsoft's sources with the \
+patches of an unofficial port. It is not supported by Microsoft. PublishAot \
+(NativeAOT) also works; it needs gcc and haiku_devel.
+
+The SDK is in develop/tools/dotnet. It keeps settings and packages from \
+nuget.org in ~/.dotnet and ~/.nuget."
+HOMEPAGE="https://dotnet.microsoft.com/
+	https://github.com/pm-rxtech/runtime"
+COPYRIGHT=".NET Foundation and Contributors"
+LICENSE="MIT
+	Apache v2"
+REVISION="1"
+# Made on Linux by eng/haiku/build.sh in the repository below (branch
+# renkuos-arm64), see the README.md next to it.
+SOURCE_URI="https://github.com/pm-rxtech/runtime/releases/download/haiku-$portVersion/dotnet-sdk-$portVersion-haiku-arm64.tar.gz"
+CHECKSUM_SHA256="596e47c949a94b500bdfe8e088b25a3482143f98d33558afe66acdff6c4b7cc1"
+SOURCE_DIR=""
+
+ARCHITECTURES="!all arm64"
+DISABLE_SOURCE_PACKAGE="yes"
+
+PROVIDES="
+	dotnet_sdk_bin = $portVersion
+	cmd:dnx = $portVersion
+	cmd:dotnet = $portVersion
+	"
+# .NET opens libssl, libcrypto and ICU itself: no file here is linked with them
+REQUIRES="
+	haiku
+	ca_root_certificates
+	lib:libcrypto >= 3
+	lib:libgcc_s
+	lib:libicui18n >= 74
+	lib:libicuuc >= 74
+	lib:libssl >= 3
+	lib:libssp
+	lib:libstdc++
+	timezone_data
+	"
+
+BUILD_REQUIRES="
+	haiku_devel
+	"
+
+GLOBAL_WRITABLE_FILES="
+	settings/etc/dotnet/install_location keep-old
+	"
+
+INSTALL()
+{
+	relativeInstallDir=develop/tools/dotnet
+	installDir=$prefix/$relativeInstallDir
+
+	mkdir -p $installDir $binDir $settingsDir/etc/dotnet
+	cp -a dnx dotnet host library-packs packs sdk sdk-manifests shared \
+		templates LICENSE.txt ThirdPartyNotices.txt $installDir
+
+	symlinkRelative -s $installDir/dotnet $installDir/dnx $binDir
+
+	# where the launchers of programs look for .NET
+	echo /boot/system/$relativeInstallDir \
+		> $settingsDir/etc/dotnet/install_location
+}
+
+TEST()
+{
+	export HOME=$sourceDir/test-home
+	export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1
+	# no servers that stay behind and keep the chroot busy
+	export MSBUILDDISABLENODEREUSE=1 UseSharedCompilation=false
+	mkdir -p $HOME/hello
+	cd $HOME/hello
+	$sourceDir/dotnet new console
+	test "$($sourceDir/dotnet run)" = "Hello, World!"
+}
