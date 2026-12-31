@@ -59,6 +59,8 @@ BUILD()
 	autopoint --force
 	autoreconf -fi
 	runConfigure ./configure --disable-static
+	# cross-compiling: a generator that has to run here
+	[ -z "$CC_FOR_BUILD" ] || make -C tools make_hash CC="$CC_FOR_BUILD"
 	make $jobArgs
 }
 

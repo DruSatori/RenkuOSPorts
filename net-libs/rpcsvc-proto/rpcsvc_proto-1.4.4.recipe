@@ -55,6 +55,10 @@ BUILD()
 {
 	./autogen.sh
 	runConfigure configure
+	if [ -n "$CC_FOR_BUILD" ]; then
+		# cross-compiling: the new rpcgen cannot run here
+		(cd rpcsvc && for x in *.x; do rpcgen -h -o ${x%.x}.h $x; done)
+	fi
 	make $jobArgs
 }
 
