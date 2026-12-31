@@ -4,7 +4,7 @@ HOMEPAGE="https://www.x.org/releases/individual/lib/"
 COPYRIGHT="1989-2004 The Open Group
 	2006 Keith Packard"
 LICENSE="MIT (no promotion)"
-REVISION="1"
+REVISION="2"
 SOURCE_URI="https://gitlab.freedesktop.org/xorg/lib/libxdmcp/-/archive/libXdmcp-$portVersion/libxdmcp-libXdmcp-$portVersion.tar.bz2"
 CHECKSUM_SHA256="fd084353356460c04a572d09a37417bc57d44c32cae575493ea86823186f5489"
 SOURCE_DIR="libxdmcp-libXdmcp-$portVersion"
@@ -56,7 +56,8 @@ defineDebugInfoPackage libxdmcp$secondaryArchSuffix \
 
 BUILD()
 {
-	export LDFLAGS="-lnetwork"
+	export LDFLAGS="-lnetwork -lbsd"
+		# arc4random_buf() is in libbsd
 	autoreconf -vfi
 	runConfigure ./configure \
 		--disable-static
