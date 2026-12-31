@@ -76,7 +76,6 @@ PROVIDES_tools="
 	cmd:hwloc_compress_dir$commandSuffix = $portVersion
 	cmd:hwloc_diff$commandSuffix = $portVersion
 	cmd:hwloc_distrib$commandSuffix = $portVersion
-	cmd:hwloc_gather_cpuid$commandSuffix = $portVersion
 	cmd:hwloc_info$commandSuffix = $portVersion
 	cmd:hwloc_ls$commandSuffix = $portVersion
 	cmd:hwloc_patch$commandSuffix = $portVersion
@@ -84,6 +83,16 @@ PROVIDES_tools="
 	cmd:lstopo$commandSuffix = $portVersion
 	cmd:lstopo_no_graphics$commandSuffix = $portVersion
 	"
+# This tool is only built for x86.
+gatherCpuid=
+case $effectiveTargetArchitecture in
+	x86*)
+		PROVIDES_tools+="
+	cmd:hwloc_gather_cpuid$commandSuffix = $portVersion
+	"
+		gatherCpuid="$(getPackagePrefix tools)/bin/hwloc-gather-cpuid"
+		;;
+esac
 REQUIRES_tools="
 	hwloc2$secondaryArchSuffix == $portVersion base
 	$REQUIRES
@@ -114,7 +123,7 @@ defineDebugInfoPackage hwloc2$secondaryArchSuffix \
 	"$(getPackagePrefix tools)"/bin/hwloc-calc \
 	"$(getPackagePrefix tools)"/bin/hwloc-diff \
 	"$(getPackagePrefix tools)"/bin/hwloc-distrib \
-	"$(getPackagePrefix tools)"/bin/hwloc-gather-cpuid \
+	$gatherCpuid \
 	"$(getPackagePrefix tools)"/bin/hwloc-info \
 	"$(getPackagePrefix tools)"/bin/hwloc-patch \
 	"$(getPackagePrefix tools)"/bin/hwloc-ps \
