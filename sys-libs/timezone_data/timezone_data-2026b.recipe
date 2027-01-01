@@ -40,8 +40,19 @@ BUILD_PREREQUIRES="
 	cmd:make
 	"
 
+zic=./zic${CC_FOR_BUILD:+-for-build}
+
 BUILD()
 {
+	if [ -n "$CC_FOR_BUILD" ]; then
+		# cross-compiling: the data needs a zic that runs here, and links as on Haiku, without hard links
+		make version.h tzdir.h
+		{
+			cat zic.c
+			echo "int no_linkat(int a, char const *b, int c, char const *d, int e) { errno = ENOTSUP; return -1; }"
+		} > zic-for-build.c
+		$CC_FOR_BUILD -DHAVE_LINK=0 -Dlinkat=no_linkat -DB_UNSUPPORTED=ENOTSUP -o zic-for-build zic-for-build.c
+	fi
 	make \
 		CC=gcc \
 		LDLIBS=-lbsd \
@@ -49,7 +60,8 @@ BUILD()
 		USRDIR=$prefix \
 		USRSHAREDIR=${dataDir:1} \
 		ZICDIR=$binDir \
-		MANDIR=$manDir
+		MANDIR=$manDir \
+		zic=$zic
 }
 
 INSTALL()
@@ -60,6 +72,7 @@ INSTALL()
 		USRSHAREDIR=${dataDir:1} \
 		ZICDIR=$binDir \
 		MANDIR=$manDir \
+		zic=$zic \
 		install
 	cp leap-seconds.list $dataDir/zoneinfo
 
